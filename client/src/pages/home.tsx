@@ -79,29 +79,81 @@ export default function Home() {
                 <p className="text-xl mb-8 text-green-100">
                   버려지는 자재를 필요한 곳에, 탄소절감과 함께하는 지속가능한 플랫폼
                 </p>
-                
-                {/* Statistics */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                  <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
-                    <div className="text-green-100 text-xs sm:text-sm">나눔된 자재</div>
-                  </div>
-                  <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
-                    <div className="text-green-100 text-xs sm:text-sm">탄소절감(톤)</div>
-                  </div>
-                  <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
-                    <div className="text-green-100 text-xs sm:text-sm">활성 사용자</div>
-                  </div>
-                  <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{formatCurrency(20400000000)}</div>
-                    <div className="text-green-100 text-xs sm:text-sm">절약된 비용</div>
-                  </div>
-                </div>
-
               </div>
               
+              {/* Infographic Section */}
+              <div className="relative">
+                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                  <h3 className="text-2xl font-bold text-white mb-6 text-center">플랫폼 성과</h3>
+                  
+                  {/* Main Stats Grid */}
+                  <div className="grid grid-cols-2 gap-6">
+                    {/* 나눔된 자재 */}
+                    <div className="text-center group">
+                      <div className="bg-gradient-to-br from-green-400 to-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <div className="text-white text-2xl font-bold">📦</div>
+                      </div>
+                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm">나눔된 자재</div>
+                    </div>
+                    
+                    {/* 탄소절감 */}
+                    <div className="text-center group">
+                      <div className="bg-gradient-to-br from-blue-400 to-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <div className="text-white text-2xl font-bold">🌱</div>
+                      </div>
+                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm">탄소절감(톤)</div>
+                    </div>
+                    
+                    {/* 활성 사용자 */}
+                    <div className="text-center group">
+                      <div className="bg-gradient-to-br from-purple-400 to-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <div className="text-white text-2xl font-bold">👥</div>
+                      </div>
+                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm">활성 사용자</div>
+                    </div>
+                    
+                    {/* 절약된 비용 */}
+                    <div className="text-center group">
+                      <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <div className="text-white text-2xl font-bold">💰</div>
+                      </div>
+                      <div className="text-3xl font-bold text-white mb-1">{formatCurrency(20400000000)}</div>
+                      <div className="text-green-100 text-sm">절약된 비용</div>
+                    </div>
+                  </div>
+                  
+                  {/* Bottom Impact Statement */}
+                  <div className="mt-6 pt-6 border-t border-white/20">
+                    <div className="text-center">
+                      <div className="text-green-100 text-sm mb-2">지구를 위한 우리의 노력</div>
+                      <div className="flex justify-center items-center space-x-4 text-white">
+                        <div className="flex items-center space-x-1">
+                          <span className="text-green-300">♻️</span>
+                          <span className="text-sm">순환경제</span>
+                        </div>
+                        <div className="w-1 h-1 bg-white/50 rounded-full"></div>
+                        <div className="flex items-center space-x-1">
+                          <span className="text-blue-300">🌍</span>
+                          <span className="text-sm">지속가능성</span>
+                        </div>
+                        <div className="w-1 h-1 bg-white/50 rounded-full"></div>
+                        <div className="flex items-center space-x-1">
+                          <span className="text-yellow-300">⚡</span>
+                          <span className="text-sm">에너지절약</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Decorative Elements */}
+                <div className="absolute -top-3 -right-3 w-6 h-6 bg-yellow-400 rounded-full opacity-80"></div>
+                <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-green-400 rounded-full opacity-60"></div>
+                <div className="absolute top-1/2 -left-1 w-2 h-2 bg-blue-400 rounded-full opacity-70"></div>
+              </div>
 
             </div>
           </div>
