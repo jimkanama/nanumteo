@@ -4,6 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Minus, Navigation } from "lucide-react";
 import type { Material } from "@shared/schema";
 
+// Leaflet 타입 선언
+declare global {
+  interface Window {
+    L: any;
+  }
+}
+
 interface MapComponentProps {
   materials: Material[];
   center?: { lat: number; lng: number };
@@ -21,33 +28,122 @@ export default function MapComponent({
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const mapInstanceRef = useRef<any>(null);
+  const markersRef = useRef<any[]>([]);
 
-  // Mock map implementation - in production, integrate with Google Maps or similar
+  // Initialize Leaflet map once
   useEffect(() => {
-    if (!mapRef.current) return;
+    if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // This would be replaced with actual map initialization
-    console.log("Initializing map with center:", center, "materials:", materials.length);
-  }, [center, materials]);
+    // Create map instance
+    const mapInstance = window.L.map(mapRef.current).setView([center.lat, center.lng], 12);
+
+    // Add tile layer (OpenStreetMap)
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(mapInstance);
+
+    mapInstanceRef.current = mapInstance;
+
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+      }
+    };
+  }, []);
+
+  // Update materials markers when materials change
+  useEffect(() => {
+    if (!mapInstanceRef.current || !window.L) return;
+
+    // Clear existing markers
+    markersRef.current.forEach(marker => {
+      mapInstanceRef.current.removeLayer(marker);
+    });
+    markersRef.current = [];
+
+    // Create sample locations for demo (since we don't have real coordinates)
+    const sampleLocations = [
+      { lat: 37.5665, lng: 126.9780 }, // 서울시청
+      { lat: 37.5563, lng: 126.9723 }, // 남산
+      { lat: 37.5797, lng: 126.9770 }, // 경복궁
+      { lat: 37.5507, lng: 126.9882 }, // 한강공원
+      { lat: 37.5219, lng: 126.9245 }, // 여의도
+    ];
+
+    // Add markers for materials
+    materials.slice(0, 5).forEach((material, index) => {
+      const location = sampleLocations[index] || sampleLocations[0];
+      
+      // Simple marker with custom styling
+      const marker = window.L.circleMarker([location.lat, location.lng], {
+        radius: 12,
+        fillColor: '#16a34a',
+        color: 'white',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8
+      }).addTo(mapInstanceRef.current);
+
+      // Add popup with material info
+      const popupContent = `
+        <div style="min-width: 200px;">
+          <h4 style="margin: 0 0 8px 0; font-weight: bold;">${material.title || '폐자재'}</h4>
+          <p style="margin: 0 0 8px 0; font-size: 14px; color: #666;">${material.description || '건설 폐자재'}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span>${material.weight || 100}kg • ${material.volume || 1}m³</span>
+            <span style="color: #16a34a; font-weight: bold;">+${material.points || 10}P</span>
+          </div>
+        </div>
+      `;
+
+      marker.bindPopup(popupContent);
+
+      marker.on('click', () => {
+        setSelectedMaterial(material);
+        onMaterialSelect?.(material);
+      });
+
+      markersRef.current.push(marker);
+    });
+  }, [materials]);
 
   const handleZoomIn = () => {
-    console.log("Zoom in");
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.setZoom(mapInstanceRef.current.getZoom() + 1);
+    }
   };
 
   const handleZoomOut = () => {
-    console.log("Zoom out");
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.setZoom(mapInstanceRef.current.getZoom() - 1);
+    }
   };
 
   const handleLocateMe = () => {
-    if ("geolocation" in navigator) {
+    if ("geolocation" in navigator && mapInstanceRef.current) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          console.log("User location:", { lat: latitude, lng: longitude });
-          // Update map center
+          mapInstanceRef.current.setView([latitude, longitude], 15);
+          
+          // Add a marker for user location
+          const userMarker = window.L.circleMarker([latitude, longitude], {
+            radius: 8,
+            fillColor: '#3b82f6',
+            color: 'white',
+            weight: 3,
+            opacity: 1,
+            fillOpacity: 0.8
+          }).addTo(mapInstanceRef.current);
+          
+          userMarker.bindPopup("현재 위치").openPopup();
         },
         (error) => {
           console.error("Geolocation error:", error);
+          alert("위치 정보를 가져올 수 없습니다.");
         }
       );
     }
@@ -69,47 +165,8 @@ export default function MapComponent({
       <div
         ref={mapRef}
         className="w-full h-full"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=400')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        {/* Overlay for map styling */}
-        <div className="absolute inset-0 bg-black/20"></div>
-        
-        {/* Map placeholder content */}
-        <div className="relative z-10 h-full flex items-center justify-center text-white text-center">
-          <div>
-            <svg className="w-16 h-16 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-            </svg>
-            <p className="text-lg font-medium">지도 API 통합 영역</p>
-            <p className="text-sm opacity-90">실시간 폐자재 위치 표시</p>
-          </div>
-        </div>
-
-        {/* Mock material markers */}
-        {materials.slice(0, 5).map((material, index) => (
-          <button
-            key={material.id}
-            className="absolute w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg animate-bounce hover:scale-110 transition-transform"
-            style={{
-              top: `${20 + index * 15}%`,
-              left: `${30 + index * 10}%`,
-              animationDelay: `${index * 0.2}s`,
-            }}
-            onClick={() => {
-              setSelectedMaterial(material);
-              onMaterialSelect?.(material);
-            }}
-          >
-            <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-            </svg>
-          </button>
-        ))}
-      </div>
+        id="map"
+      />
 
       {/* Map controls */}
       <div className="absolute top-4 right-4 space-y-2">
