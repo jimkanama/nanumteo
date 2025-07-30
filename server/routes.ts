@@ -97,6 +97,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Email verification endpoints
+  app.post("/api/auth/send-verification", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "이메일이 필요합니다." });
+      }
+
+      // Generate 6-digit verification code
+      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Store verification code in session (in production, use Redis or database)
+      req.session.emailVerification = {
+        email,
+        code: verificationCode,
+        expires: Date.now() + 10 * 60 * 1000 // 10 minutes
+      };
+
+      // In production, send email here using SendGrid or similar service
+      console.log(`Verification code for ${email}: ${verificationCode}`);
+      
+      res.json({ 
+        message: "인증번호가 발송되었습니다.",
+        // For development only - remove in production
+        code: verificationCode 
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "인증번호 발송에 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/verify-email", async (req, res) => {
+    try {
+      const { email, code } = req.body;
+      if (!email || !code) {
+        return res.status(400).json({ message: "이메일과 인증번호가 필요합니다." });
+      }
+
+      const verification = req.session.emailVerification;
+      if (!verification) {
+        return res.status(400).json({ message: "인증번호를 먼저 요청해주세요." });
+      }
+
+      if (verification.email !== email) {
+        return res.status(400).json({ message: "이메일이 일치하지 않습니다." });
+      }
+
+      if (Date.now() > verification.expires) {
+        return res.status(400).json({ message: "인증번호가 만료되었습니다. 다시 요청해주세요." });
+      }
+
+      if (verification.code !== code) {
+        return res.status(400).json({ message: "인증번호가 올바르지 않습니다." });
+      }
+
+      // Mark email as verified
+      req.session.emailVerified = email;
+      delete req.session.emailVerification;
+
+      res.json({ message: "이메일 인증이 완료되었습니다." });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "이메일 인증에 실패했습니다." });
+    }
+  });
+
   // Mock user for legacy routes - in production this would come from auth middleware
   const mockUser = {
     id: "270a067e-d010-4aca-bc49-fc0cee248d90",

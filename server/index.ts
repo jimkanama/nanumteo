@@ -3,6 +3,19 @@ import session from "express-session";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
+// Extend session type
+declare module 'express-session' {
+  interface SessionData {
+    userId?: string;
+    emailVerification?: {
+      email: string;
+      code: string;
+      expires: number;
+    };
+    emailVerified?: string;
+  }
+}
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

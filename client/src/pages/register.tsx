@@ -12,11 +12,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
-import { MapPin, Loader2 } from "lucide-react";
+import { MapPin, Loader2, Mail, Check } from "lucide-react";
 
 export default function Register() {
   const [, setLocation] = useLocation();
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [emailVerificationCode, setEmailVerificationCode] = useState("");
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [isVerifyingCode, setIsVerifyingCode] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<UserRegistration>({
@@ -122,7 +126,85 @@ export default function Register() {
     );
   };
 
+  const sendVerificationCode = async () => {
+    const email = form.getValues("email");
+    if (!email) {
+      toast({
+        title: "이메일 입력 필요",
+        description: "이메일을 먼저 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSendingCode(true);
+    try {
+      const response = await apiRequest("POST", "/api/auth/send-verification", { email });
+      toast({
+        title: "인증번호 발송",
+        description: "입력하신 이메일로 인증번호를 발송했습니다.",
+      });
+      // For development - show the code in console
+      if (response.code) {
+        console.log("개발용 인증번호:", response.code);
+        toast({
+          title: "개발용 인증번호",
+          description: `인증번호: ${response.code}`,
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "인증번호 발송 실패",
+        description: error.message || "인증번호 발송에 실패했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSendingCode(false);
+    }
+  };
+
+  const verifyCode = async () => {
+    const email = form.getValues("email");
+    if (!email || !emailVerificationCode) {
+      toast({
+        title: "정보 입력 필요",
+        description: "이메일과 인증번호를 모두 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsVerifyingCode(true);
+    try {
+      await apiRequest("POST", "/api/auth/verify-email", { 
+        email, 
+        code: emailVerificationCode 
+      });
+      setIsEmailVerified(true);
+      toast({
+        title: "이메일 인증 완료",
+        description: "이메일 인증이 완료되었습니다.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "인증 실패",
+        description: error.message || "인증번호가 올바르지 않습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerifyingCode(false);
+    }
+  };
+
   const onSubmit = (data: UserRegistration) => {
+    if (!isEmailVerified) {
+      toast({
+        title: "이메일 인증 필요",
+        description: "이메일 인증을 완료해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
     registerMutation.mutate(data);
   };
 
@@ -143,7 +225,9 @@ export default function Register() {
                 name="userType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>회원 유형</FormLabel>
+                    <FormLabel>
+                      회원 유형 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -165,7 +249,9 @@ export default function Register() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>이름</FormLabel>
+                    <FormLabel>
+                      이름 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
                       <Input placeholder="홍길동" {...field} />
                     </FormControl>
@@ -179,10 +265,57 @@ export default function Register() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>이메일</FormLabel>
+                    <FormLabel>
+                      이메일 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="example@email.com" type="email" {...field} />
+                      <div className="flex gap-2">
+                        <Input 
+                          placeholder="example@email.com" 
+                          type="email" 
+                          {...field}
+                          className={isEmailVerified ? "border-green-500" : ""}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={sendVerificationCode}
+                          disabled={isSendingCode || !field.value}
+                          className="whitespace-nowrap"
+                        >
+                          {isSendingCode ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : isEmailVerified ? (
+                            <Check className="h-4 w-4" />
+                          ) : (
+                            <Mail className="h-4 w-4" />
+                          )}
+                          {isEmailVerified ? "인증완료" : "인증"}
+                        </Button>
+                      </div>
                     </FormControl>
+                    {!isEmailVerified && (
+                      <div className="flex gap-2 mt-2">
+                        <Input
+                          placeholder="인증번호를 입력하세요"
+                          value={emailVerificationCode}
+                          onChange={(e) => setEmailVerificationCode(e.target.value)}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={verifyCode}
+                          disabled={isVerifyingCode || !emailVerificationCode}
+                          className="whitespace-nowrap"
+                        >
+                          {isVerifyingCode ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            "확인"
+                          )}
+                        </Button>
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -207,7 +340,9 @@ export default function Register() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>전화번호</FormLabel>
+                    <FormLabel>
+                      전화번호 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
                       <Input placeholder="010-1234-5678" {...field} />
                     </FormControl>
@@ -255,10 +390,15 @@ export default function Register() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>비밀번호</FormLabel>
+                    <FormLabel>
+                      비밀번호 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="최소 8자 이상" type="password" {...field} />
+                      <Input placeholder="비밀번호를 입력하세요" type="password" {...field} />
                     </FormControl>
+                    <p className="text-sm text-gray-600 mt-1">
+                      대문자, 소문자, 숫자 포함 8자리 이상
+                    </p>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -269,7 +409,9 @@ export default function Register() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>비밀번호 확인</FormLabel>
+                    <FormLabel>
+                      비밀번호 확인 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
                       <Input placeholder="비밀번호를 다시 입력하세요" type="password" {...field} />
                     </FormControl>
