@@ -75,8 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    req.session.destroy((err: any) => {
+    req.session.destroy((err) => {
       if (err) {
+        console.error('Session destroy error:', err);
         return res.status(500).json({ message: "로그아웃 중 오류가 발생했습니다." });
       }
       res.clearCookie('connect.sid');
@@ -85,7 +86,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get current user info
-  app.get("/api/auth/user", requireAuth, async (req: any, res) => {
+  app.get("/api/user/me", requireAuth, async (req: any, res) => {
     try {
       const user = await storage.getUser(req.session.userId);
       if (!user) {
@@ -215,18 +216,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/user/materials", async (req, res) => {
+  app.get("/api/user/materials", requireAuth, async (req: any, res) => {
     try {
-      const materials = await storage.getMaterialsByUser(currentTestUserId);
+      const materials = await storage.getMaterialsByUser(req.session.userId);
       res.json(materials);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });
 
-  app.get("/api/user/transports", async (req, res) => {
+  app.get("/api/user/transports", requireAuth, async (req: any, res) => {
     try {
-      const transports = await storage.getTransportsByUser(currentTestUserId);
+      const transports = await storage.getTransportsByUser(req.session.userId);
       res.json(transports);
     } catch (error: any) {
       res.status(500).json({ message: error.message });

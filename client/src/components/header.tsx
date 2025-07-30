@@ -80,14 +80,13 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
+      await apiRequest("POST", "/api/auth/logout");
+      
       // Clear user data from cache
       queryClient.setQueryData(["/api/user/me"], null);
       queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
       
-      // In a real app, you would call a logout API
-      // await apiRequest("POST", "/api/logout");
-      
-      // Redirect to home page
+      // Force page reload to clear all state
       window.location.href = "/";
     } catch (error) {
       console.error("Logout error:", error);
