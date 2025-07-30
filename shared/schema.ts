@@ -121,3 +121,58 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type Review = typeof reviews.$inferSelect;
 export type ShopItem = typeof shopItems.$inferSelect;
 export type PointTransaction = typeof pointTransactions.$inferSelect;
+
+// Relations
+import { relations } from "drizzle-orm";
+
+export const usersRelations = relations(users, ({ many }) => ({
+  materials: many(materials),
+  transportRequestsAsRequester: many(transportRequests, { relationName: "requester" }),
+  transportRequestsAsProvider: many(transportRequests, { relationName: "provider" }),
+  pointTransactions: many(pointTransactions),
+  reviews: many(reviews),
+}));
+
+export const materialsRelations = relations(materials, ({ one, many }) => ({
+  user: one(users, {
+    fields: [materials.userId],
+    references: [users.id],
+  }),
+  transportRequests: many(transportRequests),
+  reviews: many(reviews),
+}));
+
+export const transportRequestsRelations = relations(transportRequests, ({ one }) => ({
+  material: one(materials, {
+    fields: [transportRequests.materialId],
+    references: [materials.id],
+  }),
+  requester: one(users, {
+    fields: [transportRequests.requesterId],
+    references: [users.id],
+    relationName: "requester",
+  }),
+  provider: one(users, {
+    fields: [transportRequests.providerId],
+    references: [users.id],
+    relationName: "provider",
+  }),
+}));
+
+export const pointTransactionsRelations = relations(pointTransactions, ({ one }) => ({
+  user: one(users, {
+    fields: [pointTransactions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  material: one(materials, {
+    fields: [reviews.materialId],
+    references: [materials.id],
+  }),
+  reviewer: one(users, {
+    fields: [reviews.reviewerId],
+    references: [users.id],
+  }),
+}));
