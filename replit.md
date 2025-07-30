@@ -82,6 +82,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ User profile management with editable information
 - ✅ Activity tracking and statistics display
 - ✅ Material and transport history for users
+- ✅ All currency displays updated to Korean Won (원) format throughout the application
 
 ### Carbon Credit System
 - Calculates carbon savings based on material type, weight, and condition

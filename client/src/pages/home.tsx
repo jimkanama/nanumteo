@@ -92,7 +92,7 @@ export default function Home() {
                     <div className="text-green-100 text-xs sm:text-sm">활성 사용자</div>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">₩{Number(stats?.savedCost || 47).toLocaleString()}억</div>
+                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{Number(stats?.savedCost || 47).toLocaleString()}억원</div>
                     <div className="text-green-100 text-xs sm:text-sm">절약된 비용</div>
                   </div>
                 </div>

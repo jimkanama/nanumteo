@@ -113,11 +113,7 @@ export function RecyclingRecommendations({
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('ko-KR', {
-      style: 'currency',
-      currency: 'KRW',
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return `${amount.toLocaleString('ko-KR')}원`;
   };
 
   return (

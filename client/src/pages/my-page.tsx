@@ -405,7 +405,7 @@ export default function MyPage() {
                         </div>
                         <div className="text-sm text-slate-600 space-y-1">
                           <div>거리: {transport.distance}km</div>
-                          <div>비용: ₩{parseInt(transport.cost).toLocaleString()}</div>
+                          <div>비용: {parseInt(transport.cost).toLocaleString()}원</div>
                           <div>차량: {transport.vehicleType}</div>
                         </div>
                       </div>
