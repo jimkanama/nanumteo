@@ -102,6 +102,7 @@ export class DatabaseStorage implements IStorage {
       
       await db.insert(users).values({
         name: "관리자",
+        username: "admin",
         email: "admin@naneumteo.com", 
         nickname: "admin",
         password: adminPassword,

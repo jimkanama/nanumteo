@@ -15,7 +15,7 @@ import RecyclingGuide from "@/pages/recycling-guide";
 import Search from "@/pages/search";
 import MyPage from "@/pages/my-page";
 import AdminDashboard from "@/pages/admin-dashboard";
-import DevUserSwitcher from "@/components/dev-user-switcher";
+
 
 function Router() {
   return (
@@ -41,7 +41,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <DevUserSwitcher />
+
         <Router />
       </TooltipProvider>
     </QueryClientProvider>
