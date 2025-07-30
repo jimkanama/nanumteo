@@ -45,7 +45,8 @@ export default function MapComponent({
     { value: 20, label: "20km 이내" },
     { value: 30, label: "30km 이내" },
     { value: 50, label: "50km 이내" },
-    { value: 100, label: "100km 이내" }
+    { value: 100, label: "100km 이내" },
+    { value: 200, label: "200km 이내" }
   ];
 
   // Get current location using browser GPS

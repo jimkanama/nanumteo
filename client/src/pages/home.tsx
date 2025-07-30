@@ -78,7 +78,7 @@ export default function Home() {
                 {/* Search Form */}
                 <Card className="bg-white text-slate-800">
                   <CardContent className="p-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-2">자재 종류</label>
                         <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, category: value }))}>
@@ -91,19 +91,13 @@ export default function Home() {
                             <SelectItem value="철근/철골">철근/철골</SelectItem>
                             <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
                             <SelectItem value="타일/석재">타일/석재</SelectItem>
+                            <SelectItem value="보온재">보온재</SelectItem>
+                            <SelectItem value="기타">기타</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">위치</label>
-                        <Input
-                          placeholder="지역명 또는 주소"
-                          value={searchFilters.location}
-                          onChange={(e) => setSearchFilters(prev => ({ ...prev, location: e.target.value }))}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">반경 (km)</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">검색 반경</label>
                         <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, radius: parseInt(value) }))}>
                           <SelectTrigger>
                             <SelectValue placeholder="5km" />
@@ -112,7 +106,10 @@ export default function Home() {
                             <SelectItem value="5">5km</SelectItem>
                             <SelectItem value="10">10km</SelectItem>
                             <SelectItem value="20">20km</SelectItem>
+                            <SelectItem value="30">30km</SelectItem>
                             <SelectItem value="50">50km</SelectItem>
+                            <SelectItem value="100">100km</SelectItem>
+                            <SelectItem value="200">200km</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
