@@ -1,0 +1,376 @@
+import { useState, useRef } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { Camera, Upload, X, MapPin } from "lucide-react";
+import { insertMaterialSchema } from "@shared/schema";
+import { calculateCarbonSavings } from "@/lib/carbon-calculator";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+const materialCategories = [
+  { value: "목재", label: "목재" },
+  { value: "철근/철골", label: "철근/철골" },
+  { value: "벽돌/블록", label: "벽돌/블록" },
+  { value: "타일/석재", label: "타일/석재" },
+  { value: "보온재", label: "보온재" },
+  { value: "기타", label: "기타" },
+];
+
+const formSchema = insertMaterialSchema.extend({
+  weight: z.coerce.number().min(1, "무게를 입력해주세요"),
+  volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
+  images: z.array(z.string()).optional(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+export default function UploadForm() {
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      condition: "used",
+      weight: 0,
+      volume: 0,
+      location: {
+        lat: 37.5665,
+        lng: 126.9780,
+        address: "",
+      },
+      images: [],
+    },
+  });
+
+  const createMaterialMutation = useMutation({
+    mutationFn: (data: FormData) => apiRequest("POST", "/api/materials", data),
+    onSuccess: () => {
+      toast({
+        title: "나눔 등록 완료",
+        description: "폐자재가 성공적으로 등록되었습니다.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
+      form.reset();
+      setUploadedImages([]);
+      setCarbonPreview({ carbonSavings: 0, points: 0 });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "등록 실패",
+        description: error.message || "폐자재 등록 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const watchedValues = form.watch(["category", "weight", "condition"]);
+
+  // Update carbon preview when form values change
+  useState(() => {
+    const [category, weight, condition] = watchedValues;
+    if (category && weight > 0 && condition) {
+      const preview = calculateCarbonSavings(category, weight, condition);
+      setCarbonPreview(preview);
+    }
+  });
+
+  const handleFileUpload = (files: FileList | null, isCamera: boolean = false) => {
+    if (!files) return;
+
+    Array.from(files).forEach((file) => {
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const result = e.target?.result as string;
+          setUploadedImages((prev) => [...prev, result]);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  };
+
+  const removeImage = (index: number) => {
+    setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleCameraCapture = () => {
+    cameraInputRef.current?.click();
+  };
+
+  const handleFileSelect = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleLocationSelect = () => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          form.setValue("location", {
+            lat: latitude,
+            lng: longitude,
+            address: `위도 ${latitude.toFixed(4)}, 경도 ${longitude.toFixed(4)}`,
+          });
+          toast({
+            title: "위치 설정 완료",
+            description: "현재 위치가 설정되었습니다.",
+          });
+        },
+        (error) => {
+          toast({
+            title: "위치 설정 실패",
+            description: "위치 정보를 가져올 수 없습니다.",
+            variant: "destructive",
+          });
+        }
+      );
+    }
+  };
+
+  const onSubmit = (data: FormData) => {
+    const { carbonSavings, points } = calculateCarbonSavings(
+      data.category,
+      data.weight,
+      data.condition
+    );
+
+    const materialData = {
+      ...data,
+      images: uploadedImages,
+      carbonSavings,
+      points,
+    };
+
+    createMaterialMutation.mutate(materialData);
+  };
+
+  return (
+    <Card className="max-w-4xl mx-auto">
+      <CardContent className="p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Image Upload Section */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">자재 사진 등록</h3>
+            <div className="space-y-4">
+              {/* Camera Interface */}
+              <div
+                className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center bg-slate-50 hover:border-primary transition-colors cursor-pointer"
+                onClick={handleCameraCapture}
+              >
+                <Camera className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                <p className="text-slate-600 mb-2">사진 촬영하기</p>
+                <p className="text-sm text-slate-500">현장에서 바로 촬영</p>
+              </div>
+
+              <div className="text-center text-slate-500">또는</div>
+
+              {/* File Upload */}
+              <div
+                className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center bg-slate-50 hover:border-primary transition-colors cursor-pointer"
+                onClick={handleFileSelect}
+              >
+                <Upload className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                <p className="text-slate-600 mb-2">파일 업로드</p>
+                <p className="text-sm text-slate-500">JPG, PNG 파일 (최대 10MB)</p>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleFileUpload(e.target.files)}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                className="hidden"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => handleFileUpload(e.target.files, true)}
+              />
+
+              {/* Preview thumbnails */}
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {uploadedImages.map((image, index) => (
+                    <div key={index} className="relative bg-slate-100 rounded-lg overflow-hidden h-20">
+                      <img src={image} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="absolute top-1 right-1 w-5 h-5 p-0"
+                        onClick={() => removeImage(index)}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Material Information Form */}
+          <div>
+            <h3 className="text-lg font-semibold mb-4">자재 정보 입력</h3>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="title">제목 *</Label>
+                <Input
+                  id="title"
+                  placeholder="예: 고급 원목 자재"
+                  {...form.register("title")}
+                />
+                {form.formState.errors.title && (
+                  <p className="text-sm text-red-500">{form.formState.errors.title.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="category">자재 종류 *</Label>
+                <Select onValueChange={(value) => form.setValue("category", value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="선택해주세요" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {materialCategories.map((category) => (
+                      <SelectItem key={category.value} value={category.value}>
+                        {category.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {form.formState.errors.category && (
+                  <p className="text-sm text-red-500">{form.formState.errors.category.message}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="weight">무게 (kg) *</Label>
+                  <Input
+                    id="weight"
+                    type="number"
+                    placeholder="예: 100"
+                    {...form.register("weight")}
+                  />
+                  {form.formState.errors.weight && (
+                    <p className="text-sm text-red-500">{form.formState.errors.weight.message}</p>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="volume">부피 (m³) *</Label>
+                  <Input
+                    id="volume"
+                    type="number"
+                    step="0.1"
+                    placeholder="예: 2.5"
+                    {...form.register("volume")}
+                  />
+                  {form.formState.errors.volume && (
+                    <p className="text-sm text-red-500">{form.formState.errors.volume.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label>자재 상태 *</Label>
+                <RadioGroup
+                  defaultValue="used"
+                  onValueChange={(value) => form.setValue("condition", value)}
+                  className="grid grid-cols-3 gap-2 mt-2"
+                >
+                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                    <RadioGroupItem value="new" id="new" className="sr-only" />
+                    <Label htmlFor="new" className="text-sm font-medium cursor-pointer">새제품</Label>
+                  </div>
+                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                    <RadioGroupItem value="used" id="used" className="sr-only" />
+                    <Label htmlFor="used" className="text-sm font-medium cursor-pointer">사용감</Label>
+                  </div>
+                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                    <RadioGroupItem value="repair_needed" id="repair" className="sr-only" />
+                    <Label htmlFor="repair" className="text-sm font-medium cursor-pointer">재가공 필요</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+
+              <div>
+                <Label htmlFor="description">상세 설명</Label>
+                <Textarea
+                  id="description"
+                  rows={3}
+                  placeholder="자재의 상태나 특이사항을 자세히 설명해주세요"
+                  {...form.register("description")}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="location">나눔 위치</Label>
+                <div className="flex space-x-2">
+                  <Input
+                    placeholder="주소를 입력하거나 지도에서 선택"
+                    value={form.watch("location.address")}
+                    onChange={(e) =>
+                      form.setValue("location", {
+                        ...form.getValues("location"),
+                        address: e.target.value,
+                      })
+                    }
+                    className="flex-1"
+                  />
+                  <Button type="button" variant="outline" onClick={handleLocationSelect}>
+                    <MapPin className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Carbon Impact Preview */}
+              <div className="eco-light-bg p-4 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm eco-dark-text font-medium">예상 탄소절감량</div>
+                    <div className="text-lg font-bold eco-dark-text">
+                      +{carbonPreview.carbonSavings}kg CO²
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-sm eco-dark-text font-medium">적립 포인트</div>
+                    <div className="text-lg font-bold text-primary">+{carbonPreview.points}P</div>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full bg-primary text-white hover:bg-green-600"
+                disabled={createMaterialMutation.isPending}
+              >
+                {createMaterialMutation.isPending ? "등록 중..." : "나눔 등록하기"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,0 +1,130 @@
+# Construction Material Sharing Platform (나눔터)
+
+## Overview
+
+This is a full-stack web application for sharing construction waste materials, promoting circular economy and environmental sustainability. The platform allows users to upload, share, and request construction materials while earning carbon credits and points. It features a React frontend with TypeScript, Express.js backend, PostgreSQL database with Drizzle ORM, and Stripe payment integration.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **UI Framework**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **Form Management**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API design
+- **Session Management**: Express sessions with PostgreSQL store
+- **Payment Processing**: Stripe integration for transport payments
+
+### Database Layer
+- **Database**: PostgreSQL (configured for Neon serverless)
+- **ORM**: Drizzle ORM with type-safe queries
+- **Migration Strategy**: Drizzle Kit for schema migrations
+- **Schema Location**: Shared between frontend and backend (`shared/schema.ts`)
+
+## Key Components
+
+### Core Entities
+1. **Users**: Authentication, carbon points, and user levels (bronze/silver/gold/platinum)
+2. **Materials**: Construction waste items with categories, conditions, and carbon savings calculations
+3. **Transport Requests**: Delivery coordination between users with payment integration
+4. **Shop Items**: Point redemption system for eco-friendly rewards
+5. **Reviews**: User feedback system for materials and transactions
+
+### Material Categories
+- 목재 (Wood)
+- 철근/철골 (Steel/Rebar)
+- 벽돌/블록 (Brick/Block)
+- 타일/석재 (Tile/Stone)
+- 보온재 (Insulation)
+- 기타 (Others)
+
+### Authentication System
+- Currently uses mock authentication with hardcoded user
+- Designed to support real authentication system integration
+- Session-based authentication with PostgreSQL session store
+
+### Carbon Credit System
+- Calculates carbon savings based on material type, weight, and condition
+- Different emission factors for each material category
+- Points awarded based on carbon savings with category-specific multipliers
+- User levels determined by accumulated carbon savings
+
+## Data Flow
+
+### Material Upload Flow
+1. User fills upload form with material details
+2. Carbon savings automatically calculated based on category and weight
+3. Form validation using Zod schemas
+4. Image upload handling (currently mock implementation)
+5. Material stored in database with calculated carbon points
+
+### Transport Request Flow
+1. User requests material pickup/delivery
+2. Distance and cost calculated based on vehicle type
+3. Stripe payment intent created for transport costs
+4. Driver assignment and status tracking
+5. Payment confirmation and completion
+
+### Point Redemption Flow
+1. User browses shop items by category
+2. Point balance validation
+3. Transaction processing and inventory management
+4. User notification and balance update
+
+## External Dependencies
+
+### Payment Processing
+- **Toss Payments**: Korean payment system for transport services (replacing Stripe for local market compatibility)
+- **Payment Methods**: Credit/debit cards, with future support for KakaoPay and NaverPay
+- **Mock Implementation**: Currently uses simulated payment flow for development/testing
+
+### Database
+- **Neon PostgreSQL**: Serverless PostgreSQL database
+- **Environment Variables**: DATABASE_URL
+
+### Development Tools
+- **Replit Integration**: Vite plugins for development environment
+- **Error Overlay**: Runtime error modal for development
+
+### UI Components
+- **Radix UI**: Accessible component primitives
+- **Lucide React**: Icon library
+- **Class Variance Authority**: Component variant management
+- **Tailwind Merge**: Utility class merging
+
+## Deployment Strategy
+
+### Build Process
+1. **Frontend**: Vite builds React app to `dist/public`
+2. **Backend**: ESBuild bundles Express server to `dist/index.js`
+3. **Database**: Drizzle migrations applied via `db:push` script
+
+### Environment Configuration
+- **Development**: Uses tsx for TypeScript execution and Vite dev server
+- **Production**: Serves static files from Express with built React app
+- **Database**: Configured for both local development and production PostgreSQL
+
+### File Structure
+- `client/`: React frontend application
+- `server/`: Express backend with API routes
+- `shared/`: Common TypeScript types and schemas
+- `dist/`: Built application output
+
+### Key Environment Variables
+- `DATABASE_URL`: PostgreSQL connection string
+- `TOSS_PAYMENTS_SECRET_KEY`: Toss Payments API key for backend (optional)
+- `TOSS_PAYMENTS_CLIENT_KEY`: Toss Payments client key for frontend (optional)
+- `NODE_ENV`: Environment mode (development/production)
+
+The application uses a monorepo structure with shared TypeScript types, enabling type safety across the full stack. The architecture supports real-time features through the material sharing and transport coordination system, with plans for map integration and enhanced geolocation services.

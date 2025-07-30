@@ -1,0 +1,287 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
+
+// 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
+const TOSS_PAYMENTS_SECRET_KEY = process.env.TOSS_PAYMENTS_SECRET_KEY || "";
+const TOSS_PAYMENTS_CLIENT_KEY = process.env.TOSS_PAYMENTS_CLIENT_KEY || "";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Mock user for demonstration - in production this would come from auth middleware
+  const mockUser = {
+    id: "user-1",
+    username: "김나눔",
+    email: "test@example.com",
+    carbonPoints: 1247,
+    totalCarbonSaved: 2.4,
+    level: "gold",
+  };
+
+  // User routes
+  app.get("/api/user/me", async (req, res) => {
+    res.json(mockUser);
+  });
+
+  app.get("/api/user/materials", async (req, res) => {
+    try {
+      const materials = await storage.getMaterialsByUser(mockUser.id);
+      res.json(materials);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/user/transports", async (req, res) => {
+    try {
+      const transports = await storage.getTransportsByUser(mockUser.id);
+      res.json(transports);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Materials routes
+  app.get("/api/materials", async (req, res) => {
+    try {
+      const { category, location, radius, condition, minQuantity, maxQuantity, dateRange, sortBy } = req.query;
+      
+      const filters = {
+        category: category as string,
+        location: location as string,
+        radius: radius ? parseInt(radius as string) : undefined,
+        condition: condition ? (condition as string).split(',') : undefined,
+        minQuantity: minQuantity ? parseFloat(minQuantity as string) : undefined,
+        maxQuantity: maxQuantity ? parseFloat(maxQuantity as string) : undefined,
+        dateRange: dateRange as string,
+        sortBy: sortBy as string || 'latest',
+      };
+
+      const materials = await storage.getMaterials(filters);
+      res.json(materials);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/materials", async (req, res) => {
+    try {
+      const materialData = insertMaterialSchema.parse({
+        ...req.body,
+        userId: mockUser.id,
+      });
+
+      const material = await storage.createMaterial(materialData);
+      
+      // Award points to user
+      await storage.createPointTransaction({
+        userId: mockUser.id,
+        type: "earned",
+        amount: material.points,
+        source: "material_share",
+        sourceId: material.id,
+        description: `나눔 등록: ${material.title}`,
+      });
+
+      res.json(material);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/materials/:id", async (req, res) => {
+    try {
+      const material = await storage.getMaterial(req.params.id);
+      if (!material) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+      res.json(material);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Transport routes
+  app.post("/api/transport/request", async (req, res) => {
+    try {
+      const transportData = insertTransportRequestSchema.parse({
+        ...req.body,
+        requesterId: mockUser.id,
+      });
+
+      const transport = await storage.createTransportRequest(transportData);
+      res.json(transport);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/transport/:id", async (req, res) => {
+    try {
+      const transport = await storage.getTransportRequest(req.params.id);
+      if (!transport) {
+        return res.status(404).json({ message: "Transport request not found" });
+      }
+      
+      // Include material information
+      const material = await storage.getMaterial(transport.materialId);
+      res.json({ ...transport, material });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Shop routes
+  app.get("/api/shop/items", async (req, res) => {
+    try {
+      const { category } = req.query;
+      const items = await storage.getShopItems(category as string);
+      res.json(items);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/shop/redeem/:itemId", async (req, res) => {
+    try {
+      const item = await storage.getShopItem(req.params.itemId);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+
+      if (!item.available || (item.stock !== null && item.stock <= 0)) {
+        return res.status(400).json({ message: "Item not available" });
+      }
+
+      const user = await storage.getUser(mockUser.id);
+      if (!user || user.carbonPoints < item.pointsCost) {
+        return res.status(400).json({ message: "Insufficient points" });
+      }
+
+      // Deduct points and create transaction
+      await storage.createPointTransaction({
+        userId: mockUser.id,
+        type: "spent",
+        amount: item.pointsCost,
+        source: "shop_purchase",
+        sourceId: item.id,
+        description: `포인트샵 구매: ${item.name}`,
+      });
+
+      // Update stock if applicable
+      if (item.stock !== null) {
+        await storage.updateShopItemStock(item.id, item.stock - 1);
+      }
+
+      res.json({ message: "Item redeemed successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Reviews routes
+  app.post("/api/materials/:materialId/reviews", async (req, res) => {
+    try {
+      const reviewData = insertReviewSchema.parse({
+        ...req.body,
+        materialId: req.params.materialId,
+        reviewerId: mockUser.id,
+      });
+
+      const review = await storage.createReview(reviewData);
+      res.json(review);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Stats routes
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // 토스페이먼츠 결제 준비 API
+  app.post("/api/create-payment", async (req, res) => {
+    try {
+      const { amount, transportId } = req.body;
+      
+      // 토스페이먼츠 결제 정보 생성
+      const paymentData = {
+        orderId: `transport_${transportId}_${Date.now()}`,
+        amount: Math.round(amount),
+        orderName: "폐자재 운반 서비스",
+        customerName: mockUser.username,
+        customerEmail: mockUser.email,
+        successUrl: `${req.get('origin') || 'http://localhost:5000'}/payment/success`,
+        failUrl: `${req.get('origin') || 'http://localhost:5000'}/payment/fail`,
+      };
+
+      // 실제 토스페이먼츠 API 호출 대신 모의 응답
+      const mockPaymentResponse = {
+        paymentKey: `payment_${Date.now()}`,
+        orderId: paymentData.orderId,
+        amount: paymentData.amount,
+        status: "READY",
+        checkoutUrl: `/checkout-mock/${transportId}?amount=${amount}&orderId=${paymentData.orderId}`,
+      };
+
+      // Update transport request with payment info
+      if (transportId) {
+        await storage.updateTransportPayment(transportId, mockPaymentResponse.paymentKey);
+      }
+
+      res.json(mockPaymentResponse);
+    } catch (error: any) {
+      res.status(500).json({ message: "결제 준비 중 오류가 발생했습니다: " + error.message });
+    }
+  });
+
+  // 토스페이먼츠 결제 승인 API
+  app.post("/api/confirm-payment", async (req, res) => {
+    try {
+      const { paymentKey, orderId, amount } = req.body;
+
+      // 실제 토스페이먼츠 승인 API 호출 대신 모의 승인
+      const mockConfirmResponse = {
+        paymentKey,
+        orderId,
+        amount,
+        status: "DONE",
+        approvedAt: new Date().toISOString(),
+        method: "카드",
+        card: {
+          company: "신한카드",
+          number: "1234****",
+        },
+      };
+
+      // Extract transportId from orderId
+      const transportId = orderId.split('_')[1];
+      if (transportId) {
+        await storage.updateTransportStatus(transportId, "assigned");
+      }
+
+      res.json(mockConfirmResponse);
+    } catch (error: any) {
+      res.status(500).json({ message: "결제 승인 중 오류가 발생했습니다: " + error.message });
+    }
+  });
+
+  // 결제 성공 페이지 리디렉션
+  app.get("/payment/success", (req, res) => {
+    res.redirect("/dashboard?payment=success");
+  });
+
+  // 결제 실패 페이지 리디렉션
+  app.get("/payment/fail", (req, res) => {
+    res.redirect("/dashboard?payment=fail");
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

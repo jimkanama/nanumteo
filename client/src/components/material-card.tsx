@@ -1,0 +1,166 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Heart, MapPin, Star } from "lucide-react";
+import type { Material } from "@shared/schema";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
+interface MaterialCardProps {
+  material: Material & {
+    averageRating?: number;
+    reviewCount?: number;
+  };
+  onRequest: (materialId: string) => void;
+}
+
+export default function MaterialCard({ material, onRequest }: MaterialCardProps) {
+  const [isFavorited, setIsFavorited] = useState(false);
+  const { toast } = useToast();
+
+  const handleFavorite = () => {
+    setIsFavorited(!isFavorited);
+    toast({
+      title: isFavorited ? "관심 목록에서 제거됨" : "관심 목록에 추가됨",
+      description: material.title,
+    });
+  };
+
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      "목재": "bg-primary",
+      "철근/철골": "bg-gray-600",
+      "벽돌/블록": "bg-orange-500",
+      "타일/석재": "bg-blue-500",
+      "보온재": "bg-purple-500",
+      "기타": "bg-slate-500",
+    };
+    return colors[category] || colors["기타"];
+  };
+
+  const getConditionText = (condition: string) => {
+    const texts: Record<string, string> = {
+      "new": "새제품",
+      "used": "사용감",
+      "repair_needed": "재가공 필요",
+    };
+    return texts[condition] || condition;
+  };
+
+  const getConditionColor = (condition: string) => {
+    const colors: Record<string, string> = {
+      "new": "text-primary",
+      "used": "text-yellow-600",
+      "repair_needed": "text-orange-600",
+    };
+    return colors[condition] || "text-slate-600";
+  };
+
+  return (
+    <Card className="overflow-hidden hover:shadow-md transition-shadow">
+      <div className="relative">
+        {material.images && material.images.length > 0 ? (
+          <img
+            src={material.images[0]}
+            alt={material.title}
+            className="w-full h-48 object-cover"
+          />
+        ) : (
+          <div className="w-full h-48 bg-slate-100 flex items-center justify-center">
+            <div className="text-slate-400 text-center">
+              <svg className="w-12 h-12 mx-auto mb-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+              </svg>
+              <p className="text-sm">이미지 없음</p>
+            </div>
+          </div>
+        )}
+        
+        <div className="absolute top-3 left-3">
+          <Badge className={`${getCategoryColor(material.category)} text-white text-xs`}>
+            {material.category}
+          </Badge>
+        </div>
+        
+        <div className="absolute top-3 right-3">
+          <Badge variant="secondary" className="bg-white text-slate-700 text-xs shadow">
+            <MapPin className="w-3 h-3 mr-1 text-primary" />
+            {material.location?.address?.split(" ").slice(0, 2).join(" ") || "위치 정보 없음"}
+          </Badge>
+        </div>
+      </div>
+      
+      <CardContent className="p-4">
+        <h4 className="font-semibold text-slate-800 mb-2">{material.title}</h4>
+        {material.description && (
+          <p className="text-sm text-slate-600 mb-3 line-clamp-2">{material.description}</p>
+        )}
+        
+        <div className="grid grid-cols-3 gap-3 text-sm mb-4">
+          <div className="text-center">
+            <div className="text-slate-500">무게</div>
+            <div className="font-medium">{material.weight}kg</div>
+          </div>
+          <div className="text-center">
+            <div className="text-slate-500">부피</div>
+            <div className="font-medium">{material.volume}m³</div>
+          </div>
+          <div className="text-center">
+            <div className="text-slate-500">상태</div>
+            <div className={`font-medium ${getConditionColor(material.condition)}`}>
+              {getConditionText(material.condition)}
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex justify-between items-center mb-3">
+          <div className="flex items-center text-sm text-slate-600">
+            <svg className="w-4 h-4 text-primary mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
+            </svg>
+            <span>탄소절감 <span className="font-medium text-primary">+{material.points}P</span></span>
+          </div>
+          
+          {(material.averageRating || material.reviewCount) && (
+            <div className="flex items-center text-sm text-slate-600">
+              <div className="flex text-yellow-400 mr-1">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-3 h-3 ${
+                      i < Math.floor(material.averageRating || 0)
+                        ? "fill-current"
+                        : "stroke-current fill-transparent"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="font-medium">{material.averageRating?.toFixed(1) || "0.0"}</span>
+              {material.reviewCount && (
+                <span className="text-slate-400 ml-1">({material.reviewCount})</span>
+              )}
+            </div>
+          )}
+        </div>
+        
+        <div className="flex space-x-2">
+          <Button
+            onClick={() => onRequest(material.id)}
+            className="flex-1 bg-primary text-white hover:bg-green-600"
+            disabled={material.status !== "available"}
+          >
+            {material.status === "available" ? "신청하기" : "예약됨"}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleFavorite}
+            className={isFavorited ? "text-red-500 border-red-200" : ""}
+          >
+            <Heart className={`w-4 h-4 ${isFavorited ? "fill-current" : ""}`} />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
