@@ -101,6 +101,7 @@ export class DatabaseStorage implements IStorage {
       const adminPassword = await bcrypt.hash("1234", 12);
       
       await db.insert(users).values({
+        username: "admin",
         name: "관리자",
         email: "admin@naneumteo.com", 
         nickname: "admin",

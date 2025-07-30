@@ -8,6 +8,7 @@ export const userTypeEnum = pgEnum('user_type', ['donor', 'beneficiary', 'admin'
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   nickname: text("nickname").notNull().unique(),
