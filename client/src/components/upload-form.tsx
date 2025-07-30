@@ -307,15 +307,15 @@ export default function UploadForm() {
                 >
                   <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
                     <RadioGroupItem value="new" id="new" className="sr-only" />
-                    <Label htmlFor="new" className="text-sm font-medium cursor-pointer">새제품</Label>
+                    <Label htmlFor="new" className="text-sm font-medium cursor-pointer">새 제품</Label>
                   </div>
                   <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
                     <RadioGroupItem value="used" id="used" className="sr-only" />
-                    <Label htmlFor="used" className="text-sm font-medium cursor-pointer">사용감</Label>
+                    <Label htmlFor="used" className="text-sm font-medium cursor-pointer">사용감 있음</Label>
                   </div>
                   <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
-                    <RadioGroupItem value="repair_needed" id="repair" className="sr-only" />
-                    <Label htmlFor="repair" className="text-sm font-medium cursor-pointer">재가공 필요</Label>
+                    <RadioGroupItem value="waste" id="waste" className="sr-only" />
+                    <Label htmlFor="waste" className="text-sm font-medium cursor-pointer">폐자재</Label>
                   </div>
                 </RadioGroup>
               </div>

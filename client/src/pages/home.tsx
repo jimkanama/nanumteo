@@ -178,7 +178,7 @@ export default function Home() {
                               {[
                                 { value: "new", label: "새 제품" },
                                 { value: "used", label: "사용감 있음" },
-                                { value: "repair_needed", label: "재가공 필요" },
+                                { value: "waste", label: "폐자재" },
                               ].map((condition) => (
                                 <div key={condition.value} className="flex items-center space-x-2">
                                   <Checkbox
