@@ -17,6 +17,7 @@ import {
   Settings
 } from "lucide-react";
 import { useState } from "react";
+import { queryClient } from "@/lib/queryClient";
 
 export default function Header() {
   const [location] = useLocation();
@@ -77,6 +78,24 @@ export default function Header() {
     return location === href;
   };
 
+  const handleLogout = async () => {
+    try {
+      // Clear user data from cache
+      queryClient.setQueryData(["/api/user/me"], null);
+      queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
+      
+      // In a real app, you would call a logout API
+      // await apiRequest("POST", "/api/logout");
+      
+      // Redirect to home page
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Logout error:", error);
+      // Force redirect even if logout API fails
+      window.location.href = "/";
+    }
+  };
+
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -121,7 +140,7 @@ export default function Header() {
                     <div className="text-left">
                       <div className="text-sm font-medium">{user.nickname || user.name}</div>
                       <div className="text-xs text-slate-500 capitalize">
-                        {user.userType === "donor" ? "기부자" : "수혜자"}
+                        {user.userType === "donor" ? "기부자" : user.userType === "beneficiary" ? "수혜자" : "관리자"}
                       </div>
                     </div>
                   </Button>
@@ -140,11 +159,12 @@ export default function Header() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/logout" className="flex items-center space-x-2 w-full text-red-600">
-                      <LogOut className="w-4 h-4" />
-                      <span>로그아웃</span>
-                    </Link>
+                  <DropdownMenuItem 
+                    onClick={handleLogout}
+                    className="flex items-center space-x-2 w-full text-red-600 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>로그아웃</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -195,6 +215,34 @@ export default function Header() {
                   </Link>
                 );
               })}
+              
+              {user ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start text-red-600 mt-4"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  로그아웃
+                </Button>
+              ) : (
+                <div className="flex flex-col gap-2 mt-4">
+                  <Link href="/login">
+                    <Button variant="ghost" className="w-full" onClick={() => setIsMobileMenuOpen(false)}>
+                      로그인
+                    </Button>
+                  </Link>
+                  <Link href="/register">
+                    <Button className="w-full" onClick={() => setIsMobileMenuOpen(false)}>
+                      회원가입
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
