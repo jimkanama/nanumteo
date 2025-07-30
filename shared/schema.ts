@@ -39,6 +39,18 @@ export const materials = pgTable("materials", {
   points: integer("points").notNull(),
   status: text("status").default("available"), // available, reserved, completed
   userId: varchar("user_id").references(() => users.id).notNull(),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    materialType: string;
+    conditionScore: number;
+    recyclingPotential: number;
+    recommendations: string[];
+    environmentalImpact: {
+      carbonSavings: number;
+      wasteReduction: number;
+    };
+    suggestedUses: string[];
+    analysisDate: string;
+  }>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

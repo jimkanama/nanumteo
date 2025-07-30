@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { userRegistrationSchema, userLoginSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
+import { analyzeMaterialImage, generateRecyclingRecommendations } from "./ai-service";
 
 // 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
 const TOSS_PAYMENTS_SECRET_KEY = process.env.TOSS_PAYMENTS_SECRET_KEY || "";
@@ -356,6 +357,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(stats);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // AI analysis routes
+  app.post("/api/materials/analyze", requireAuth, async (req: any, res) => {
+    try {
+      const { imageBase64, materialType, condition, weight, volume } = req.body;
+      
+      if (!imageBase64) {
+        return res.status(400).json({ message: "이미지가 필요합니다" });
+      }
+
+      const analysis = await analyzeMaterialImage(imageBase64);
+      const recommendations = await generateRecyclingRecommendations(
+        materialType || analysis.materialType,
+        condition,
+        weight,
+        volume
+      );
+
+      res.json({
+        ...analysis,
+        recommendations: [...analysis.recommendations, ...recommendations].slice(0, 8)
+      });
+    } catch (error: any) {
+      console.error("AI 분석 오류:", error);
+      res.status(500).json({ message: "AI 분석 중 오류가 발생했습니다" });
+    }
+  });
+
+  app.post("/api/materials/recommendations", requireAuth, async (req: any, res) => {
+    try {
+      const { materialType, condition, weight, volume } = req.body;
+      
+      const recommendations = await generateRecyclingRecommendations(
+        materialType,
+        condition,
+        weight || 0,
+        volume || 0
+      );
+
+      res.json({ recommendations });
+    } catch (error: any) {
+      console.error("추천 생성 오류:", error);
+      res.status(500).json({ message: "추천 생성 중 오류가 발생했습니다" });
     }
   });
 

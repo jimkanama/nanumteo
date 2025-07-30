@@ -15,6 +15,7 @@ import { calculateCarbonSavings } from "@/lib/carbon-calculator";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { AIAnalysis } from "@/components/ai-analysis";
 
 const materialCategories = [
   { value: "목재", label: "목재" },
@@ -35,7 +36,9 @@ type FormData = z.infer<typeof formSchema>;
 
 export default function UploadForm() {
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
+  const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -96,6 +99,8 @@ export default function UploadForm() {
 
     Array.from(files).forEach((file) => {
       if (file.type.startsWith("image/")) {
+        setImageFiles((prev) => [...prev, file]);
+        
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result as string;
@@ -108,6 +113,7 @@ export default function UploadForm() {
 
   const removeImage = (index: number) => {
     setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+    setImageFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleCameraCapture = () => {
@@ -343,6 +349,33 @@ export default function UploadForm() {
                   </Button>
                 </div>
               </div>
+
+              {/* AI Analysis Section */}
+              <AIAnalysis
+                imageFile={imageFiles[0]}
+                materialType={form.watch("category")}
+                condition={form.watch("condition")}
+                weight={form.watch("weight")}
+                volume={form.watch("volume")}
+                onAnalysisComplete={(analysis) => {
+                  setAiAnalysisResult(analysis);
+                  // Auto-update form with AI suggestions if category is not set
+                  if (!form.watch("category") && analysis.materialType) {
+                    const categoryMapping: Record<string, string> = {
+                      "목재": "목재",
+                      "철근": "철근/철골",
+                      "철골": "철근/철골",
+                      "벽돌": "벽돌/블록",
+                      "블록": "벽돌/블록",
+                      "타일": "타일/석재",
+                      "석재": "타일/석재",
+                      "보온재": "보온재",
+                    };
+                    const mappedCategory = categoryMapping[analysis.materialType] || "기타";
+                    form.setValue("category", mappedCategory);
+                  }
+                }}
+              />
 
               {/* Carbon Impact Preview */}
               <div className="eco-light-bg p-4 rounded-lg">
