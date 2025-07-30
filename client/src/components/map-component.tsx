@@ -210,18 +210,58 @@ export default function MapComponent({
       { lat: 37.5219, lng: 126.9245 }, // 여의도
     ];
 
+    // Get marker style based on material category
+    const getMarkerStyle = (category: string) => {
+      const styles = {
+        '목재': { 
+          color: '#8B4513', 
+          shape: 'square',
+          html: '<div style="background: #8B4513; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        },
+        '철근/철골': { 
+          color: '#708090', 
+          shape: 'triangle',
+          html: '<div style="width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #708090; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        },
+        '벽돌/블록': { 
+          color: '#CD853F', 
+          shape: 'rectangle',
+          html: '<div style="background: #CD853F; width: 18px; height: 14px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        },
+        '타일/석재': { 
+          color: '#2F4F4F', 
+          shape: 'diamond',
+          html: '<div style="background: #2F4F4F; width: 16px; height: 16px; transform: rotate(45deg); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        },
+        '보온재': { 
+          color: '#FF6347', 
+          shape: 'hexagon',
+          html: '<div style="background: #FF6347; width: 20px; height: 20px; clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%); border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        },
+        '기타': { 
+          color: '#9370DB', 
+          shape: 'circle',
+          html: '<div style="background: #9370DB; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+        }
+      };
+      return styles[category] || styles['기타'];
+    };
+
     // Add markers for materials
     materials.slice(0, 5).forEach((material, index) => {
-      const location = sampleLocations[index] || sampleLocations[0];
+      const location = material.location || sampleLocations[index] || sampleLocations[0];
+      const markerStyle = getMarkerStyle(material.category);
       
-      // Simple marker with custom styling
-      const marker = window.L.circleMarker([location.lat, location.lng], {
-        radius: 12,
-        fillColor: '#16a34a',
-        color: 'white',
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.8
+      // Create custom marker with different shapes based on material type
+      const customIcon = window.L.divIcon({
+        html: markerStyle.html,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        className: 'custom-material-marker'
+      });
+      
+      const marker = window.L.marker([location.lat, location.lng], {
+        icon: customIcon
       }).addTo(mapInstanceRef.current);
 
       // Add popup with material info
@@ -309,6 +349,39 @@ export default function MapComponent({
         <div className="bg-white rounded-lg shadow-md p-3">
           <div className="text-sm font-medium text-gray-700 mb-1">검색 반경</div>
           <div className="text-lg font-bold text-primary">{selectedRadius}km 이내</div>
+        </div>
+      </div>
+
+      {/* Material type legend */}
+      <div className="absolute bottom-4 right-4 z-[1000]">
+        <div className="bg-white rounded-lg shadow-md p-3 max-w-xs">
+          <div className="text-sm font-medium text-gray-700 mb-2">자재 유형</div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center space-x-2">
+              <div style={{background: '#8B4513', width: '12px', height: '12px', border: '1px solid white'}}></div>
+              <span>목재</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div style={{width: '0', height: '0', borderLeft: '6px solid transparent', borderRight: '6px solid transparent', borderBottom: '10px solid #708090'}}></div>
+              <span>철근/철골</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div style={{background: '#CD853F', width: '12px', height: '8px', border: '1px solid white'}}></div>
+              <span>벽돌/블록</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div style={{background: '#2F4F4F', width: '10px', height: '10px', transform: 'rotate(45deg)', border: '1px solid white'}}></div>
+              <span>타일/석재</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div style={{background: '#FF6347', width: '12px', height: '12px', clipPath: 'polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%)', border: '1px solid white'}}></div>
+              <span>보온재</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div style={{background: '#9370DB', width: '12px', height: '12px', borderRadius: '50%', border: '1px solid white'}}></div>
+              <span>기타</span>
+            </div>
+          </div>
         </div>
       </div>
 

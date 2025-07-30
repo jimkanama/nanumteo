@@ -27,7 +27,7 @@ export default function Home() {
     sortBy: "latest",
   });
 
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
 
   const { data: materials = [], isLoading } = useQuery<Material[]>({
     queryKey: ["/api/materials", searchFilters],
@@ -95,7 +95,7 @@ export default function Home() {
                     <div className="text-green-100 text-xs sm:text-sm">활성 사용자</div>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm min-w-0 flex-1">
-                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{formatCurrency(Number(stats?.savedCost || 47) * 100000000)}</div>
+                    <div className="text-lg sm:text-xl lg:text-2xl font-bold mb-1 break-words">{formatCurrency(20400000000)}</div>
                     <div className="text-green-100 text-xs sm:text-sm">절약된 비용</div>
                   </div>
                 </div>
