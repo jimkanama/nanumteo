@@ -9,6 +9,8 @@ import Upload from "@/pages/upload";
 import Shop from "@/pages/shop";
 import Dashboard from "@/pages/dashboard";
 import Checkout from "@/pages/checkout";
+import Login from "@/pages/login";
+import Register from "@/pages/register";
 
 function Router() {
   return (
@@ -18,6 +20,8 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/checkout/:transportId" component={Checkout} />
+      <Route path="/login" component={Login} />
+      <Route path="/register" component={Register} />
       <Route component={NotFound} />
     </Switch>
   );

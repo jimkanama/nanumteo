@@ -1,17 +1,28 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb, pgEnum } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// User type enum for donor and beneficiary
+export const userTypeEnum = pgEnum('user_type', ['donor', 'beneficiary']);
+
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
+  name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  nickname: text("nickname").notNull().unique(),
   password: text("password").notNull(),
+  phone: text("phone").notNull(),
+  address: text("address").notNull(),
+  location: jsonb("location").$type<{ lat: number; lng: number }>(),
+  userType: userTypeEnum("user_type").notNull(), // donor or beneficiary
   carbonPoints: integer("carbon_points").default(0),
   totalCarbonSaved: decimal("total_carbon_saved", { precision: 10, scale: 2 }).default("0"),
   level: text("level").default("bronze"), // bronze, silver, gold, platinum
+  isEmailVerified: boolean("is_email_verified").default(false),
+  emailVerificationToken: text("email_verification_token"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const materials = pgTable("materials", {
@@ -86,7 +97,24 @@ export const insertUserSchema = createInsertSchema(users).omit({
   carbonPoints: true,
   totalCarbonSaved: true,
   level: true,
+  isEmailVerified: true,
+  emailVerificationToken: true,
   createdAt: true,
+  updatedAt: true,
+});
+
+// User registration schema
+export const userRegistrationSchema = insertUserSchema.extend({
+  confirmPassword: z.string().min(8, "비밀번호는 최소 8자 이상이어야 합니다."),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "비밀번호가 일치하지 않습니다.",
+  path: ["confirmPassword"],
+});
+
+// User login schema
+export const userLoginSchema = z.object({
+  email: z.string().email("올바른 이메일 주소를 입력해주세요."),
+  password: z.string().min(1, "비밀번호를 입력해주세요."),
 });
 
 export const insertMaterialSchema = createInsertSchema(materials).omit({
@@ -112,6 +140,8 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
 
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UserRegistration = z.infer<typeof userRegistrationSchema>;
+export type UserLogin = z.infer<typeof userLoginSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
 export type Material = typeof materials.$inferSelect;

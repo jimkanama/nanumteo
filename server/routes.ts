@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { userRegistrationSchema, userLoginSchema } from "@shared/schema";
+import { fromZodError } from "zod-validation-error";
 import { insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
 
 // 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
@@ -8,7 +10,94 @@ const TOSS_PAYMENTS_SECRET_KEY = process.env.TOSS_PAYMENTS_SECRET_KEY || "";
 const TOSS_PAYMENTS_CLIENT_KEY = process.env.TOSS_PAYMENTS_CLIENT_KEY || "";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Mock user for demonstration - in production this would come from auth middleware
+  // Session-based authentication middleware
+  const requireAuth = (req: any, res: any, next: any) => {
+    if (req.session?.userId) {
+      next();
+    } else {
+      res.status(401).json({ message: "Authentication required" });
+    }
+  };
+
+  // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const validatedData = userRegistrationSchema.parse(req.body);
+      
+      // Check if email already exists
+      const existingUser = await storage.getUserByEmail(validatedData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "이미 등록된 이메일입니다." });
+      }
+      
+      // Check if nickname already exists
+      const existingNickname = await storage.getUserByNickname(validatedData.nickname);
+      if (existingNickname) {
+        return res.status(400).json({ message: "이미 사용 중인 닉네임입니다." });
+      }
+      
+      const user = await storage.createUser(validatedData);
+      
+      // Don't return password in response
+      const { password, ...userWithoutPassword } = user;
+      res.status(201).json(userWithoutPassword);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
+      res.status(500).json({ message: error.message || "회원가입 중 오류가 발생했습니다." });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const validatedData = userLoginSchema.parse(req.body);
+      
+      const user = await storage.validateLogin(validatedData.email, validatedData.password);
+      if (!user) {
+        return res.status(401).json({ message: "이메일 또는 비밀번호가 올바르지 않습니다." });
+      }
+      
+      // Set session
+      req.session.userId = user.id;
+      
+      // Don't return password in response
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
+      res.status(500).json({ message: error.message || "로그인 중 오류가 발생했습니다." });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err: any) => {
+      if (err) {
+        return res.status(500).json({ message: "로그아웃 중 오류가 발생했습니다." });
+      }
+      res.clearCookie('connect.sid');
+      res.json({ message: "로그아웃되었습니다." });
+    });
+  });
+
+  // Get current user info
+  app.get("/api/auth/user", requireAuth, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
+      }
+      
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Mock user for legacy routes - in production this would come from auth middleware
   const mockUser = {
     id: "270a067e-d010-4aca-bc49-fc0cee248d90",
     username: "김나눔",

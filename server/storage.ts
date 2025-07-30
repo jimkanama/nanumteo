@@ -1,6 +1,8 @@
 import { 
   type User, 
   type InsertUser, 
+  type UserRegistration,
+  type UserLogin,
   type Material,
   type InsertMaterial,
   type TransportRequest,
@@ -16,6 +18,8 @@ import {
   pointTransactions, 
   reviews
 } from "@shared/schema";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { db } from "./db";
 import { eq, desc, sql, and } from "drizzle-orm";
 
@@ -33,8 +37,10 @@ export interface MaterialFilters {
 export interface IStorage {
   // User methods
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByNickname(nickname: string): Promise<User | undefined>;
+  createUser(user: UserRegistration): Promise<User>;
+  validateLogin(email: string, password: string): Promise<User | null>;
 
   // Material methods
   getMaterials(filters?: MaterialFilters): Promise<Material[]>;
@@ -84,10 +90,16 @@ export class DatabaseStorage implements IStorage {
       if (existingUser.length > 0) return;
 
       // Create mock user with initial points
+      const hashedPassword = await bcrypt.hash("password123", 12);
       const [mockUser] = await db.insert(users).values({
-        username: "김나눔",
+        name: "김나눔",
         email: "test@example.com",
-        password: "password123",
+        nickname: "나눔이",
+        password: hashedPassword,
+        phone: "010-1234-5678",
+        address: "서울시 강남구 테헤란로 123",
+        userType: "donor",
+        location: { lat: 37.5665, lng: 126.9780 },
       }).returning();
 
       // Update user with carbon points
@@ -189,14 +201,45 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     return user || undefined;
   }
 
-  async createUser(user: InsertUser): Promise<User> {
-    const [newUser] = await db.insert(users).values(user).returning();
+  async getUserByNickname(nickname: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.nickname, nickname));
+    return user || undefined;
+  }
+
+  async createUser(userData: UserRegistration): Promise<User> {
+    // Hash password
+    const hashedPassword = await bcrypt.hash(userData.password, 12);
+    
+    // Generate email verification token
+    const emailVerificationToken = crypto.randomBytes(32).toString('hex');
+    
+    const userToInsert = {
+      name: userData.name,
+      email: userData.email,
+      nickname: userData.nickname,
+      password: hashedPassword,
+      phone: userData.phone,
+      address: userData.address,
+      location: userData.location,
+      userType: userData.userType,
+      emailVerificationToken,
+    };
+
+    const [newUser] = await db.insert(users).values(userToInsert).returning();
     return newUser;
+  }
+
+  async validateLogin(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user) return null;
+    
+    const isValid = await bcrypt.compare(password, user.password);
+    return isValid ? user : null;
   }
 
   // Material methods
