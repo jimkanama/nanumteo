@@ -199,6 +199,7 @@ export class DatabaseStorage implements IStorage {
     const emailVerificationToken = crypto.randomBytes(32).toString('hex');
     
     const userToInsert = {
+      username: userData.username,
       name: userData.name,
       email: userData.email,
       nickname: userData.nickname,

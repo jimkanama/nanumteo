@@ -152,6 +152,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 // User registration schema
 export const userRegistrationSchema = insertUserSchema.extend({
+  username: z.string().min(2, "사용자명은 2자 이상이어야 합니다"),
   password: z.string()
     .min(8, "비밀번호는 8자 이상이어야 합니다")
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "대문자, 소문자, 숫자를 포함해야 합니다"),

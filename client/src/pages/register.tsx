@@ -27,6 +27,7 @@ export default function Register() {
     resolver: zodResolver(userRegistrationSchema),
     defaultValues: {
       name: "",
+      username: "",
       email: "",
       nickname: "",
       password: "",
@@ -140,16 +141,17 @@ export default function Register() {
     setIsSendingCode(true);
     try {
       const response = await apiRequest("POST", "/api/auth/send-verification", { email });
+      const data = await response.json();
       toast({
         title: "인증번호 발송",
         description: "입력하신 이메일로 인증번호를 발송했습니다.",
       });
       // For development - show the code in console
-      if (response.code) {
-        console.log("개발용 인증번호:", response.code);
+      if (data.code) {
+        console.log("개발용 인증번호:", data.code);
         toast({
           title: "개발용 인증번호",
-          description: `인증번호: ${response.code}`,
+          description: `인증번호: ${data.code}`,
         });
       }
     } catch (error: any) {
@@ -220,6 +222,34 @@ export default function Register() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>이름</FormLabel>
+                    <FormControl>
+                      <Input placeholder="홍길동" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>사용자명</FormLabel>
+                    <FormControl>
+                      <Input placeholder="username123" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="userType"

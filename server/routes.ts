@@ -1,11 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { generateRecyclingRecommendations, generateCustomRecyclingPlan, type RecyclingRecommendation } from "./ai-service";
-import { userRegistrationSchema, userLoginSchema } from "@shared/schema";
+import { generateRecyclingRecommendations, generateCustomRecyclingPlan, analyzeMaterialImage, type RecyclingRecommendation } from "./ai-service";
+import { userRegistrationSchema, userLoginSchema, insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
-import { insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
-import { analyzeMaterialImage, generateRecyclingRecommendations } from "./ai-service";
 
 // 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
 const TOSS_PAYMENTS_SECRET_KEY = process.env.TOSS_PAYMENTS_SECRET_KEY || "";
@@ -167,20 +165,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Development user switching functionality
   let currentTestUserId = "270a067e-d010-4aca-bc49-fc0cee248d90"; // Default to admin
-  
-  // User routes
-  app.get("/api/user/me", async (req, res) => {
-    try {
-      const user = await storage.getUser(currentTestUserId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching current user:", error);
-      res.status(500).json({ message: "Error fetching user" });
-    }
-  });
 
   // Switch user for testing (development only)
   app.post("/api/dev/switch-user", async (req, res) => {
