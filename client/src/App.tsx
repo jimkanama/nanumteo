@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import Checkout from "@/pages/checkout";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
+import RecyclingGuide from "@/pages/recycling-guide";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/checkout/:transportId" component={Checkout} />
+      <Route path="/recycling-guide" component={RecyclingGuide} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route component={NotFound} />

@@ -40,6 +40,7 @@ Preferred communication style: Simple, everyday language.
 3. **Transport Requests**: Delivery coordination between users with payment integration
 4. **Shop Items**: Point redemption system for eco-friendly rewards
 5. **Reviews**: User feedback system for materials and transactions
+6. **Recycling Recommendations**: AI-generated personalized recycling suggestions with environmental and economic impact analysis
 
 ### Material Categories
 - 목재 (Wood)
@@ -56,11 +57,21 @@ Preferred communication style: Simple, everyday language.
 
 ### Database Integration (Completed 2025-07-30)
 - ✅ PostgreSQL database fully integrated with Neon serverless
-- ✅ Complete schema with all tables: users, materials, transport_requests, shop_items, point_transactions, reviews
+- ✅ Complete schema with all tables: users, materials, transport_requests, shop_items, point_transactions, reviews, recycling_recommendations
 - ✅ Drizzle ORM with type-safe queries and relations
 - ✅ DatabaseStorage class replacing in-memory storage
 - ✅ All CRUD operations working with persistent data
 - ✅ Sample data initialization and foreign key constraints validated
+
+### AI-Based Recycling Recommendation System (Completed 2025-07-30)
+- ✅ Enhanced OpenAI service with advanced recycling analysis
+- ✅ Single material recommendation API with detailed step-by-step guides
+- ✅ Multi-material custom recycling plan generation
+- ✅ Environmental impact calculation (carbon savings, waste reduction, energy savings)
+- ✅ Economic benefit analysis (cost savings, potential revenue)
+- ✅ Comprehensive UI components for recycling recommendations display
+- ✅ Dedicated AI recycling guide page (/recycling-guide)
+- ✅ Integration with existing material analysis workflow
 
 ### Carbon Credit System
 - Calculates carbon savings based on material type, weight, and condition

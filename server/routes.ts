@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { generateRecyclingRecommendations, generateCustomRecyclingPlan, type RecyclingRecommendation } from "./ai-service";
 import { userRegistrationSchema, userLoginSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
@@ -402,6 +403,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("추천 생성 오류:", error);
       res.status(500).json({ message: "추천 생성 중 오류가 발생했습니다" });
+    }
+  });
+
+  // Enhanced recycling recommendation routes
+  app.post("/api/recycling/custom-plan", requireAuth, async (req: any, res) => {
+    try {
+      const { materials } = req.body;
+      
+      if (!materials || !Array.isArray(materials) || materials.length === 0) {
+        return res.status(400).json({ message: "자재 목록이 필요합니다." });
+      }
+
+      const plan = await generateCustomRecyclingPlan(materials);
+      
+      res.json(plan);
+    } catch (error: any) {
+      console.error("맞춤 재활용 계획 생성 오류:", error);
+      res.status(500).json({ message: "맞춤 재활용 계획 생성 중 오류가 발생했습니다." });
+    }
+  });
+
+  app.post("/api/recycling/detailed-recommendations", requireAuth, async (req: any, res) => {
+    try {
+      const { materialType, condition, weight, volume } = req.body;
+      
+      if (!materialType || !condition || !weight || !volume) {
+        return res.status(400).json({ message: "모든 필드가 필요합니다." });
+      }
+
+      const recommendations = await generateRecyclingRecommendations(
+        materialType,
+        condition,
+        parseFloat(weight),
+        parseFloat(volume)
+      );
+      
+      res.json({ 
+        success: true,
+        recommendations,
+        materialInfo: {
+          type: materialType,
+          condition,
+          weight: parseFloat(weight),
+          volume: parseFloat(volume)
+        }
+      });
+    } catch (error: any) {
+      console.error("상세 재활용 추천 생성 오류:", error);
+      res.status(500).json({ message: "상세 재활용 추천 생성 중 오류가 발생했습니다." });
     }
   });
 

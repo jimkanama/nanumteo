@@ -72,6 +72,40 @@ export const transportRequests = pgTable("transport_requests", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const recyclingRecommendations = pgTable("recycling_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  materialIds: jsonb("material_ids").$type<string[]>().notNull(),
+  recommendations: jsonb("recommendations").$type<{
+    id: string;
+    method: string;
+    description: string;
+    difficulty: "쉬움" | "보통" | "어려움";
+    costEfficiency: number;
+    environmentalBenefit: number;
+    estimatedTime: string;
+    requiredTools: string[];
+    stepByStep: string[];
+    potentialValue: {
+      materials: string[];
+      estimatedCost: number;
+    };
+  }[]>().notNull(),
+  overallPlan: text("overall_plan"),
+  totalEnvironmentalImpact: jsonb("total_environmental_impact").$type<{
+    carbonSavings: number;
+    wasteReduction: number;
+    energySavings: number;
+  }>(),
+  economicBenefit: jsonb("economic_benefit").$type<{
+    totalSavings: number;
+    potentialRevenue: number;
+  }>(),
+  status: text("status").default("draft"), // draft, approved, in_progress, completed
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const shopItems = pgTable("shop_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
