@@ -78,17 +78,9 @@
   font-family: inherit;
 }
 
-/* Hide OpenStreetMap attribution */
-.leaflet-control-attribution {
-  display: none !important;
-}
-
-/* Clean map tiles - hide mountain/peak markers */
-.clean-map-tiles .leaflet-marker-icon[src*="peak"],
-.clean-map-tiles .leaflet-marker-icon[src*="mountain"],
-.clean-map-tiles .leaflet-marker-icon[title*="peak"],
-.clean-map-tiles .leaflet-marker-icon[title*="mountain"] {
-  display: none !important;
+/* Map styles */
+.leaflet-container {
+  font-family: inherit;
 }
 
 /* Custom material markers */
@@ -117,10 +109,4 @@
 /* Hide default leaflet zoom controls */
 .leaflet-control-zoom {
   display: none !important;
-}
-
-/* Hide any default map markers */
-.leaflet-marker-icon:not(.custom-material-marker):not(.current-location-marker) {
-  opacity: 0 !important;
-  pointer-events: none !important;
 }

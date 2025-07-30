@@ -160,23 +160,15 @@ export default function MapComponent({
   useEffect(() => {
     if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // Create map instance with all default controls disabled
+    // Create map instance with zoom controls disabled
     const mapInstance = window.L.map(mapRef.current, {
-      zoomControl: false, // Hide default OpenStreetMap +/- buttons
-      attributionControl: false, // Hide attribution
-      doubleClickZoom: false, // Disable double click zoom
-      scrollWheelZoom: true, // Keep scroll wheel zoom
-      touchZoom: true, // Keep touch zoom
-      boxZoom: false, // Disable box zoom
-      keyboard: false // Disable keyboard navigation
+      zoomControl: false // Hide default OpenStreetMap +/- buttons
     }).setView([center.lat, center.lng], 12);
 
-    // Add clean tile layer without mountain markers
+    // Add tile layer (OpenStreetMap)
     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '',
-      // Custom CSS to hide mountain/peak markers
-      className: 'clean-map-tiles'
+      attribution: '© OpenStreetMap contributors'
     }).addTo(mapInstance);
 
     mapInstanceRef.current = mapInstance;
