@@ -573,6 +573,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.redirect("/dashboard?payment=fail");
   });
 
+  // Admin routes
+  const requireAdmin = async (req: any, res: any, next: any) => {
+    try {
+      // Mock admin check for development - replace with real auth
+      const mockUser = await storage.getUser("270a067e-d010-4aca-bc49-fc0cee248d90");
+      if (!mockUser || mockUser.userType !== "admin") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      next();
+    } catch (error) {
+      res.status(500).json({ message: "Admin check failed" });
+    }
+  };
+
+  app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const materials = await storage.getAllMaterials();
+      const shopItems = await storage.getAllShopItems();
+      
+      const totalCarbonSaved = materials.reduce((sum, material) => 
+        sum + parseFloat(material.carbonSavings || "0"), 0
+      );
+
+      res.json({
+        totalUsers: users.length,
+        totalMaterials: materials.length,
+        totalShopItems: shopItems.length,
+        totalCarbonSaved: totalCarbonSaved.toFixed(2),
+      });
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/:action", requireAdmin, async (req, res) => {
+    try {
+      const { userId, action } = req.params;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updatedUser = await storage.updateUser(userId, {
+        isEmailVerified: action === "activate"
+      });
+
+      res.json({ message: "User status updated successfully", user: updatedUser });
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      res.status(500).json({ message: "Failed to update user status" });
+    }
+  });
+
+  app.get("/api/admin/shop-items", requireAdmin, async (req, res) => {
+    try {
+      const shopItems = await storage.getAllShopItems();
+      res.json(shopItems);
+    } catch (error) {
+      console.error("Error fetching shop items:", error);
+      res.status(500).json({ message: "Failed to fetch shop items" });
+    }
+  });
+
+  app.post("/api/admin/shop-items", requireAdmin, async (req, res) => {
+    try {
+      const shopItemData = req.body;
+      const shopItem = await storage.createShopItem(shopItemData);
+      res.status(201).json(shopItem);
+    } catch (error) {
+      console.error("Error creating shop item:", error);
+      res.status(500).json({ message: "Failed to create shop item" });
+    }
+  });
+
+  app.put("/api/admin/shop-items/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      const shopItem = await storage.updateShopItem(id, updateData);
+      
+      if (!shopItem) {
+        return res.status(404).json({ message: "Shop item not found" });
+      }
+      
+      res.json(shopItem);
+    } catch (error) {
+      console.error("Error updating shop item:", error);
+      res.status(500).json({ message: "Failed to update shop item" });
+    }
+  });
+
+  app.delete("/api/admin/shop-items/:id", requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteShopItem(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Shop item not found" });
+      }
+      
+      res.json({ message: "Shop item deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting shop item:", error);
+      res.status(500).json({ message: "Failed to delete shop item" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -28,7 +28,7 @@ export default function Header() {
     name: string;
     email: string;
     nickname: string;
-    userType: "donor" | "beneficiary";
+    userType: "donor" | "beneficiary" | "admin";
     carbonPoints: number;
     totalCarbonSaved: number;
     level: string;
@@ -58,6 +58,12 @@ export default function Header() {
       return [
         ...baseNavigation.slice(0, 1), // Keep 홈
         { name: "폐자재 찾기", href: "/search", icon: Search },
+        ...baseNavigation.slice(1), // Rest of navigation
+      ];
+    } else if (user.userType === "admin") {
+      return [
+        ...baseNavigation.slice(0, 1), // Keep 홈
+        { name: "관리자 대시보드", href: "/admin", icon: Settings },
         ...baseNavigation.slice(1), // Rest of navigation
       ];
     }

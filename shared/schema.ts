@@ -3,8 +3,8 @@ import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb, pg
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User type enum for donor and beneficiary
-export const userTypeEnum = pgEnum('user_type', ['donor', 'beneficiary']);
+// User type enum for donor, beneficiary, and admin
+export const userTypeEnum = pgEnum('user_type', ['donor', 'beneficiary', 'admin']);
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

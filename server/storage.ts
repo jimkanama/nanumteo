@@ -37,13 +37,16 @@ export interface MaterialFilters {
 export interface IStorage {
   // User methods
   getUser(id: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByNickname(nickname: string): Promise<User | undefined>;
   createUser(user: UserRegistration): Promise<User>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   validateLogin(email: string, password: string): Promise<User | null>;
 
   // Material methods
   getMaterials(filters?: MaterialFilters): Promise<Material[]>;
+  getAllMaterials(): Promise<Material[]>;
   getMaterial(id: string): Promise<Material | undefined>;
   getMaterialsByUser(userId: string): Promise<Material[]>;
   createMaterial(material: InsertMaterial): Promise<Material>;
@@ -58,7 +61,11 @@ export interface IStorage {
 
   // Shop methods
   getShopItems(category?: string): Promise<ShopItem[]>;
+  getAllShopItems(): Promise<ShopItem[]>;
   getShopItem(id: string): Promise<ShopItem | undefined>;
+  createShopItem(shopItem: Omit<ShopItem, 'id'>): Promise<ShopItem>;
+  updateShopItem(id: string, updates: Partial<ShopItem>): Promise<ShopItem | undefined>;
+  deleteShopItem(id: string): Promise<boolean>;
   updateShopItemStock(id: string, stock: number): Promise<void>;
 
   // Point transaction methods
@@ -98,7 +105,7 @@ export class DatabaseStorage implements IStorage {
         password: hashedPassword,
         phone: "010-1234-5678",
         address: "서울시 강남구 테헤란로 123",
-        userType: "donor",
+        userType: "admin",
         location: { lat: 37.5665, lng: 126.9780 },
       }).returning();
 
@@ -206,9 +213,21 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
   async getUserByNickname(nickname: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.nickname, nickname));
     return user || undefined;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db.update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
   }
 
   async createUser(userData: UserRegistration): Promise<User> {
@@ -251,6 +270,10 @@ export class DatabaseStorage implements IStorage {
     }
     
     return await query.orderBy(desc(materials.createdAt));
+  }
+
+  async getAllMaterials(): Promise<Material[]> {
+    return await db.select().from(materials).orderBy(desc(materials.createdAt));
   }
 
   async getMaterial(id: string): Promise<Material | undefined> {
@@ -309,9 +332,31 @@ export class DatabaseStorage implements IStorage {
     return await query.where(eq(shopItems.available, true));
   }
 
+  async getAllShopItems(): Promise<ShopItem[]> {
+    return await db.select().from(shopItems);
+  }
+
   async getShopItem(id: string): Promise<ShopItem | undefined> {
     const [item] = await db.select().from(shopItems).where(eq(shopItems.id, id));
     return item || undefined;
+  }
+
+  async createShopItem(shopItemData: Omit<ShopItem, 'id'>): Promise<ShopItem> {
+    const [newItem] = await db.insert(shopItems).values(shopItemData).returning();
+    return newItem;
+  }
+
+  async updateShopItem(id: string, updates: Partial<ShopItem>): Promise<ShopItem | undefined> {
+    const [updatedItem] = await db.update(shopItems)
+      .set(updates)
+      .where(eq(shopItems.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async deleteShopItem(id: string): Promise<boolean> {
+    const result = await db.delete(shopItems).where(eq(shopItems.id, id));
+    return result.rowCount > 0;
   }
 
   async updateShopItemStock(id: string, stock: number): Promise<void> {
