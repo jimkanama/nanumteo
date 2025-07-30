@@ -83,76 +83,109 @@ export default function Home() {
               
               {/* Infographic Section */}
               <div className="relative">
-                <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-                  <h3 className="text-2xl font-bold text-white mb-6 text-center">플랫폼 성과</h3>
+                <div className="p-8">
                   
                   {/* Main Stats Grid */}
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-2 gap-8">
                     {/* 나눔된 자재 */}
                     <div className="text-center group">
-                      <div className="bg-gradient-to-br from-green-400 to-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                        <div className="text-white text-2xl font-bold">📦</div>
+                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        {/* 3D Box Icon */}
+                        <div className="relative w-full h-full">
+                          {/* Front face */}
+                          <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-lg transform rotate-12"></div>
+                          {/* Top face */}
+                          <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-green-300 to-green-500 rounded-lg shadow-lg transform -rotate-6"></div>
+                          {/* Side face */}
+                          <div className="absolute top-2 left-2 w-full h-full bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-xl"></div>
+                        </div>
                       </div>
-                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm">나눔된 자재</div>
+                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm font-medium">나눔된 자재</div>
                     </div>
                     
                     {/* 탄소절감 */}
                     <div className="text-center group">
-                      <div className="bg-gradient-to-br from-blue-400 to-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                        <div className="text-white text-2xl font-bold">🌱</div>
+                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        {/* 3D Leaf Icon */}
+                        <div className="relative w-full h-full">
+                          {/* Leaf body */}
+                          <div className="absolute inset-2 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-lg transform rotate-45"></div>
+                          {/* Leaf detail */}
+                          <div className="absolute top-3 left-3 w-12 h-12 bg-gradient-to-br from-blue-300 to-blue-500 rounded-full shadow-lg transform rotate-12"></div>
+                          {/* Stem */}
+                          <div className="absolute bottom-2 left-1/2 w-1 h-6 bg-gradient-to-b from-green-400 to-green-600 transform -translate-x-1/2 rotate-12 shadow-lg"></div>
+                        </div>
                       </div>
-                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm">탄소절감(톤)</div>
+                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm font-medium">탄소절감(톤)</div>
                     </div>
                     
                     {/* 활성 사용자 */}
                     <div className="text-center group">
-                      <div className="bg-gradient-to-br from-purple-400 to-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                        <div className="text-white text-2xl font-bold">👥</div>
+                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        {/* 3D People Icon */}
+                        <div className="relative w-full h-full">
+                          {/* Person 1 */}
+                          <div className="absolute top-2 left-2 w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-lg"></div>
+                          <div className="absolute top-8 left-1 w-8 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow-lg"></div>
+                          {/* Person 2 */}
+                          <div className="absolute top-1 right-2 w-6 h-6 bg-gradient-to-br from-purple-300 to-purple-500 rounded-full shadow-lg transform scale-110"></div>
+                          <div className="absolute top-7 right-1 w-8 h-10 bg-gradient-to-br from-purple-300 to-purple-500 rounded-lg shadow-lg transform scale-110"></div>
+                        </div>
                       </div>
-                      <div className="text-3xl font-bold text-white mb-1">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm">활성 사용자</div>
+                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
+                      <div className="text-green-100 text-sm font-medium">활성 사용자</div>
                     </div>
                     
                     {/* 절약된 비용 */}
                     <div className="text-center group">
-                      <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                        <div className="text-white text-2xl font-bold">💰</div>
+                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        {/* 3D Money Icon */}
+                        <div className="relative w-full h-full">
+                          {/* Coin stack */}
+                          <div className="absolute bottom-2 left-4 w-12 h-3 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full shadow-lg"></div>
+                          <div className="absolute bottom-3 left-4 w-12 h-3 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-full shadow-lg"></div>
+                          <div className="absolute bottom-4 left-4 w-12 h-3 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full shadow-lg"></div>
+                          <div className="absolute bottom-5 left-4 w-12 h-3 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full shadow-lg"></div>
+                          {/* Dollar symbol */}
+                          <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-yellow-300 text-xl font-bold drop-shadow-lg">₩</div>
+                        </div>
                       </div>
-                      <div className="text-3xl font-bold text-white mb-1">{formatCurrency(20400000000)}</div>
-                      <div className="text-green-100 text-sm">절약된 비용</div>
+                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{formatCurrency(20400000000)}</div>
+                      <div className="text-green-100 text-sm font-medium">절약된 비용</div>
                     </div>
                   </div>
                   
                   {/* Bottom Impact Statement */}
-                  <div className="mt-6 pt-6 border-t border-white/20">
+                  <div className="mt-8 pt-6">
                     <div className="text-center">
-                      <div className="text-green-100 text-sm mb-2">지구를 위한 우리의 노력</div>
-                      <div className="flex justify-center items-center space-x-4 text-white">
-                        <div className="flex items-center space-x-1">
-                          <span className="text-green-300">♻️</span>
-                          <span className="text-sm">순환경제</span>
+                      <div className="text-green-100 text-sm mb-3 font-medium">지구를 위한 우리의 노력</div>
+                      <div className="flex justify-center items-center space-x-6 text-white">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                            <div className="text-white text-xs font-bold">♻</div>
+                          </div>
+                          <span className="text-sm font-medium">순환경제</span>
                         </div>
-                        <div className="w-1 h-1 bg-white/50 rounded-full"></div>
-                        <div className="flex items-center space-x-1">
-                          <span className="text-blue-300">🌍</span>
-                          <span className="text-sm">지속가능성</span>
+                        <div className="w-1 h-1 bg-white/70 rounded-full"></div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
+                            <div className="text-white text-xs font-bold">🌍</div>
+                          </div>
+                          <span className="text-sm font-medium">지속가능성</span>
                         </div>
-                        <div className="w-1 h-1 bg-white/50 rounded-full"></div>
-                        <div className="flex items-center space-x-1">
-                          <span className="text-yellow-300">⚡</span>
-                          <span className="text-sm">에너지절약</span>
+                        <div className="w-1 h-1 bg-white/70 rounded-full"></div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
+                            <div className="text-white text-xs font-bold">⚡</div>
+                          </div>
+                          <span className="text-sm font-medium">에너지절약</span>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-                
-                {/* Decorative Elements */}
-                <div className="absolute -top-3 -right-3 w-6 h-6 bg-yellow-400 rounded-full opacity-80"></div>
-                <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-green-400 rounded-full opacity-60"></div>
-                <div className="absolute top-1/2 -left-1 w-2 h-2 bg-blue-400 rounded-full opacity-70"></div>
               </div>
 
             </div>
