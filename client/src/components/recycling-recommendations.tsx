@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { apiRequest } from "@/lib/queryClient";
+import { formatCurrency } from "@/lib/currency";
 import {
   Lightbulb,
   Clock,
@@ -112,9 +113,7 @@ export function RecyclingRecommendations({
     }
   };
 
-  const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString('ko-KR')}원`;
-  };
+
 
   return (
     <div className="space-y-6">

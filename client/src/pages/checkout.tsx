@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { MapPin, Truck, Clock, CreditCard, CheckCircle } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
 import { calculateTransportCost, getRecommendedVehicleType } from "@/lib/carbon-calculator";
 import type { TransportRequest, Material } from "@shared/schema";
@@ -142,7 +143,7 @@ const CheckoutForm = ({ transportRequest }: { transportRequest: TransportRequest
         ) : (
           <>
             <CreditCard className="w-4 h-4 mr-2" />
-            {Number(transportRequest.cost).toLocaleString()}원 결제하기
+            {formatCurrency(Number(transportRequest.cost))} 결제하기
           </>
         )}
       </Button>
@@ -200,6 +201,8 @@ export default function Checkout() {
     };
     return types[type] || type;
   };
+
+
 
 
 
@@ -280,20 +283,20 @@ export default function Checkout() {
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span>기본 운반비</span>
-                    <span>{Math.round(Number(transportRequest.cost) * 0.8).toLocaleString()}원</span>
+                    <span>{formatCurrency(Math.round(Number(transportRequest.cost) * 0.8))}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>거리별 할증</span>
-                    <span>{Math.round(Number(transportRequest.cost) * 0.15).toLocaleString()}원</span>
+                    <span>{formatCurrency(Math.round(Number(transportRequest.cost) * 0.15))}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>서비스 수수료</span>
-                    <span>{Math.round(Number(transportRequest.cost) * 0.05).toLocaleString()}원</span>
+                    <span>{formatCurrency(Math.round(Number(transportRequest.cost) * 0.05))}</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between text-lg font-semibold">
                     <span>총 결제 금액</span>
-                    <span className="text-primary">{Number(transportRequest.cost).toLocaleString()}원</span>
+                    <span className="text-primary">{formatCurrency(Number(transportRequest.cost))}</span>
                   </div>
                 </div>
 

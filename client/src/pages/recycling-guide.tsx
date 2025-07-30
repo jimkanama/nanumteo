@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { RecyclingRecommendations } from "@/components/recycling-recommendations";
 import { apiRequest } from "@/lib/queryClient";
+import { formatCurrency } from "@/lib/currency";
 import { 
   Recycle, 
   TrendingUp, 
@@ -84,9 +85,7 @@ export default function RecyclingGuide() {
     customPlanMutation.mutate(multipleMaterials);
   };
 
-  const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString('ko-KR')}원`;
-  };
+
 
   const formatNumber = (num: number) => {
     return num.toLocaleString();

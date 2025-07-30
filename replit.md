@@ -83,6 +83,8 @@ Preferred communication style: Simple, everyday language.
 - ✅ Activity tracking and statistics display
 - ✅ Material and transport history for users
 - ✅ All currency displays updated to Korean Won (원) format throughout the application
+- ✅ Enhanced currency formatting: amounts ≥100,000,000 display as "X억원" format, smaller amounts as "X,XXX원"
+- ✅ Created shared currency utility function (`/lib/currency.ts`) for consistent formatting across all components
 
 ### Carbon Credit System
 - Calculates carbon savings based on material type, weight, and condition

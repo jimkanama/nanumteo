@@ -13,6 +13,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import MaterialCard from "@/components/material-card";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
 import {
   User,
@@ -145,6 +146,8 @@ export default function MyPage() {
       day: 'numeric'
     });
   };
+
+
 
   if (userLoading) {
     return (
@@ -405,7 +408,7 @@ export default function MyPage() {
                         </div>
                         <div className="text-sm text-slate-600 space-y-1">
                           <div>거리: {transport.distance}km</div>
-                          <div>비용: {parseInt(transport.cost).toLocaleString()}원</div>
+                          <div>비용: {formatCurrency(parseInt(transport.cost))}</div>
                           <div>차량: {transport.vehicleType}</div>
                         </div>
                       </div>
