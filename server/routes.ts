@@ -164,31 +164,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mock user for legacy routes - in production this would come from auth middleware
-  const mockUser = {
-    id: "270a067e-d010-4aca-bc49-fc0cee248d90",
-    username: "김나눔",
-    email: "test@example.com",
-    carbonPoints: 1247,
-    totalCarbonSaved: 2.4,
-    level: "gold",
-  };
-
+  // Development user switching functionality
+  let currentTestUserId = "270a067e-d010-4aca-bc49-fc0cee248d90"; // Default to admin
+  
   // User routes
   app.get("/api/user/me", async (req, res) => {
-    // Add userType to mockUser for role-based features
-    const userWithType = {
-      ...mockUser,
-      phone: "010-1234-5678",
-      address: "서울시 강남구 테헤란로 123",
-      userType: "donor" as const, // Change to "beneficiary" to test different role
-    };
-    res.json(userWithType);
+    try {
+      const user = await storage.getUser(currentTestUserId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      res.status(500).json({ message: "Error fetching user" });
+    }
+  });
+
+  // Switch user for testing (development only)
+  app.post("/api/dev/switch-user", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      currentTestUserId = userId;
+      res.json({ message: "User switched successfully", user });
+    } catch (error) {
+      console.error("Error switching user:", error);
+      res.status(500).json({ message: "Error switching user" });
+    }
+  });
+
+  // Get all test users for switching
+  app.get("/api/dev/users", async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users.map(user => ({
+        id: user.id,
+        name: user.name,
+        nickname: user.nickname,
+        userType: user.userType,
+        level: user.level,
+        carbonPoints: user.carbonPoints
+      })));
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Error fetching users" });
+    }
   });
 
   app.get("/api/user/materials", async (req, res) => {
     try {
-      const materials = await storage.getMaterialsByUser(mockUser.id);
+      const materials = await storage.getMaterialsByUser(currentTestUserId);
       res.json(materials);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -197,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/user/transports", async (req, res) => {
     try {
-      const transports = await storage.getTransportsByUser(mockUser.id);
+      const transports = await storage.getTransportsByUser(currentTestUserId);
       res.json(transports);
     } catch (error: any) {
       res.status(500).json({ message: error.message });

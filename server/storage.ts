@@ -96,11 +96,14 @@ export class DatabaseStorage implements IStorage {
       const existingUser = await db.select().from(users).limit(1);
       if (existingUser.length > 0) return;
 
-      // Create mock user with initial points
-      const hashedPassword = await bcrypt.hash("password123", 12);
+      // Create test users
+      const hashedPassword = await bcrypt.hash("test123", 12);
+      
+      // Admin user
       const [mockUser] = await db.insert(users).values({
-        name: "김나눔",
-        email: "test@example.com",
+        id: "270a067e-d010-4aca-bc49-fc0cee248d90",
+        name: "관리자",
+        email: "admin@nanumter.com",
         nickname: "나눔이",
         password: hashedPassword,
         phone: "010-1234-5678",
@@ -108,6 +111,101 @@ export class DatabaseStorage implements IStorage {
         userType: "admin",
         location: { lat: 37.5665, lng: 126.9780 },
       }).returning();
+
+      // Donor users (기부자 3명)
+      const donorUsers = [
+        {
+          id: "donor-001",
+          name: "김건설",
+          email: "kim@construction.com",
+          nickname: "건설왕",
+          password: hashedPassword,
+          phone: "010-2345-6789",
+          address: "서울시 송파구 잠실동 456",
+          userType: "donor" as const,
+          location: { lat: 37.5145, lng: 127.1037 },
+          carbonPoints: 850,
+          totalCarbonSaved: "3.20",
+          level: "gold"
+        },
+        {
+          id: "donor-002",
+          name: "이철강",
+          email: "lee@steelwork.com",
+          nickname: "철강마스터",
+          password: hashedPassword,
+          phone: "010-3456-7890",
+          address: "경기도 성남시 분당구 정자동 789",
+          userType: "donor" as const,
+          location: { lat: 37.3595, lng: 127.1052 },
+          carbonPoints: 650,
+          totalCarbonSaved: "2.80",
+          level: "silver"
+        },
+        {
+          id: "donor-003",
+          name: "박목재",
+          email: "park@woodwork.com",
+          nickname: "목재장인",
+          password: hashedPassword,
+          phone: "010-4567-8901",
+          address: "인천시 연수구 송도동 123",
+          userType: "donor" as const,
+          location: { lat: 37.3894, lng: 126.6409 },
+          carbonPoints: 1200,
+          totalCarbonSaved: "4.50",
+          level: "platinum"
+        }
+      ];
+
+      // Beneficiary users (수혜자 3명)
+      const beneficiaryUsers = [
+        {
+          id: "beneficiary-001",
+          name: "최재활용",
+          email: "choi@recycle.com",
+          nickname: "재활용왕",
+          password: hashedPassword,
+          phone: "010-5678-9012",
+          address: "서울시 마포구 홍대입구 456",
+          userType: "beneficiary" as const,
+          location: { lat: 37.5566, lng: 126.9236 },
+          carbonPoints: 300,
+          totalCarbonSaved: "1.20",
+          level: "bronze"
+        },
+        {
+          id: "beneficiary-002",
+          name: "정환경",
+          email: "jung@ecolife.com",
+          nickname: "친환경인",
+          password: hashedPassword,
+          phone: "010-6789-0123",
+          address: "서울시 종로구 대학로 789",
+          userType: "beneficiary" as const,
+          location: { lat: 37.5817, lng: 127.0017 },
+          carbonPoints: 450,
+          totalCarbonSaved: "1.80",
+          level: "silver"
+        },
+        {
+          id: "beneficiary-003",
+          name: "한절약",
+          email: "han@save.com",
+          nickname: "절약달인",
+          password: hashedPassword,
+          phone: "010-7890-1234",
+          address: "부산시 해운대구 해운대동 321",
+          userType: "beneficiary" as const,
+          location: { lat: 35.1584, lng: 129.1609 },
+          carbonPoints: 750,
+          totalCarbonSaved: "2.60",
+          level: "gold"
+        }
+      ];
+
+      // Insert all users
+      await db.insert(users).values([...donorUsers, ...beneficiaryUsers]);
 
       // Update user with carbon points
       await db.update(users).set({
@@ -158,9 +256,10 @@ export class DatabaseStorage implements IStorage {
 
       await db.insert(shopItems).values(sampleShopItems);
 
-      // Create sample materials
+      // Create sample materials from different donors
       const sampleMaterials = [
         {
+          id: "material-001",
           title: "고급 원목 자재 (새제품)",
           description: "아파트 내부 공사에서 남은 원목 자재입니다. 상태가 매우 좋습니다.",
           category: "목재",
@@ -169,15 +268,16 @@ export class DatabaseStorage implements IStorage {
           volume: "2.30",
           images: ["https://images.unsplash.com/photo-1581578731548-c64695cc6952?ixlib=rb-4.0.3&w=600&h=300&fit=crop"],
           location: {
-            lat: 37.5665,
-            lng: 126.9780,
-            address: "서울시 강남구 테헤란로 123"
+            lat: 37.5145,
+            lng: 127.1037,
+            address: "서울시 송파구 잠실동 456"
           },
           carbonSavings: "86.25",
           points: 103,
-          userId: mockUser.id,
+          userId: "donor-001",
         },
         {
+          id: "material-002",
           title: "적벽돌 및 블록 (사용감 있음)",
           description: "외벽 공사에서 남은 적벽돌과 블록입니다. 일부 사용감이 있지만 재사용 가능합니다.",
           category: "벽돌/블록",
@@ -186,13 +286,67 @@ export class DatabaseStorage implements IStorage {
           volume: "8.50",
           images: ["https://images.unsplash.com/photo-1600298881974-6be191ceeda1?ixlib=rb-4.0.3&w=600&h=300&fit=crop"],
           location: {
-            lat: 37.5175,
-            lng: 127.0473,
-            address: "서울시 서초구 반포동 456"
+            lat: 37.3595,
+            lng: 127.1052,
+            address: "경기도 성남시 분당구 정자동 789"
           },
           carbonSavings: "230.40",
           points: 230,
-          userId: mockUser.id,
+          userId: "donor-002",
+        },
+        {
+          id: "material-003",
+          title: "철근 H빔 (폐자재)",
+          description: "상업용 건물 해체에서 나온 철근입니다. 재가공 가능합니다.",
+          category: "철근/철골",
+          condition: "waste",
+          weight: "500.00",
+          volume: "4.20",
+          images: ["https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?ixlib=rb-4.0.3&w=600&h=300&fit=crop"],
+          location: {
+            lat: 37.3595,
+            lng: 127.1052,
+            address: "경기도 성남시 분당구 정자동 789"
+          },
+          carbonSavings: "234.80",
+          points: 469,
+          userId: "donor-002",
+        },
+        {
+          id: "material-004",
+          title: "천연 대리석 타일 (사용감 있음)",
+          description: "호텔 리모델링에서 나온 대리석 타일입니다.",
+          category: "타일/석재",
+          condition: "used",
+          weight: "300.00",
+          volume: "2.50",
+          images: ["https://images.unsplash.com/photo-1558608924-a1b1b3dc8e3d?ixlib=rb-4.0.3&w=600&h=300&fit=crop"],
+          location: {
+            lat: 37.3894,
+            lng: 126.6409,
+            address: "인천시 연수구 송도동 123"
+          },
+          carbonSavings: "156.30",
+          points: 312,
+          userId: "donor-003",
+        },
+        {
+          id: "material-005",
+          title: "보온재 스티로폼 (새제품)",
+          description: "공장 창고에서 남은 건축용 보온재입니다.",
+          category: "보온재",
+          condition: "new",
+          weight: "80.00",
+          volume: "3.00",
+          images: ["https://images.unsplash.com/photo-1588880331179-bc9b93a8cb5e?ixlib=rb-4.0.3&w=600&h=300&fit=crop"],
+          location: {
+            lat: 37.3894,
+            lng: 126.6409,
+            address: "인천시 연수구 송도동 123"
+          },
+          carbonSavings: "45.60",
+          points: 91,
+          userId: "donor-003",
         },
       ];
 
