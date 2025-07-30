@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { RecyclingRecommendations } from "@/components/recycling-recommendations";
 import { apiRequest } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/currency";
+import Header from "@/components/header";
 import { 
   Recycle, 
   TrendingUp, 
@@ -93,6 +94,7 @@ export default function RecyclingGuide() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      <Header />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-green-600 to-green-800 text-white py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
