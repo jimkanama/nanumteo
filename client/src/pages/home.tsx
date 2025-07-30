@@ -114,16 +114,16 @@ export default function Home() {
               <p className="text-xl text-slate-600">필요한 건설 자재를 가까운 거리에서 찾아보세요</p>
             </div>
             
-            <Card className="bg-white shadow-lg border">
+            <Card className="bg-white shadow-lg border relative z-20">
               <CardContent className="p-8">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                  <div>
+                  <div className="relative z-30">
                     <label className="block text-sm font-medium text-slate-700 mb-3">자재 종류</label>
                     <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, category: value }))}>
                       <SelectTrigger className="h-12">
                         <SelectValue placeholder="전체 자재" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="z-50">
                         <SelectItem value="all">전체</SelectItem>
                         <SelectItem value="목재">목재</SelectItem>
                         <SelectItem value="철근/철골">철근/철골</SelectItem>
@@ -134,13 +134,13 @@ export default function Home() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
+                  <div className="relative z-30">
                     <label className="block text-sm font-medium text-slate-700 mb-3">검색 반경</label>
                     <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, radius: parseInt(value) }))}>
                       <SelectTrigger className="h-12">
                         <SelectValue placeholder="5km 이내" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="z-50">
                         <SelectItem value="5">5km</SelectItem>
                         <SelectItem value="10">10km</SelectItem>
                         <SelectItem value="20">20km</SelectItem>
@@ -270,7 +270,7 @@ export default function Home() {
               {/* Map and Results */}
               <div className="lg:col-span-3">
                 {/* Map Container */}
-                <div className="mb-6">
+                <div className="mb-6 relative z-10">
                   <MapComponent
                     materials={materials}
                     radius={searchFilters.radius}
