@@ -77,54 +77,7 @@ export default function Home() {
                   버려지는 자재를 필요한 곳에, 탄소절감과 함께하는 지속가능한 플랫폼
                 </p>
                 
-                {/* Search Form */}
-                <Card className="bg-white text-slate-800">
-                  <CardContent className="p-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">자재 종류</label>
-                        <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, category: value }))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="전체" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">전체</SelectItem>
-                            <SelectItem value="목재">목재</SelectItem>
-                            <SelectItem value="철근/철골">철근/철골</SelectItem>
-                            <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
-                            <SelectItem value="타일/석재">타일/석재</SelectItem>
-                            <SelectItem value="보온재">보온재</SelectItem>
-                            <SelectItem value="기타">기타</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">검색 반경</label>
-                        <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, radius: parseInt(value) }))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="5km" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="5">5km</SelectItem>
-                            <SelectItem value="10">10km</SelectItem>
-                            <SelectItem value="20">20km</SelectItem>
-                            <SelectItem value="30">30km</SelectItem>
-                            <SelectItem value="50">50km</SelectItem>
-                            <SelectItem value="100">100km</SelectItem>
-                            <SelectItem value="200">200km</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={handleSearch}
-                      className="w-full bg-primary text-white hover:bg-green-600"
-                    >
-                      <Search className="w-4 h-4 mr-2" />
-                      폐자재 찾기
-                    </Button>
-                  </CardContent>
-                </Card>
+
               </div>
               
 
@@ -153,6 +106,64 @@ export default function Home() {
                 <div className="text-slate-600">절약된 비용</div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Search Section */}
+        <section className="py-8 bg-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-slate-800 mb-4">폐자재 찾기</h2>
+              <p className="text-xl text-slate-600">필요한 건설 자재를 가까운 거리에서 찾아보세요</p>
+            </div>
+            
+            <Card className="bg-white shadow-lg border">
+              <CardContent className="p-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-3">자재 종류</label>
+                    <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, category: value }))}>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="전체 자재" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">전체</SelectItem>
+                        <SelectItem value="목재">목재</SelectItem>
+                        <SelectItem value="철근/철골">철근/철골</SelectItem>
+                        <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
+                        <SelectItem value="타일/석재">타일/석재</SelectItem>
+                        <SelectItem value="보온재">보온재</SelectItem>
+                        <SelectItem value="기타">기타</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-3">검색 반경</label>
+                    <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, radius: parseInt(value) }))}>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="5km 이내" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5">5km</SelectItem>
+                        <SelectItem value="10">10km</SelectItem>
+                        <SelectItem value="20">20km</SelectItem>
+                        <SelectItem value="30">30km</SelectItem>
+                        <SelectItem value="50">50km</SelectItem>
+                        <SelectItem value="100">100km</SelectItem>
+                        <SelectItem value="200">200km</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <Button
+                  onClick={handleSearch}
+                  className="w-full h-12 bg-primary text-white hover:bg-green-600 text-lg font-semibold"
+                >
+                  <Search className="w-5 h-5 mr-3" />
+                  폐자재 찾기
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
