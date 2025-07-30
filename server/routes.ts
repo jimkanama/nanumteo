@@ -275,18 +275,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/materials", async (req, res) => {
+  app.post("/api/materials", requireAuth, async (req: any, res) => {
     try {
       const materialData = insertMaterialSchema.parse({
         ...req.body,
-        userId: mockUser.id,
+        userId: req.session.userId,
       });
 
       const material = await storage.createMaterial(materialData);
       
       // Award points to user
       await storage.createPointTransaction({
-        userId: mockUser.id,
+        userId: req.session.userId,
         type: "earned",
         amount: material.points,
         source: "material_share",
@@ -313,11 +313,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Transport routes
-  app.post("/api/transport/request", async (req, res) => {
+  app.post("/api/transport/request", requireAuth, async (req: any, res) => {
     try {
       const transportData = insertTransportRequestSchema.parse({
         ...req.body,
-        requesterId: mockUser.id,
+        requesterId: req.session.userId,
       });
 
       const transport = await storage.createTransportRequest(transportData);
@@ -353,7 +353,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/shop/redeem/:itemId", async (req, res) => {
+  app.post("/api/shop/redeem/:itemId", requireAuth, async (req: any, res) => {
     try {
       const item = await storage.getShopItem(req.params.itemId);
       if (!item) {
@@ -364,14 +364,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Item not available" });
       }
 
-      const user = await storage.getUser(mockUser.id);
+      const user = await storage.getUser(req.session.userId);
       if (!user || (user.carbonPoints || 0) < item.pointsCost) {
         return res.status(400).json({ message: "Insufficient points" });
       }
 
       // Deduct points and create transaction
       await storage.createPointTransaction({
-        userId: mockUser.id,
+        userId: req.session.userId,
         type: "spent",
         amount: item.pointsCost,
         source: "shop_purchase",
@@ -391,12 +391,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Reviews routes
-  app.post("/api/materials/:materialId/reviews", async (req, res) => {
+  app.post("/api/materials/:materialId/reviews", requireAuth, async (req: any, res) => {
     try {
       const reviewData = insertReviewSchema.parse({
         ...req.body,
         materialId: req.params.materialId,
-        reviewerId: mockUser.id,
+        reviewerId: req.session.userId,
       });
 
       const review = await storage.createReview(reviewData);
@@ -511,17 +511,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 토스페이먼츠 결제 준비 API
-  app.post("/api/create-payment", async (req, res) => {
+  app.post("/api/create-payment", requireAuth, async (req: any, res) => {
     try {
       const { amount, transportId } = req.body;
+      const user = await storage.getUser(req.session.userId);
       
       // 토스페이먼츠 결제 정보 생성
       const paymentData = {
         orderId: `transport_${transportId}_${Date.now()}`,
         amount: Math.round(amount),
         orderName: "폐자재 운반 서비스",
-        customerName: mockUser.username,
-        customerEmail: mockUser.email,
+        customerName: user?.nickname || user?.name || "사용자",
+        customerEmail: user?.email || "",
         successUrl: `${req.get('origin') || 'http://localhost:5000'}/payment/success`,
         failUrl: `${req.get('origin') || 'http://localhost:5000'}/payment/fail`,
       };
