@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -228,17 +228,28 @@ export default function Register() {
                     <FormLabel>
                       회원 유형 <span className="text-red-500">*</span>
                     </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="회원 유형을 선택하세요" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="donor">기부자 (자재 제공)</SelectItem>
-                        <SelectItem value="beneficiary">수혜자 (자재 요청)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <div className="grid grid-cols-2 gap-4">
+                        <Button
+                          type="button"
+                          variant={field.value === "donor" ? "default" : "outline"}
+                          onClick={() => field.onChange("donor")}
+                          className="h-16 flex flex-col gap-1"
+                        >
+                          <span className="font-semibold">기부자</span>
+                          <span className="text-sm opacity-80">자재 제공</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={field.value === "beneficiary" ? "default" : "outline"}
+                          onClick={() => field.onChange("beneficiary")}
+                          className="h-16 flex flex-col gap-1"
+                        >
+                          <span className="font-semibold">수혜자</span>
+                          <span className="text-sm opacity-80">자재 요청</span>
+                        </Button>
+                      </div>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
