@@ -152,8 +152,10 @@ export default function MapComponent({
   useEffect(() => {
     if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // Create map instance
-    const mapInstance = window.L.map(mapRef.current).setView([center.lat, center.lng], 12);
+    // Create map instance with zoom controls disabled
+    const mapInstance = window.L.map(mapRef.current, {
+      zoomControl: false // Hide default OpenStreetMap +/- buttons
+    }).setView([center.lat, center.lng], 12);
 
     // Add tile layer (OpenStreetMap)
     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
