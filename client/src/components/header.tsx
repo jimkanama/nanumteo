@@ -1,5 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useQuery } from "@tanstack/react-query";
 import { 
   Home, 
   Upload, 
@@ -7,7 +10,11 @@ import {
   BarChart3, 
   Recycle,
   Menu,
-  X
+  X,
+  Search,
+  User,
+  LogOut,
+  Settings
 } from "lucide-react";
 import { useState } from "react";
 
@@ -15,13 +22,50 @@ export default function Header() {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const navigation = [
-    { name: "홈", href: "/", icon: Home },
-    { name: "자재 등록", href: "/upload", icon: Upload },
-    { name: "AI 재활용 가이드", href: "/recycling-guide", icon: Recycle },
-    { name: "포인트샵", href: "/shop", icon: ShoppingBag },
-    { name: "대시보드", href: "/dashboard", icon: BarChart3 },
-  ];
+  // Get current user data
+  const { data: user } = useQuery<{
+    id: string;
+    name: string;
+    email: string;
+    nickname: string;
+    userType: "donor" | "beneficiary";
+    carbonPoints: number;
+    totalCarbonSaved: number;
+    level: string;
+  }>({
+    queryKey: ["/api/user/me"],
+  });
+
+  // Role-based navigation
+  const getNavigation = () => {
+    const baseNavigation = [
+      { name: "홈", href: "/", icon: Home },
+      { name: "AI 재활용 가이드", href: "/recycling-guide", icon: Recycle },
+      { name: "포인트샵", href: "/shop", icon: ShoppingBag },
+      { name: "대시보드", href: "/dashboard", icon: BarChart3 },
+    ];
+
+    if (!user) return baseNavigation;
+
+    // Add role-specific navigation
+    if (user.userType === "donor") {
+      return [
+        ...baseNavigation.slice(0, 1), // Keep 홈
+        { name: "자재 등록", href: "/upload", icon: Upload },
+        ...baseNavigation.slice(1), // Rest of navigation
+      ];
+    } else if (user.userType === "beneficiary") {
+      return [
+        ...baseNavigation.slice(0, 1), // Keep 홈
+        { name: "폐자재 찾기", href: "/search", icon: Search },
+        ...baseNavigation.slice(1), // Rest of navigation
+      ];
+    }
+
+    return baseNavigation;
+  };
+
+  const navigation = getNavigation();
 
   const isActive = (href: string) => {
     return location === href;
@@ -42,22 +86,73 @@ export default function Header() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-1">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.name} href={item.href}>
-                  <Button
-                    variant={isActive(item.href) ? "default" : "ghost"}
-                    className="flex items-center space-x-2"
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.name}</span>
+          <div className="hidden md:flex items-center space-x-4">
+            <nav className="flex space-x-1">
+              {navigation.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.name} href={item.href}>
+                    <Button
+                      variant={isActive(item.href) ? "default" : "ghost"}
+                      className="flex items-center space-x-2"
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{item.name}</span>
+                    </Button>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* User Menu */}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center space-x-2 hover:bg-slate-100">
+                    <Avatar className="w-8 h-8">
+                      <AvatarFallback>{user.name?.charAt(0) || user.nickname?.charAt(0) || "U"}</AvatarFallback>
+                    </Avatar>
+                    <div className="text-left">
+                      <div className="text-sm font-medium">{user.nickname || user.name}</div>
+                      <div className="text-xs text-slate-500 capitalize">
+                        {user.userType === "donor" ? "기부자" : "수혜자"}
+                      </div>
+                    </div>
                   </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-page" className="flex items-center space-x-2 w-full">
+                      <User className="w-4 h-4" />
+                      <span>마이페이지</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/settings" className="flex items-center space-x-2 w-full">
+                      <Settings className="w-4 h-4" />
+                      <span>설정</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/logout" className="flex items-center space-x-2 w-full text-red-600">
+                      <LogOut className="w-4 h-4" />
+                      <span>로그아웃</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Link href="/login">
+                  <Button variant="ghost">로그인</Button>
                 </Link>
-              );
-            })}
-          </nav>
+                <Link href="/register">
+                  <Button>회원가입</Button>
+                </Link>
+              </div>
+            )}
+          </div>
 
           {/* Mobile menu button */}
           <div className="md:hidden">

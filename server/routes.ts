@@ -176,7 +176,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User routes
   app.get("/api/user/me", async (req, res) => {
-    res.json(mockUser);
+    // Add userType to mockUser for role-based features
+    const userWithType = {
+      ...mockUser,
+      phone: "010-1234-5678",
+      address: "서울시 강남구 테헤란로 123",
+      userType: "donor" as const, // Change to "beneficiary" to test different role
+    };
+    res.json(userWithType);
   });
 
   app.get("/api/user/materials", async (req, res) => {
@@ -192,6 +199,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const transports = await storage.getTransportsByUser(mockUser.id);
       res.json(transports);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get user monthly stats endpoint
+  app.get("/api/user/stats/monthly", async (req, res) => {
+    try {
+      const stats = {
+        totalMaterials: 5,
+        totalTransports: 3,
+        totalSavings: 125000,
+        monthlyStats: [
+          { month: "2025-01", materials: 2, carbon: 15.5, points: 450 },
+          { month: "2025-02", materials: 1, carbon: 8.2, points: 250 },
+          { month: "2025-03", materials: 2, carbon: 22.0, points: 550 }
+        ]
+      };
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Update user profile endpoint
+  app.put("/api/user/profile", async (req, res) => {
+    try {
+      // Mock update - in real app would validate and update user
+      const updatedUser = {
+        id: "270a067e-d010-4aca-bc49-fc0cee248d90",
+        ...req.body,
+        updatedAt: new Date().toISOString()
+      };
+      res.json(updatedUser);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

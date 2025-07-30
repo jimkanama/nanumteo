@@ -73,6 +73,16 @@ Preferred communication style: Simple, everyday language.
 - ✅ Dedicated AI recycling guide page (/recycling-guide)
 - ✅ Integration with existing material analysis workflow
 
+### Role-Based User Interface (Completed 2025-07-30)
+- ✅ User authentication UI with profile dropdown in header
+- ✅ Role-based navigation system (donor vs beneficiary)
+- ✅ Comprehensive user profile page (/my-page) with different views for each role
+- ✅ Dedicated search page (/search) for beneficiaries to find materials
+- ✅ Role-specific menu items: donors see "자재 등록", beneficiaries see "폐자재 찾기"
+- ✅ User profile management with editable information
+- ✅ Activity tracking and statistics display
+- ✅ Material and transport history for users
+
 ### Carbon Credit System
 - Calculates carbon savings based on material type, weight, and condition
 - Different emission factors for each material category
