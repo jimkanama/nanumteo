@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, Filter } from "lucide-react";
 import { Link } from "wouter";
 import type { Material } from "@shared/schema";
 
@@ -25,6 +25,8 @@ export default function Home() {
     dateRange: "",
     sortBy: "latest",
   });
+
+  const [showFilters, setShowFilters] = useState(false);
 
   const { data: materials = [], isLoading } = useQuery<Material[]>({
     queryKey: ["/api/materials", searchFilters],
@@ -154,87 +156,100 @@ export default function Home() {
               
               {/* Filters Sidebar */}
               <div className="lg:col-span-1">
-                <Card className="sticky top-24">
-                  <CardContent className="p-6">
-                    <h3 className="text-lg font-semibold mb-4">필터</h3>
-                    
-                    <div className="space-y-6">
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">자재 상태</label>
-                        <div className="space-y-2">
-                          {[
-                            { value: "new", label: "새 제품" },
-                            { value: "used", label: "사용감 있음" },
-                            { value: "repair_needed", label: "재가공 필요" },
-                          ].map((condition) => (
-                            <div key={condition.value} className="flex items-center space-x-2">
-                              <Checkbox
-                                id={condition.value}
-                                checked={searchFilters.condition.includes(condition.value)}
-                                onCheckedChange={(checked) => 
-                                  handleConditionChange(condition.value, checked as boolean)
-                                }
-                              />
-                              <label htmlFor={condition.value} className="text-sm">
-                                {condition.label}
-                              </label>
+                <div className="space-y-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="w-full flex items-center justify-center gap-2"
+                  >
+                    <Filter className="w-4 h-4" />
+                    필터 {showFilters ? "숨기기" : "보기"}
+                  </Button>
+                  
+                  {showFilters && (
+                    <Card className="sticky top-24">
+                      <CardContent className="p-6">
+                        <h3 className="text-lg font-semibold mb-4">필터</h3>
+                        
+                        <div className="space-y-6">
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">자재 상태</label>
+                            <div className="space-y-2">
+                              {[
+                                { value: "new", label: "새 제품" },
+                                { value: "used", label: "사용감 있음" },
+                                { value: "repair_needed", label: "재가공 필요" },
+                              ].map((condition) => (
+                                <div key={condition.value} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={condition.value}
+                                    checked={searchFilters.condition.includes(condition.value)}
+                                    onCheckedChange={(checked) => 
+                                      handleConditionChange(condition.value, checked as boolean)
+                                    }
+                                  />
+                                  <label htmlFor={condition.value} className="text-sm">
+                                    {condition.label}
+                                  </label>
+                                </div>
+                              ))}
                             </div>
-                          ))}
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">수량 범위 (kg)</label>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Input
+                                type="number"
+                                placeholder="최소"
+                                value={searchFilters.minQuantity}
+                                onChange={(e) => setSearchFilters(prev => ({ ...prev, minQuantity: e.target.value }))}
+                              />
+                              <Input
+                                type="number"
+                                placeholder="최대"
+                                value={searchFilters.maxQuantity}
+                                onChange={(e) => setSearchFilters(prev => ({ ...prev, maxQuantity: e.target.value }))}
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">등록일</label>
+                            <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, dateRange: value }))}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="전체" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="all">전체</SelectItem>
+                                <SelectItem value="today">오늘</SelectItem>
+                                <SelectItem value="week">1주일</SelectItem>
+                                <SelectItem value="month">1개월</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <Button
+                            variant="outline"
+                            className="w-full"
+                            onClick={() => setSearchFilters({
+                              category: "",
+                              location: "",
+                              radius: 5,
+                              condition: [],
+                              minQuantity: "",
+                              maxQuantity: "",
+                              dateRange: "",
+                              sortBy: "latest",
+                            })}
+                          >
+                            필터 초기화
+                          </Button>
                         </div>
-                      </div>
-                      
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">수량 범위</label>
-                        <div className="grid grid-cols-2 gap-2">
-                          <Input
-                            type="number"
-                            placeholder="최소"
-                            value={searchFilters.minQuantity}
-                            onChange={(e) => setSearchFilters(prev => ({ ...prev, minQuantity: e.target.value }))}
-                          />
-                          <Input
-                            type="number"
-                            placeholder="최대"
-                            value={searchFilters.maxQuantity}
-                            onChange={(e) => setSearchFilters(prev => ({ ...prev, maxQuantity: e.target.value }))}
-                          />
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">등록일</label>
-                        <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, dateRange: value }))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="전체" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">전체</SelectItem>
-                            <SelectItem value="today">오늘</SelectItem>
-                            <SelectItem value="week">1주일</SelectItem>
-                            <SelectItem value="month">1개월</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => setSearchFilters({
-                          category: "",
-                          location: "",
-                          radius: 5,
-                          condition: [],
-                          minQuantity: "",
-                          maxQuantity: "",
-                          dateRange: "",
-                          sortBy: "latest",
-                        })}
-                      >
-                        필터 초기화
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
               </div>
               
               {/* Map and Results */}

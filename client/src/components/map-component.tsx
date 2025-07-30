@@ -304,22 +304,11 @@ export default function MapComponent({
         </Button>
       </div>
 
-      {/* Radius control */}
+      {/* Radius indicator */}
       <div className="absolute top-4 left-4 space-y-2 z-[1000]">
         <div className="bg-white rounded-lg shadow-md p-3">
-          <div className="text-sm font-medium text-gray-700 mb-2">검색 반경</div>
-          <Select value={selectedRadius.toString()} onValueChange={handleRadiusChange}>
-            <SelectTrigger className="w-24">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {radiusOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value.toString()}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="text-sm font-medium text-gray-700 mb-1">검색 반경</div>
+          <div className="text-lg font-bold text-primary">{selectedRadius}km 이내</div>
         </div>
       </div>
 
