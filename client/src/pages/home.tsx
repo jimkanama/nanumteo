@@ -127,23 +127,30 @@ export default function Home() {
                 </Card>
               </div>
               
-              <div className="grid grid-cols-2 gap-6">
-                <div className="bg-white/10 rounded-xl p-6 text-center backdrop-blur-sm">
-                  <div className="text-3xl font-bold mb-2">{stats?.totalMaterials || 12847}</div>
-                  <div className="text-green-100">나눔된 자재</div>
-                </div>
-                <div className="bg-white/10 rounded-xl p-6 text-center backdrop-blur-sm">
-                  <div className="text-3xl font-bold mb-2">{stats?.carbonReduced || 2439}</div>
-                  <div className="text-green-100">탄소절감(톤)</div>
-                </div>
-                <div className="bg-white/10 rounded-xl p-6 text-center backdrop-blur-sm">
-                  <div className="text-3xl font-bold mb-2">{stats?.activeUsers || 8521}</div>
-                  <div className="text-green-100">활성 사용자</div>
-                </div>
-                <div className="bg-white/10 rounded-xl p-6 text-center backdrop-blur-sm">
-                  <div className="text-3xl font-bold mb-2">₩{stats?.savedCost || 47}억</div>
-                  <div className="text-green-100">절약된 비용</div>
-                </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* Statistics Section */}
+        <section className="py-8 bg-slate-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div className="bg-white rounded-xl p-6 text-center shadow-sm">
+                <div className="text-3xl font-bold mb-2 text-slate-800">{stats?.totalMaterials || 12847}</div>
+                <div className="text-slate-600">나눔된 자재</div>
+              </div>
+              <div className="bg-white rounded-xl p-6 text-center shadow-sm">
+                <div className="text-3xl font-bold mb-2 text-green-600">{stats?.carbonReduced || 2439}</div>
+                <div className="text-slate-600">탄소절감(톤)</div>
+              </div>
+              <div className="bg-white rounded-xl p-6 text-center shadow-sm">
+                <div className="text-3xl font-bold mb-2 text-blue-600">{stats?.activeUsers || 8521}</div>
+                <div className="text-slate-600">활성 사용자</div>
+              </div>
+              <div className="bg-white rounded-xl p-6 text-center shadow-sm">
+                <div className="text-3xl font-bold mb-2 text-purple-600">₩{stats?.savedCost || 47}억</div>
+                <div className="text-slate-600">절약된 비용</div>
               </div>
             </div>
           </div>
