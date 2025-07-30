@@ -72,11 +72,21 @@ export default function MapComponent({
           // Move map to current location
           mapInstanceRef.current.setView([latitude, longitude], 14);
           
-          // Remove current location marker (user wants only material markers)
+          // Add current location marker
           if (currentLocationMarkerRef.current) {
             mapInstanceRef.current.removeLayer(currentLocationMarkerRef.current);
-            currentLocationMarkerRef.current = null;
           }
+          
+          const currentLocationIcon = window.L.divIcon({
+            html: '<div style="background: #3b82f6; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+            className: 'current-location-marker'
+          });
+          
+          currentLocationMarkerRef.current = window.L.marker([latitude, longitude], {
+            icon: currentLocationIcon
+          }).addTo(mapInstanceRef.current);
           
           updateRadiusCircle(newLocation, selectedRadius);
         }
@@ -381,7 +391,15 @@ export default function MapComponent({
         </div>
       </div>
 
-
+      {/* Current location indicator */}
+      {currentLocation && (
+        <div className="absolute bottom-4 left-4 z-[1000]">
+          <Badge variant="secondary" className="bg-white px-3 py-2 shadow-md">
+            <MapPin className="w-3 h-3 mr-1" />
+            <span className="text-sm text-slate-600">현재 위치</span>
+          </Badge>
+        </div>
+      )}
 
       {/* Material popup */}
       {selectedMaterial && (
