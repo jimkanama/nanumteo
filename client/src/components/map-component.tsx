@@ -261,7 +261,7 @@ export default function MapComponent({
       />
 
       {/* Map controls */}
-      <div className="absolute top-4 right-4 space-y-2">
+      <div className="absolute top-4 right-4 space-y-2 z-[1000]">
         <Button
           size="icon"
           variant="secondary"
@@ -295,7 +295,7 @@ export default function MapComponent({
       </div>
 
       {/* Radius control */}
-      <div className="absolute top-4 left-4 space-y-2">
+      <div className="absolute top-4 left-4 space-y-2 z-[1000]">
         <div className="bg-white rounded-lg shadow-md p-3">
           <div className="text-sm font-medium text-gray-700 mb-2">검색 반경</div>
           <Select value={selectedRadius.toString()} onValueChange={handleRadiusChange}>
@@ -315,7 +315,7 @@ export default function MapComponent({
 
       {/* Current location indicator */}
       {currentLocation && (
-        <div className="absolute bottom-4 left-4">
+        <div className="absolute bottom-4 left-4 z-[1000]">
           <Badge variant="secondary" className="bg-white px-3 py-2 shadow-md">
             <MapPin className="w-3 h-3 mr-1" />
             <span className="text-sm text-slate-600">현재 위치</span>
@@ -325,7 +325,7 @@ export default function MapComponent({
 
       {/* Material popup */}
       {selectedMaterial && (
-        <div className="absolute bottom-16 left-4 right-4 bg-white rounded-lg shadow-lg p-4 max-w-sm">
+        <div className="absolute bottom-16 left-4 right-4 bg-white rounded-lg shadow-lg p-4 max-w-sm z-[1000]">
           <div className="flex justify-between items-start mb-2">
             <h4 className="font-semibold text-slate-800">{selectedMaterial.title}</h4>
             <Button
