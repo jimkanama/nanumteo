@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import CarbonProgressBar from "@/components/carbon-progress-bar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +88,7 @@ export default function Shop() {
           </div>
           
           {/* Points Summary */}
-          <div className="eco-gradient rounded-2xl p-6 mb-8 text-white">
+          <div className="eco-gradient rounded-2xl p-6 mb-6 text-white">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="text-center">
                 <div className="text-3xl font-bold mb-2">{user?.carbonPoints || 0}</div>
@@ -105,6 +106,17 @@ export default function Shop() {
               </div>
             </div>
           </div>
+
+          {/* Animated Carbon Progress Bar */}
+          {user && (
+            <CarbonProgressBar 
+              currentPoints={user.carbonPoints}
+              currentLevel={user.level}
+              className="mb-8"
+              showDetails={true}
+              animate={true}
+            />
+          )}
           
           {/* Category Tabs */}
           <Tabs defaultValue="all" onValueChange={setSelectedCategory} className="mb-8">

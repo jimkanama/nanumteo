@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import MaterialCard from "@/components/material-card";
+import CarbonProgressBar from "@/components/carbon-progress-bar";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
@@ -251,6 +252,15 @@ export default function MyPage() {
           </CardContent>
         </Card>
 
+        {/* Animated Carbon Progress Bar */}
+        <CarbonProgressBar 
+          currentPoints={user.carbonPoints}
+          currentLevel={user.level}
+          className="mb-8"
+          showDetails={true}
+          animate={true}
+        />
+
         <Tabs defaultValue="profile" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="profile">프로필</TabsTrigger>
@@ -434,26 +444,13 @@ export default function MyPage() {
                     활동 통계
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span>레벨 진행도</span>
-                    <span className="text-sm text-slate-600">{getLevelName(user.level)}</span>
-                  </div>
-                  <Progress value={Math.min((user.carbonPoints / 1000) * 100, 100)} />
-                  <div className="grid grid-cols-2 gap-4 pt-4">
-                    <div className="text-center">
-                      <div className="text-lg font-semibold text-green-600">
-                        {user.carbonPoints.toLocaleString()}
-                      </div>
-                      <div className="text-xs text-slate-600">현재 포인트</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-semibold text-blue-600">
-                        {parseFloat(user.totalCarbonSaved.toString()).toLocaleString()}
-                      </div>
-                      <div className="text-xs text-slate-600">총 탄소절감</div>
-                    </div>
-                  </div>
+                <CardContent>
+                  <CarbonProgressBar 
+                    currentPoints={user.carbonPoints}
+                    currentLevel={user.level}
+                    showDetails={false}
+                    animate={true}
+                  />
                 </CardContent>
               </Card>
 

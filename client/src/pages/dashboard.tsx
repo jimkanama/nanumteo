@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import CarbonProgressBar from "@/components/carbon-progress-bar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -191,11 +192,11 @@ export default function Dashboard() {
             {/* Sidebar */}
             <div className="space-y-6">
               
-              {/* Personal Stats */}
+              {/* Personal Stats with Carbon Progress */}
               <Card>
                 <CardContent className="p-6">
                   <h3 className="text-lg font-semibold mb-6">나의 통계</h3>
-                  <div className="space-y-4">
+                  <div className="space-y-4 mb-6">
                     <div className="flex justify-between items-center">
                       <span className="text-slate-600">나눔한 자재</span>
                       <span className="font-bold">{userMaterials.length}건</span>
@@ -210,17 +211,17 @@ export default function Dashboard() {
                         {user?.totalCarbonSaved ? `${parseFloat(user.totalCarbonSaved.toString()).toFixed(1)}톤` : "0톤"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">보유 포인트</span>
-                      <span className="font-bold text-secondary">{user?.carbonPoints || 0}P</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">나눔터 등급</span>
-                      <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                        {user?.level || "bronze"}
-                      </Badge>
-                    </div>
                   </div>
+                  
+                  {/* Compact Carbon Progress Bar */}
+                  {user && (
+                    <CarbonProgressBar 
+                      currentPoints={user.carbonPoints}
+                      currentLevel={user.level}
+                      showDetails={false}
+                      animate={true}
+                    />
+                  )}
                 </CardContent>
               </Card>
               
