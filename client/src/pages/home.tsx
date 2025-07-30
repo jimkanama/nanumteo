@@ -80,19 +80,19 @@ export default function Home() {
                 {/* Statistics */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm">
-                    <div className="text-2xl font-bold mb-1">{stats?.totalMaterials || 12847}</div>
+                    <div className="text-2xl font-bold mb-1">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
                     <div className="text-green-100 text-sm">나눔된 자재</div>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm">
-                    <div className="text-2xl font-bold mb-1">{stats?.carbonReduced || 2439}</div>
+                    <div className="text-2xl font-bold mb-1">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
                     <div className="text-green-100 text-sm">탄소절감(톤)</div>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm">
-                    <div className="text-2xl font-bold mb-1">{stats?.activeUsers || 8521}</div>
+                    <div className="text-2xl font-bold mb-1">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
                     <div className="text-green-100 text-sm">활성 사용자</div>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm">
-                    <div className="text-2xl font-bold mb-1">₩{stats?.savedCost || 47}억</div>
+                    <div className="text-2xl font-bold mb-1">₩{Number(stats?.savedCost || 47).toLocaleString()}억</div>
                     <div className="text-green-100 text-sm">절약된 비용</div>
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export default function Home() {
                 {/* Results Header */}
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">
-                    검색 결과 <span className="text-primary">{materials.length}</span>건
+                    검색 결과 <span className="text-primary">{materials.length.toLocaleString()}</span>건
                   </h3>
                   <div className="flex items-center space-x-2">
                     <span className="text-sm text-slate-600">정렬:</span>
