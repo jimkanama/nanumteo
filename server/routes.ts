@@ -10,7 +10,7 @@ const TOSS_PAYMENTS_CLIENT_KEY = process.env.TOSS_PAYMENTS_CLIENT_KEY || "";
 export async function registerRoutes(app: Express): Promise<Server> {
   // Mock user for demonstration - in production this would come from auth middleware
   const mockUser = {
-    id: "user-1",
+    id: "270a067e-d010-4aca-bc49-fc0cee248d90",
     username: "김나눔",
     email: "test@example.com",
     carbonPoints: 1247,
@@ -154,7 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const user = await storage.getUser(mockUser.id);
-      if (!user || user.carbonPoints < item.pointsCost) {
+      if (!user || (user.carbonPoints || 0) < item.pointsCost) {
         return res.status(400).json({ message: "Insufficient points" });
       }
 

@@ -50,9 +50,17 @@ Preferred communication style: Simple, everyday language.
 - 기타 (Others)
 
 ### Authentication System
-- Currently uses mock authentication with hardcoded user
-- Designed to support real authentication system integration
+- Currently uses mock authentication with hardcoded user (real user ID from database)
+- Designed to support real authentication system integration  
 - Session-based authentication with PostgreSQL session store
+
+### Database Integration (Completed 2025-07-30)
+- ✅ PostgreSQL database fully integrated with Neon serverless
+- ✅ Complete schema with all tables: users, materials, transport_requests, shop_items, point_transactions, reviews
+- ✅ Drizzle ORM with type-safe queries and relations
+- ✅ DatabaseStorage class replacing in-memory storage
+- ✅ All CRUD operations working with persistent data
+- ✅ Sample data initialization and foreign key constraints validated
 
 ### Carbon Credit System
 - Calculates carbon savings based on material type, weight, and condition
