@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Minus, Navigation, MapPin, Loader2 } from "lucide-react";
+import { Plus, Minus, Navigation, MapPin, Loader2, Locate } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Material } from "@shared/schema";
 
@@ -291,7 +291,7 @@ export default function MapComponent({
           {isGettingLocation ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <MapPin className="h-4 w-4" />
+            <Locate className="h-4 w-4" />
           )}
         </Button>
       </div>
