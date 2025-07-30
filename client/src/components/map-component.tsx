@@ -165,7 +165,7 @@ export default function MapComponent({
 
     mapInstanceRef.current = mapInstance;
 
-    // Add initial radius circle
+    // Add initial radius circle with current selected radius
     updateRadiusCircle(center, selectedRadius);
 
     return () => {
@@ -176,12 +176,12 @@ export default function MapComponent({
     };
   }, []);
 
-  // Update radius when prop changes
+  // Update radius when prop changes or location changes
   useEffect(() => {
     setSelectedRadius(radius);
     const locationToUse = currentLocation || center;
-    updateRadiusCircle(locationToUse, radius);
-  }, [radius, currentLocation, center]);
+    updateRadiusCircle(locationToUse, selectedRadius);
+  }, [radius, currentLocation, center, selectedRadius]);
 
   // Update materials markers when materials change
   useEffect(() => {
