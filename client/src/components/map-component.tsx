@@ -39,7 +39,14 @@ export default function MapComponent({
   const currentLocationMarkerRef = useRef<any>(null);
   const { toast } = useToast();
 
-  const radiusOptions = [5, 10, 20, 30, 40, 50, 100];
+  const radiusOptions = [
+    { value: 5, label: "5km 이내" },
+    { value: 10, label: "10km 이내" },
+    { value: 20, label: "20km 이내" },
+    { value: 30, label: "30km 이내" },
+    { value: 50, label: "50km 이내" },
+    { value: 100, label: "100km 이내" }
+  ];
 
   // Get current location using browser GPS
   const getCurrentLocation = async () => {
@@ -305,9 +312,9 @@ export default function MapComponent({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {radiusOptions.map((radius) => (
-                <SelectItem key={radius} value={radius.toString()}>
-                  {radius}km
+              {radiusOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value.toString()}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
