@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Minus, Navigation } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Minus, Navigation, MapPin, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import type { Material } from "@shared/schema";
 
 // Leaflet 타입 선언
@@ -28,8 +30,123 @@ export default function MapComponent({
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [selectedRadius, setSelectedRadius] = useState(radius);
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
+  const radiusCircleRef = useRef<any>(null);
+  const currentLocationMarkerRef = useRef<any>(null);
+  const { toast } = useToast();
+
+  const radiusOptions = [5, 10, 20, 30, 40, 50, 100];
+
+  // Get current location using browser GPS
+  const getCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "위치 서비스 불가",
+        description: "브라우저에서 위치 서비스를 지원하지 않습니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGettingLocation(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { lat: latitude, lng: longitude };
+        setCurrentLocation(newLocation);
+        
+        if (mapInstanceRef.current) {
+          // Move map to current location
+          mapInstanceRef.current.setView([latitude, longitude], 14);
+          
+          // Add current location marker
+          if (currentLocationMarkerRef.current) {
+            mapInstanceRef.current.removeLayer(currentLocationMarkerRef.current);
+          }
+          
+          const currentLocationIcon = window.L.divIcon({
+            html: '<div style="background: #3b82f6; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+            className: 'current-location-marker'
+          });
+          
+          currentLocationMarkerRef.current = window.L.marker([latitude, longitude], {
+            icon: currentLocationIcon
+          }).addTo(mapInstanceRef.current);
+          
+          updateRadiusCircle(newLocation, selectedRadius);
+        }
+        
+        setIsGettingLocation(false);
+        toast({
+          title: "현재 위치 확인",
+          description: "현재 위치로 지도를 이동했습니다.",
+        });
+      },
+      (error) => {
+        setIsGettingLocation(false);
+        let errorMessage = "위치를 가져올 수 없습니다.";
+        
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "위치 접근 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해주세요.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "위치 정보를 사용할 수 없습니다.";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "위치 요청 시간이 초과되었습니다.";
+            break;
+        }
+        
+        toast({
+          title: "위치 오류",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000, // 5분
+      }
+    );
+  };
+
+  // Update radius circle on map
+  const updateRadiusCircle = (location: { lat: number; lng: number }, radiusKm: number) => {
+    if (!mapInstanceRef.current || !window.L) return;
+    
+    // Remove existing circle
+    if (radiusCircleRef.current) {
+      mapInstanceRef.current.removeLayer(radiusCircleRef.current);
+    }
+    
+    // Add new circle
+    radiusCircleRef.current = window.L.circle([location.lat, location.lng], {
+      color: '#3b82f6',
+      fillColor: '#3b82f6',
+      fillOpacity: 0.1,
+      radius: radiusKm * 1000, // Convert km to meters
+      weight: 2,
+    }).addTo(mapInstanceRef.current);
+  };
+
+  // Handle radius change
+  const handleRadiusChange = (newRadius: string) => {
+    const radiusValue = parseInt(newRadius);
+    setSelectedRadius(radiusValue);
+    onRadiusChange?.(radiusValue);
+    
+    const locationToUse = currentLocation || center;
+    updateRadiusCircle(locationToUse, radiusValue);
+  };
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -46,6 +163,9 @@ export default function MapComponent({
 
     mapInstanceRef.current = mapInstance;
 
+    // Add initial radius circle
+    updateRadiusCircle(center, selectedRadius);
+
     return () => {
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
@@ -53,6 +173,13 @@ export default function MapComponent({
       }
     };
   }, []);
+
+  // Update radius when prop changes
+  useEffect(() => {
+    setSelectedRadius(radius);
+    const locationToUse = currentLocation || center;
+    updateRadiusCircle(locationToUse, radius);
+  }, [radius, currentLocation, center]);
 
   // Update materials markers when materials change
   useEffect(() => {
@@ -122,42 +249,7 @@ export default function MapComponent({
     }
   };
 
-  const handleLocateMe = () => {
-    if ("geolocation" in navigator && mapInstanceRef.current) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          mapInstanceRef.current.setView([latitude, longitude], 15);
-          
-          // Add a marker for user location
-          const userMarker = window.L.circleMarker([latitude, longitude], {
-            radius: 8,
-            fillColor: '#3b82f6',
-            color: 'white',
-            weight: 3,
-            opacity: 1,
-            fillOpacity: 0.8
-          }).addTo(mapInstanceRef.current);
-          
-          userMarker.bindPopup("현재 위치").openPopup();
-        },
-        (error) => {
-          console.error("Geolocation error:", error);
-          alert("위치 정보를 가져올 수 없습니다.");
-        }
-      );
-    }
-  };
 
-  const handleRadiusIncrease = () => {
-    const newRadius = Math.min(radius + 5, 50);
-    onRadiusChange?.(newRadius);
-  };
-
-  const handleRadiusDecrease = () => {
-    const newRadius = Math.max(radius - 5, 1);
-    onRadiusChange?.(newRadius);
-  };
 
   return (
     <div className="relative w-full h-96 bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
@@ -190,38 +282,46 @@ export default function MapComponent({
           size="icon"
           variant="secondary"
           className="w-10 h-10 bg-white shadow-md hover:bg-slate-50"
-          onClick={handleLocateMe}
+          onClick={getCurrentLocation}
+          disabled={isGettingLocation}
+          title="현재 위치로 이동"
         >
-          <Navigation className="w-4 h-4" />
+          {isGettingLocation ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <MapPin className="h-4 w-4" />
+          )}
         </Button>
       </div>
 
-      {/* Radius controls */}
-      <div className="absolute bottom-4 left-4 flex items-center space-x-2">
-        <Badge variant="secondary" className="bg-white px-3 py-2 shadow-md">
-          <span className="text-sm text-slate-600">
-            반경: <span className="font-medium text-primary">{radius}km</span>
-          </span>
-        </Badge>
-        <div className="flex space-x-1">
-          <Button
-            size="sm"
-            variant="secondary"
-            className="h-6 w-6 p-0 bg-white shadow-md"
-            onClick={handleRadiusDecrease}
-          >
-            <Minus className="w-3 h-3" />
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="h-6 w-6 p-0 bg-white shadow-md"
-            onClick={handleRadiusIncrease}
-          >
-            <Plus className="w-3 h-3" />
-          </Button>
+      {/* Radius control */}
+      <div className="absolute top-4 left-4 space-y-2">
+        <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="text-sm font-medium text-gray-700 mb-2">검색 반경</div>
+          <Select value={selectedRadius.toString()} onValueChange={handleRadiusChange}>
+            <SelectTrigger className="w-24">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {radiusOptions.map((radius) => (
+                <SelectItem key={radius} value={radius.toString()}>
+                  {radius}km
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
+
+      {/* Current location indicator */}
+      {currentLocation && (
+        <div className="absolute bottom-4 left-4">
+          <Badge variant="secondary" className="bg-white px-3 py-2 shadow-md">
+            <MapPin className="w-3 h-3 mr-1" />
+            <span className="text-sm text-slate-600">현재 위치</span>
+          </Badge>
+        </div>
+      )}
 
       {/* Material popup */}
       {selectedMaterial && (
