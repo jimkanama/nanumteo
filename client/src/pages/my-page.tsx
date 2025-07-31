@@ -17,6 +17,8 @@ import { ProtectedRoute } from "@/components/protected-route";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useLocation } from 'wouter';
 import {
   User,
   Mail,
@@ -71,6 +73,9 @@ export default function MyPage() {
     phone: "",
     address: "",
   });
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [materialToDelete, setMaterialToDelete] = useState<string | null>(null);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const { data: user, isLoading: userLoading } = useQuery<UserProfile>({
@@ -156,6 +161,49 @@ export default function MyPage() {
 
   const handleRequestAction = (requestId: string, status: 'approved' | 'rejected', notes?: string) => {
     updateRequestStatusMutation.mutate({ requestId, status, notes });
+  };
+
+  // 자재 삭제 기능
+  const deleteMaterialMutation = useMutation({
+    mutationFn: async (materialId: string) => {
+      await apiRequest(`/api/materials/${materialId}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "삭제 완료",
+        description: "자재가 성공적으로 삭제되었습니다.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/materials"] });
+      setDeleteDialogOpen(false);
+      setMaterialToDelete(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "삭제 실패",
+        description: error.message || "자재 삭제 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // 자재 수정 페이지로 이동
+  const handleEditMaterial = (materialId: string) => {
+    setLocation(`/upload?edit=${materialId}`);
+  };
+
+  // 자재 삭제 확인
+  const handleDeleteMaterial = (materialId: string) => {
+    setMaterialToDelete(materialId);
+    setDeleteDialogOpen(true);
+  };
+
+  // 자재 삭제 실행
+  const confirmDeleteMaterial = () => {
+    if (materialToDelete) {
+      deleteMaterialMutation.mutate(materialToDelete);
+    }
   };
 
   const getLevelColor = (level: string) => {
@@ -393,7 +441,9 @@ export default function MyPage() {
                       <MaterialCard
                         key={material.id}
                         material={material}
-                        onRequest={() => console.log("Material request:", material.id)}
+                        isOwned={true}
+                        onEdit={handleEditMaterial}
+                        onDelete={handleDeleteMaterial}
                       />
                     ))}
                   </div>
@@ -632,6 +682,30 @@ export default function MyPage() {
         </Tabs>
           </main>
         ) : null}
+
+        {/* 삭제 확인 다이얼로그 */}
+        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>자재 삭제 확인</DialogTitle>
+              <DialogDescription>
+                정말로 이 자재를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+                취소
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={confirmDeleteMaterial}
+                disabled={deleteMaterialMutation.isPending}
+              >
+                {deleteMaterialMutation.isPending ? "삭제 중..." : "삭제"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <Footer />
       </div>

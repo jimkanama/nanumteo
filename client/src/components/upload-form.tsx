@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Camera, Upload, X, MapPin } from "lucide-react";
 import { insertMaterialSchema } from "@shared/schema";
 import { calculateCarbonSavings } from "@/lib/carbon-calculator";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -41,7 +41,11 @@ const formSchema = insertMaterialSchema.extend({
 
 type FormData = z.infer<typeof formSchema>;
 
-export default function UploadForm() {
+interface UploadFormProps {
+  editMaterialId?: string | null;
+}
+
+export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
@@ -110,27 +114,72 @@ export default function UploadForm() {
     },
   });
 
+  // Load material data for editing
+  const { data: editMaterial, isLoading: editLoading } = useQuery({
+    queryKey: ["/api/materials", editMaterialId, "edit"],
+    queryFn: () => apiRequest(`/api/materials/${editMaterialId}/edit`),
+    enabled: !!editMaterialId,
+  });
+
+  // Initialize form with edit data
+  useEffect(() => {
+    if (editMaterial && !editLoading) {
+      const customCat = !["토목자재", "건축자재", "인테리어자재", "조경자재"].includes(editMaterial.category);
+      
+      form.reset({
+        description: editMaterial.description || "",
+        category: customCat ? "기타" : editMaterial.category,
+        customCategory: customCat ? editMaterial.category : "",
+        condition: editMaterial.condition,
+        weight: parseFloat(editMaterial.weight),
+        volume: parseFloat(editMaterial.volume),
+        location: editMaterial.location || { lat: 37.5665, lng: 126.9780, address: "" },
+        images: editMaterial.images || [],
+      });
+      
+      setSelectedCategory(customCat ? "기타" : editMaterial.category);
+      setSelectedCondition(editMaterial.condition);
+      setUploadedImages(editMaterial.images || []);
+      
+      // Calculate carbon preview
+      const preview = calculateCarbonSavings(editMaterial.category, parseFloat(editMaterial.weight), editMaterial.condition);
+      setCarbonPreview(preview);
+    }
+  }, [editMaterial, editLoading, form]);
+
   const createMaterialMutation = useMutation({
-    mutationFn: (data: FormData) => apiRequest("POST", "/api/materials", data),
+    mutationFn: (data: FormData) => {
+      const method = editMaterialId ? "PUT" : "POST";
+      const url = editMaterialId ? `/api/materials/${editMaterialId}` : "/api/materials";
+      return apiRequest(method, url, data);
+    },
     onSuccess: () => {
+      const isEdit = !!editMaterialId;
       toast({
-        title: "나눔 등록 완료",
-        description: "폐자재가 성공적으로 등록되었습니다. 마이페이지로 이동합니다.",
+        title: isEdit ? "자재 수정 완료" : "나눔 등록 완료",
+        description: isEdit 
+          ? "자재 정보가 성공적으로 수정되었습니다. 마이페이지로 이동합니다."
+          : "폐자재가 성공적으로 등록되었습니다. 마이페이지로 이동합니다.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/materials"] });
-      form.reset();
-      setUploadedImages([]);
-      setCarbonPreview({ carbonSavings: 0, points: 0 });
-      // Navigate to my-page after successful registration
+      
+      if (!editMaterialId) {
+        form.reset();
+        setUploadedImages([]);
+        setCarbonPreview({ carbonSavings: 0, points: 0 });
+      }
+      
+      // Navigate to my-page after successful operation
       setTimeout(() => {
         setLocation("/my-page");
-      }, 2000); // 2 seconds delay to show the success message
+      }, 2000);
     },
     onError: (error: any) => {
+      const isEdit = !!editMaterialId;
       toast({
-        title: "등록 실패",
-        description: error.message || "폐자재 등록 중 오류가 발생했습니다.",
+        title: isEdit ? "수정 실패" : "등록 실패",
+        description: error.message || (isEdit ? "자재 수정 중 오류가 발생했습니다." : "폐자재 등록 중 오류가 발생했습니다."),
         variant: "destructive",
       });
     },
@@ -536,8 +585,8 @@ export default function UploadForm() {
 
               <Button
                 type="submit"
-                className="w-full bg-primary text-white hover:bg-green-600"
-                disabled={createMaterialMutation.isPending}
+                className="w-full bg-primary text-white hover:bg-green-600 font-bold"
+                disabled={createMaterialMutation.isPending || editLoading}
                 onClick={() => {
                   // Debug form errors
                   const errors = form.formState.errors;
@@ -551,7 +600,10 @@ export default function UploadForm() {
                   }
                 }}
               >
-                {createMaterialMutation.isPending ? "등록 중..." : "나눔 등록하기"}
+                {createMaterialMutation.isPending 
+                  ? (editMaterialId ? "수정 중..." : "등록 중...")
+                  : (editMaterialId ? "자재 수정하기" : "나눔 등록하기")
+                }
               </Button>
               
               {/* Display form errors for debugging */}

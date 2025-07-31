@@ -54,7 +54,9 @@ export interface IStorage {
   getMaterial(id: string): Promise<Material | undefined>;
   getMaterialsByUser(userId: string): Promise<Material[]>;
   createMaterial(material: InsertMaterial): Promise<Material>;
+  updateMaterial(id: string, updates: Partial<Material>): Promise<Material | undefined>;
   updateMaterialStatus(id: string, status: string): Promise<void>;
+  deleteMaterial(id: string): Promise<boolean>;
 
   // Material Request methods (매칭 시스템)
   getMaterialRequests(userId: string, type: 'requester' | 'provider'): Promise<MaterialRequest[]>;
@@ -313,10 +315,35 @@ export class DatabaseStorage implements IStorage {
     return newMaterial;
   }
 
+  async updateMaterial(id: string, updates: Partial<Material>): Promise<Material | undefined> {
+    const [material] = await db.update(materials)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(materials.id, id))
+      .returning();
+    return material;
+  }
+
   async updateMaterialStatus(id: string, status: string): Promise<void> {
     await db.update(materials)
       .set({ status, updatedAt: new Date() })
       .where(eq(materials.id, id));
+  }
+
+  async deleteMaterial(id: string): Promise<boolean> {
+    try {
+      // 자재 삭제 전에 관련된 요청들도 삭제 (CASCADE 효과)
+      await db.delete(materialRequests)
+        .where(eq(materialRequests.materialId, id));
+      
+      // 자재 삭제
+      const result = await db.delete(materials)
+        .where(eq(materials.id, id));
+      
+      return true;
+    } catch (error) {
+      console.error('자재 삭제 오류:', error);
+      return false;
+    }
   }
 
   // Material Request methods (매칭 시스템)

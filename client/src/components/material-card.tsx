@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Heart, MapPin, Star, Gift } from "lucide-react";
+import { Heart, MapPin, Star, Gift, Edit, Trash2 } from "lucide-react";
 import type { Material } from "@shared/schema";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -12,10 +12,13 @@ interface MaterialCardProps {
     averageRating?: number;
     reviewCount?: number;
   };
-  onRequest: (materialId: string) => void;
+  onRequest?: (materialId: string) => void;
+  onEdit?: (materialId: string) => void;
+  onDelete?: (materialId: string) => void;
+  isOwned?: boolean; // 사용자가 소유한 자재인지 여부
 }
 
-export default function MaterialCard({ material, onRequest }: MaterialCardProps) {
+export default function MaterialCard({ material, onRequest, onEdit, onDelete, isOwned = false }: MaterialCardProps) {
   const [isFavorited, setIsFavorited] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -145,30 +148,53 @@ export default function MaterialCard({ material, onRequest }: MaterialCardProps)
           )}
         </div>
         
-        <div className="flex space-x-2">
-          <Button
-            onClick={() => onRequest(material.id)}
-            className="flex-1 bg-primary text-white hover:bg-green-600"
-            disabled={material.status !== "available"}
-          >
-            {material.status === "available" ? (
-              <>
-                <Gift className="w-4 h-4 mr-2" />
-                {user?.userType === "beneficiary" ? "나눔 요청" : "신청하기"}
-              </>
-            ) : (
-              "예약됨"
-            )}
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleFavorite}
-            className={isFavorited ? "text-red-500 border-red-200" : ""}
-          >
-            <Heart className={`w-4 h-4 ${isFavorited ? "fill-current" : ""}`} />
-          </Button>
-        </div>
+        {isOwned ? (
+          // 내 자재인 경우 수정/삭제 버튼 표시
+          <div className="flex space-x-2">
+            <Button
+              onClick={() => onEdit?.(material.id)}
+              variant="outline"
+              className="flex-1 font-bold"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              수정하기
+            </Button>
+            <Button
+              onClick={() => onDelete?.(material.id)}
+              variant="destructive"
+              className="flex-1 font-bold"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              삭제하기
+            </Button>
+          </div>
+        ) : (
+          // 다른 사용자의 자재인 경우 기존 버튼들 표시
+          <div className="flex space-x-2">
+            <Button
+              onClick={() => onRequest?.(material.id)}
+              className="flex-1 bg-primary text-white hover:bg-green-600 font-bold"
+              disabled={material.status !== "available"}
+            >
+              {material.status === "available" ? (
+                <>
+                  <Gift className="w-4 h-4 mr-2" />
+                  신청하기
+                </>
+              ) : (
+                "예약됨"
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleFavorite}
+              className={isFavorited ? "text-red-500 border-red-200" : ""}
+            >
+              <Heart className={`w-4 h-4 ${isFavorited ? "fill-current" : ""}`} />
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

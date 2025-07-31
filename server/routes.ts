@@ -387,6 +387,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update material endpoint
+  app.put("/api/materials/:id", requireAuth, async (req: any, res) => {
+    try {
+      const materialId = req.params.id;
+      const userId = req.session.userId;
+      
+      // Check if material exists and belongs to user
+      const existingMaterial = await storage.getMaterial(materialId);
+      if (!existingMaterial) {
+        return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
+      }
+      
+      if (existingMaterial.userId !== userId) {
+        return res.status(403).json({ message: "권한이 없습니다." });
+      }
+      
+      const materialData = insertMaterialSchema.partial().parse(req.body);
+      const updatedMaterial = await storage.updateMaterial(materialId, materialData);
+      
+      res.json(updatedMaterial);
+    } catch (error: any) {
+      console.error("Material update error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Delete material endpoint  
+  app.delete("/api/materials/:id", requireAuth, async (req: any, res) => {
+    try {
+      const materialId = req.params.id;
+      const userId = req.session.userId;
+      
+      // Check if material exists and belongs to user
+      const material = await storage.getMaterial(materialId);
+      if (!material) {
+        return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
+      }
+      
+      if (material.userId !== userId) {
+        return res.status(403).json({ message: "권한이 없습니다." });
+      }
+      
+      const deleted = await storage.deleteMaterial(materialId);
+      if (deleted) {
+        res.json({ message: "자재가 성공적으로 삭제되었습니다." });
+      } else {
+        res.status(500).json({ message: "자재 삭제에 실패했습니다." });
+      }
+    } catch (error: any) {
+      console.error("Material deletion error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Get material for editing
+  app.get("/api/materials/:id/edit", requireAuth, async (req: any, res) => {
+    try {
+      const materialId = req.params.id;
+      const userId = req.session.userId;
+      
+      const material = await storage.getMaterial(materialId);
+      if (!material) {
+        return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
+      }
+      
+      if (material.userId !== userId) {
+        return res.status(403).json({ message: "권한이 없습니다." });
+      }
+      
+      res.json(material);
+    } catch (error: any) {
+      console.error("Material edit fetch error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Material Request routes (매칭 시스템)
   app.post("/api/materials/:id/request", requireAuth, async (req: any, res) => {
     try {
