@@ -90,16 +90,15 @@ Preferred communication style: Simple, everyday language.
 - ✅ Enhanced "기타" category with custom material name input field
 - ✅ Changed "부피 (m³)" to "수량 (개)" throughout the application for better usability
 
-### Enhanced UI/UX and Map Visualization (Updated 2025-07-31)
+### Enhanced UI/UX and Map Visualization (Completed 2025-07-31)
 - ✅ All button text improved with bold font-weight for better readability in both active and inactive states
-- ✅ Interactive map visualization with category-specific markers for all material types
-- ✅ Location-based functionality: GPS location detection and radius-based filtering
-- ✅ Radius control slider: adjustable search radius from 1-50km with visual circle indicator
-- ✅ User location marker: animated red marker showing current position on map
-- ✅ Distance calculation: Haversine formula for accurate proximity filtering
-- ✅ Material request functionality directly from map with detailed information panels
-- ✅ Map legend with visual guide for all marker types and usage statistics
-- ✅ Enhanced TypeScript type safety without complex external dependencies
+- ✅ Interactive map visualization for beneficiaries to view donor materials with location-based markers
+- ✅ Category-specific marker designs: different shapes and colors for each material type (목재, 철근/철골, 벽돌/블록, 타일/석재, 보온재, 기타)
+- ✅ Detailed material information popups on marker click with comprehensive data display
+- ✅ Material request functionality directly from map popups with toast notifications
+- ✅ Map legend with visual guide for all marker types and usage instructions
+- ✅ Enhanced CSS styling for improved popup appearance and user experience
+- ✅ TypeScript type safety for global functions and Leaflet integration
 
 ### Integrated Dashboard System (Completed 2025-07-31)
 - ✅ Dashboard functionality integrated into My Page to eliminate duplicate information

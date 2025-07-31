@@ -312,36 +312,33 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    // Build and execute query
-    let whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-    let orderBy;
+    // Build query with combined where conditions
+    let query = db.select().from(materials);
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
     
     // Apply sorting
     switch (filters?.sortBy) {
       case 'oldest':
-        orderBy = asc(materials.createdAt);
+        query = query.orderBy(asc(materials.createdAt));
         break;
       case 'points':
-        orderBy = desc(materials.points);
+        query = query.orderBy(desc(materials.points));
         break;
       case 'weight':
-        orderBy = desc(materials.weight);
+        query = query.orderBy(desc(materials.weight));
         break;
       case 'quantity':
-        orderBy = desc(materials.quantity);
+        query = query.orderBy(desc(sql`CAST(${materials.volume} AS INTEGER)`));
         break;
       case 'latest':
       default:
-        orderBy = desc(materials.createdAt);
-        break;
+        query = query.orderBy(desc(materials.createdAt));
     }
     
-    const result = await db.select().from(materials)
-      .where(whereClause)
-      .orderBy(orderBy);
-    
+    const result = await query;
     console.log(`getMaterials: applied filters`, filters, `returned ${result.length} materials`);
-    
     return result;
   }
 

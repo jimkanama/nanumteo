@@ -28,19 +28,15 @@ export const users = pgTable("users", {
 
 export const materials = pgTable("materials", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(), // Changed from title to name for consistency
-  title: text("title").notNull(), // Keep title for backward compatibility
+  title: text("title").notNull(),
   description: text("description"),
   category: text("category").notNull(), // 토목자재, 건축자재, 인테리어자재, 조경자재, 기타
   condition: text("condition").notNull(), // new, used, repair_needed
-  weight: decimal("weight", { precision: 10, scale: 2 }).notNull().$type<number>(), // kg
-  quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull().$type<number>(), // 수량(개) - changed from volume
-  unit: text("unit").default("개").notNull(), // 단위 (개, kg, m³, etc.)
-  volume: decimal("volume", { precision: 10, scale: 2 }).notNull().$type<number>(), // Keep volume for backward compatibility
-  specifications: text("specifications"), // 규격 정보
+  weight: decimal("weight", { precision: 10, scale: 2 }).notNull(), // kg
+  volume: decimal("volume", { precision: 10, scale: 2 }).notNull(), // 수량(개)
   images: jsonb("images").$type<string[]>().default([]),
   location: jsonb("location").$type<{ lat: number; lng: number; address: string }>().notNull(),
-  carbonSavings: decimal("carbon_savings", { precision: 10, scale: 2 }).notNull().$type<number>(),
+  carbonSavings: decimal("carbon_savings", { precision: 10, scale: 2 }).notNull(),
   points: integer("points").notNull(),
   status: text("status").default("available"), // available, reserved, completed
   userId: varchar("user_id").references(() => users.id).notNull(),
@@ -230,10 +226,7 @@ export type UserRegistration = z.infer<typeof userRegistrationSchema>;
 export type UserLogin = z.infer<typeof userLoginSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
-export type Material = typeof materials.$inferSelect & {
-  createdAt?: string | Date | null;
-  updatedAt?: string | Date | null;
-};
+export type Material = typeof materials.$inferSelect;
 export type InsertMaterialRequest = z.infer<typeof insertMaterialRequestSchema>;
 export type MaterialRequest = typeof materialRequests.$inferSelect;
 export type InsertTransportRequest = z.infer<typeof insertTransportRequestSchema>;

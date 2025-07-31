@@ -747,7 +747,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simple search suggestions endpoint (removed complex fuzzy matching)
+  // Search suggestions endpoint
   app.get("/api/search/suggestions", async (req, res) => {
     try {
       const query = req.query.q as string;
@@ -755,58 +755,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json([]);
       }
 
+      // Get material suggestions
       const materials = await storage.getAllMaterials();
       const suggestions = [];
 
-      // Simple category matching
+      // Material name suggestions
+      const materialSuggestions = materials
+        .filter(m => m.title && m.title.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 5)
+        .map(m => ({
+          id: `material-${m.id}`,
+          text: m.title,
+          type: "material" as const,
+          count: 1
+        }));
+
+      // Category suggestions
       const categories = ["토목자재", "건축자재", "인테리어자재", "조경자재", "기타"];
-      const matchingCategories = categories
-        .filter(c => c.includes(query))
-        .slice(0, 3)
+      const categorySuggestions = categories
+        .filter(c => c.toLowerCase().includes(query.toLowerCase()))
         .map(c => ({
           id: `category-${c}`,
           text: c,
-          type: "category" as const
+          type: "category" as const,
+          count: materials.filter(m => m.category === c).length
         }));
 
-      // Simple material name matching
-      const matchingMaterials = materials
-        .filter(m => (m.name || m.title || '').toLowerCase().includes(query.toLowerCase()))
+      // Location suggestions (based on existing materials)
+      const locationSuggestions = materials
+        .filter(m => m.location?.address && m.location.address.toLowerCase().includes(query.toLowerCase()))
         .slice(0, 3)
         .map(m => ({
-          id: `material-${m.id}`,
-          text: m.name || m.title,
-          type: "material" as const
+          id: `location-${m.id}`,
+          text: m.location!.address,
+          type: "location" as const,
+          count: 1
         }));
 
-      suggestions.push(...matchingCategories, ...matchingMaterials);
-      res.json(suggestions.slice(0, 6));
+      suggestions.push(...materialSuggestions, ...categorySuggestions, ...locationSuggestions);
+      
+      res.json(suggestions.slice(0, 8));
     } catch (error: any) {
       console.error("Search suggestions error:", error);
-      res.json([]);
+      res.status(500).json({ message: error.message });
     }
   });
 
-  // Simple popular searches endpoint
+  // Popular searches endpoint
   app.get("/api/search/popular", async (req, res) => {
     try {
-      // Return static popular search terms to avoid complexity
+      // Return popular search terms based on material categories and common items
       const popularSearches = [
-        "토목자재 자재",
-        "인테리어자재 - 원목 마루",
-        "토목자재 - 콘크리트 블록",
-        "건축자재 - 철근",
-        "조경자재 - 화강암",
-        "기타 - 건설 장비"
+        "철근",
+        "시멘트",
+        "벽돌",
+        "목재",
+        "타일",
+        "보온재",
+        "건축자재",
+        "토목자재"
       ];
       
       res.json(popularSearches);
     } catch (error: any) {
-      res.status(500).json([]);
+      console.error("Popular searches error:", error);
+      res.status(500).json({ message: error.message });
     }
   });
-
-
 
   // Stats routes
   app.get("/api/stats", async (req, res) => {
