@@ -975,7 +975,7 @@ export default function MapComponent({
           
           <div style="margin-bottom: 12px;">
             <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.4;">
-              ${material.description.length > 80 ? material.description.substring(0, 80) + '...' : material.description}
+              ${material.description && material.description.length > 80 ? material.description.substring(0, 80) + '...' : material.description || '설명 없음'}
             </p>
           </div>
           
@@ -1002,26 +1002,60 @@ export default function MapComponent({
             </div>
           </div>
           
-          <button 
-            onclick="window.requestMaterial('${material.id}')"
-            style="
-              width: 100%; 
-              background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
-              color: white; 
-              border: none; 
-              padding: 10px 16px; 
-              border-radius: 8px; 
-              font-size: 14px; 
-              font-weight: 600; 
-              cursor: pointer;
-              transition: all 0.2s;
-              box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
-            "
-            onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(16, 185, 129, 0.3)'"
-            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(16, 185, 129, 0.2)'"
-          >
-            나눔 요청하기
-          </button>
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button 
+              onclick="window.requestMaterial('${material.id}')"
+              style="
+                flex: 1;
+                padding: 8px 12px;
+                background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-align: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+              "
+              onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.4)'"
+              onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(59, 130, 246, 0.3)'"
+            >
+              <span style="font-size: 14px;">🤝</span>
+              나눔요청하기
+            </button>
+            <button 
+              onclick="window.showMaterialDetails('${material.id}')"
+              style="
+                flex: 1;
+                padding: 8px 12px;
+                background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-align: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+              "
+              onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(107, 114, 128, 0.4)'"
+              onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(107, 114, 128, 0.3)'"
+            >
+              <span style="font-size: 14px;">ℹ️</span>
+              상세정보
+            </button>
+          </div>
         </div>
       `;
 
@@ -1308,14 +1342,14 @@ export default function MapComponent({
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {detailModalMaterial.aiAnalysis.recyclingMethods && (
+                      {detailModalMaterial.aiAnalysis.recommendations && (
                         <div>
-                          <span className="text-sm font-medium text-gray-500">재활용 방법</span>
+                          <span className="text-sm font-medium text-gray-500">AI 추천사항</span>
                           <ul className="text-sm text-gray-700 mt-1 space-y-1">
-                            {detailModalMaterial.aiAnalysis.recyclingMethods.map((method, index) => (
+                            {detailModalMaterial.aiAnalysis.recommendations.map((recommendation: string, index: number) => (
                               <li key={index} className="flex items-start gap-2">
                                 <span className="text-green-600 mt-0.5">•</span>
-                                {method}
+                                {recommendation}
                               </li>
                             ))}
                           </ul>
@@ -1325,14 +1359,24 @@ export default function MapComponent({
                       {detailModalMaterial.aiAnalysis.environmentalImpact && (
                         <div>
                           <span className="text-sm font-medium text-gray-500">환경 영향</span>
-                          <p className="text-sm text-gray-700 mt-1">{detailModalMaterial.aiAnalysis.environmentalImpact}</p>
+                          <div className="text-sm text-gray-700 mt-1">
+                            <p>탄소 절약: {detailModalMaterial.aiAnalysis.environmentalImpact.carbonSavings}kg CO₂</p>
+                            <p>폐기물 감소: {detailModalMaterial.aiAnalysis.environmentalImpact.wasteReduction}%</p>
+                          </div>
                         </div>
                       )}
                       
-                      {detailModalMaterial.aiAnalysis.suggestions && (
+                      {detailModalMaterial.aiAnalysis.suggestedUses && (
                         <div>
-                          <span className="text-sm font-medium text-gray-500">제안사항</span>
-                          <p className="text-sm text-gray-700 mt-1">{detailModalMaterial.aiAnalysis.suggestions}</p>
+                          <span className="text-sm font-medium text-gray-500">제안 용도</span>
+                          <ul className="text-sm text-gray-700 mt-1 space-y-1">
+                            {detailModalMaterial.aiAnalysis.suggestedUses.map((use: string, index: number) => (
+                              <li key={index} className="flex items-start gap-2">
+                                <span className="text-blue-600 mt-0.5">•</span>
+                                {use}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
                     </div>
