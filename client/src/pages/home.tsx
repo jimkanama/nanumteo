@@ -11,11 +11,15 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Plus, Filter, MapPin, ArrowRight } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { formatCurrency } from "@/lib/currency";
+import { useAuth } from "@/hooks/use-auth";
 import type { Material } from "@shared/schema";
 
 export default function Home() {
+  const [, setLocation] = useLocation();
+  const { isAuthenticated } = useAuth();
+  
   const [searchFilters, setSearchFilters] = useState({
     category: "",
     location: "",
@@ -42,10 +46,16 @@ export default function Home() {
     queryKey: ["/api/stats"],
   });
 
-
+  const handleAuthenticatedAction = (path: string) => {
+    if (isAuthenticated) {
+      setLocation(path);
+    } else {
+      setLocation("/login");
+    }
+  };
 
   const handleSearch = () => {
-    // Search logic is handled by the query key change
+    handleAuthenticatedAction("/search");
   };
 
   const handleMaterialRequest = (materialId: string) => {
@@ -391,12 +401,13 @@ export default function Home() {
                       <p className="text-slate-500 mb-4">
                         검색 조건을 변경하거나 새로운 폐자재를 등록해보세요
                       </p>
-                      <Link href="/upload">
-                        <Button className="bg-primary text-white hover:bg-green-600">
-                          <Plus className="w-4 h-4 mr-2" />
-                          폐자재 등록하기
-                        </Button>
-                      </Link>
+                      <Button 
+                        className="bg-primary text-white hover:bg-green-600"
+                        onClick={() => handleAuthenticatedAction("/upload")}
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        폐자재 등록하기
+                      </Button>
                     </CardContent>
                   </Card>
                 ) : (
@@ -484,14 +495,13 @@ export default function Home() {
       </main>
 
       {/* Floating Action Button (Mobile) */}
-      <Link href="/upload">
-        <Button
-          size="icon"
-          className="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:bg-green-600"
-        >
-          <Plus className="w-6 h-6" />
-        </Button>
-      </Link>
+      <Button
+        size="icon"
+        className="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:bg-green-600"
+        onClick={() => handleAuthenticatedAction("/upload")}
+      >
+        <Plus className="w-6 h-6" />
+      </Button>
 
       <Footer />
     </div>

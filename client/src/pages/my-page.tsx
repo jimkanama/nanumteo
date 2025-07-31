@@ -13,6 +13,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import MaterialCard from "@/components/material-card";
 import CarbonProgressBar from "@/components/carbon-progress-bar";
+import { ProtectedRoute } from "@/components/protected-route";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
@@ -150,46 +151,21 @@ export default function MyPage() {
 
 
 
-  if (userLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50">
-        <Header />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse space-y-6">
-            <div className="h-8 bg-slate-200 rounded w-1/4"></div>
-            <div className="h-64 bg-slate-200 rounded"></div>
-            <div className="h-32 bg-slate-200 rounded"></div>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50">
-        <Header />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card>
-            <CardContent className="p-8 text-center">
-              <p className="text-slate-600">로그인이 필요합니다.</p>
-              <Button asChild className="mt-4">
-                <a href="/login">로그인</a>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Header />
-      
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ProtectedRoute>
+      <div className="min-h-screen bg-slate-50">
+        <Header />
+        
+        {userLoading ? (
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="animate-pulse space-y-6">
+              <div className="h-8 bg-slate-200 rounded w-1/4"></div>
+              <div className="h-64 bg-slate-200 rounded"></div>
+              <div className="h-32 bg-slate-200 rounded"></div>
+            </div>
+          </div>
+        ) : user ? (
+          <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Profile Header */}
         <Card className="mb-8">
           <CardContent className="p-8">
@@ -479,9 +455,11 @@ export default function MyPage() {
             </div>
           </TabsContent>
         </Tabs>
-      </main>
+          </main>
+        ) : null}
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </ProtectedRoute>
   );
 }
