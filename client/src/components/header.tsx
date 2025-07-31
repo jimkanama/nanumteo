@@ -44,7 +44,6 @@ export default function Header() {
       { name: "홈", href: "/", icon: Home, requiresAuth: false },
       { name: "자재 등록", href: "/upload", icon: Upload, requiresAuth: true },
       { name: "자재 찾기", href: "/search", icon: Search, requiresAuth: true },
-      { name: "AI 재활용 가이드", href: "/recycling-guide", icon: Recycle, requiresAuth: true },
       { name: "포인트샵", href: "/shop", icon: ShoppingBag, requiresAuth: true },
       { name: "대시보드", href: "/dashboard", icon: BarChart3, requiresAuth: true },
     ];
