@@ -306,24 +306,26 @@ function MapComponent({
     }
   };
 
-  // Function to adjust map view to fit radius
+  // Function to adjust map view to fit radius circle
   const adjustMapViewForRadius = (center: Location, radiusKm: number) => {
     if (!mapInstanceRef.current || !window.L) return;
 
-    // Calculate zoom level based on radius
-    let zoomLevel;
-    if (radiusKm <= 5) zoomLevel = 13;
-    else if (radiusKm <= 10) zoomLevel = 12;
-    else if (radiusKm <= 20) zoomLevel = 11;
-    else if (radiusKm <= 30) zoomLevel = 10;
-    else if (radiusKm <= 50) zoomLevel = 9;
-    else if (radiusKm <= 100) zoomLevel = 8;
-    else zoomLevel = 7; // for 200km
+    // Create a circle to calculate bounds
+    const circle = window.L.circle([center.lat, center.lng], {
+      radius: radiusKm * 1000 // Convert km to meters
+    });
 
-    // Set view with smooth animation
-    mapInstanceRef.current.setView([center.lat, center.lng], zoomLevel, {
+    // Get bounds of the circle and fit the map to show the entire circle
+    const bounds = circle.getBounds();
+    
+    // Add some padding so the circle isn't right at the edge
+    const paddedBounds = bounds.pad(0.1); // 10% padding
+    
+    // Fit the map view to show the entire radius circle
+    mapInstanceRef.current.fitBounds(paddedBounds, {
       animate: true,
-      duration: 0.5
+      duration: 0.5,
+      maxZoom: 16 // Don't zoom in too much for small radii
     });
   };
 
