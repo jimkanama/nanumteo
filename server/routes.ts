@@ -36,7 +36,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "이미 사용 중인 닉네임입니다." });
       }
       
-      const user = await storage.createUser(validatedData);
+      // Add default values for name and username
+      const userDataWithDefaults = {
+        ...validatedData,
+        name: validatedData.nickname, // Use nickname as name
+        username: validatedData.nickname, // Use nickname as username
+      };
+      
+      const user = await storage.createUser(userDataWithDefaults);
       
       // Don't return password in response
       const { password, ...userWithoutPassword } = user;
