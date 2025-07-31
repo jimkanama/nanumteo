@@ -14,6 +14,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireAuth = (req: any, res: any, next: any) => {
     if (req.session?.userId) {
       next();
+    } else if (process.env.NODE_ENV === "development") {
+      // Development fallback - use current test user
+      req.session.userId = currentTestUserId;
+      console.log("Development auth fallback - using test user:", currentTestUserId);
+      next();
     } else {
       res.status(401).json({ message: "Authentication required" });
     }
@@ -448,7 +453,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/materials/:id/edit", requireAuth, async (req: any, res) => {
     try {
       const materialId = req.params.id;
-      const userId = req.session.userId;
+      let userId = req.session.userId;
+      
+      // Development fallback - use current test user if no session
+      if (!userId && process.env.NODE_ENV === "development") {
+        userId = currentTestUserId;
+        console.log("Using development test user:", userId);
+      }
       
       const material = await storage.getMaterial(materialId);
       if (!material) {
@@ -459,6 +470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "권한이 없습니다." });
       }
       
+      console.log("Returning material for edit:", material);
       res.json(material);
     } catch (error: any) {
       console.error("Material edit fetch error:", error);

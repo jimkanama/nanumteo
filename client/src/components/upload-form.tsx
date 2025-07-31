@@ -115,11 +115,32 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   });
 
   // Load material data for editing
-  const { data: editMaterial, isLoading: editLoading } = useQuery({
+  const { data: editMaterial, isLoading: editLoading, error: editError } = useQuery({
     queryKey: ["/api/materials", editMaterialId, "edit"],
-    queryFn: () => apiRequest("GET", `/api/materials/${editMaterialId}/edit`),
+    queryFn: async () => {
+      console.log("Fetching material for edit:", editMaterialId);
+      const result = await apiRequest("GET", `/api/materials/${editMaterialId}/edit`);
+      console.log("Edit material fetched:", result);
+      return result;
+    },
     enabled: !!editMaterialId,
+    retry: false,
   });
+
+  // Show loading state for edit mode
+  useEffect(() => {
+    if (editMaterialId && editLoading) {
+      console.log("Loading edit material...");
+    }
+    if (editError) {
+      console.error("Edit material error:", editError);
+      toast({
+        title: "자료 로딩 오류",
+        description: "자료 정보를 불러오는데 실패했습니다.",
+        variant: "destructive",
+      });
+    }
+  }, [editMaterialId, editLoading, editError, toast]);
 
   // Initialize form with edit data
   useEffect(() => {
