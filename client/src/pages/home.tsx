@@ -249,7 +249,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-slate-800 mb-4">
-                나눔터와 함께하는 3단계
+                나눔터 핵심기능 3가지
               </h2>
               <p className="text-xl text-slate-600">
                 간단한 과정으로 환경을 지키고 포인트도 받으세요
@@ -264,7 +264,7 @@ export default function Home() {
                   </svg>
                 </div>
                 <h3 className="text-xl font-semibold mb-4">
-                  1. 폐자재 등록
+                  1. 남은 자재 바로 촬영/등록
                 </h3>
                 <p className="text-slate-600 mb-4">
                   현장에서 사진을 촬영하거나 업로드하고 자재 정보를 입력하세요
@@ -285,8 +285,8 @@ export default function Home() {
                     <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4">2. 나눔 요청</h3>
-                <p className="text-slate-600 mb-4">마음에 드는 자재를 찾았다면 기부자에게 나눔을 요청하세요</p>
+                <h3 className="text-xl font-semibold mb-4">2. 내주변 남은자재 나눔요청</h3>
+                <p className="text-slate-600 mb-4">지도에서 내 주변의 자재를 찾아 나눔을 요청하세요</p>
                 <div className="bg-slate-50 p-4 rounded-lg">
                   <div className="text-sm text-slate-600">요청 과정</div>
                   <div className="text-sm font-medium">신청 • 승인 • 운반 예약</div>
@@ -299,7 +299,7 @@ export default function Home() {
                     <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4">3. 탄소절감 포인트</h3>
+                <h3 className="text-xl font-semibold mb-4">3. 나눔이 이뤄지면 탄소절감 포인트 획득</h3>
                 <p className="text-slate-600 mb-4">나눔 완료 시 탄소절감량에 따라 포인트를 적립하고 다양한 혜택을 누리세요</p>
                 <div className="bg-slate-50 p-4 rounded-lg">
                   <div className="text-sm text-slate-600">포인트 사용처</div>
