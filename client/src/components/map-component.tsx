@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, MapPin, Minus, Plus, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -68,6 +68,9 @@ function MapComponent({
   const [selectedRadius, setSelectedRadius] = useState(radius);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [focusedMarkerIndex, setFocusedMarkerIndex] = useState(-1);
+  const [isKeyboardNavigating, setIsKeyboardNavigating] = useState(false);
+  const [announceText, setAnnounceText] = useState("");
   const [requestForm, setRequestForm] = useState({
     message: '',
     requesterLocation: '',
@@ -149,7 +152,79 @@ function MapComponent({
     const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
     const locationToUse = currentLocation || center || defaultCenter;
     updateRadiusCircle(locationToUse, radiusValue);
+    
+    // Announce radius change for screen readers
+    setAnnounceText(`검색 반경이 ${radiusValue}km로 변경되었습니다`);
   };
+
+  // Keyboard navigation for markers
+  const handleKeyboardNavigation = useCallback((event: KeyboardEvent) => {
+    if (!isKeyboardNavigating || !markersRef.current.length) return;
+
+    const visibleMarkers = markersRef.current;
+    
+    switch (event.key) {
+      case 'ArrowUp':
+      case 'ArrowLeft':
+        event.preventDefault();
+        setFocusedMarkerIndex(prev => {
+          const newIndex = prev <= 0 ? visibleMarkers.length - 1 : prev - 1;
+          const material = materials.find(m => m.id === visibleMarkers[newIndex]?.materialId);
+          if (material) {
+            setAnnounceText(`${material.name}, ${material.category}, ${material.condition} 상태`);
+            // Focus on the marker
+            if (mapInstanceRef.current && material.location) {
+              mapInstanceRef.current.setView([material.location.lat, material.location.lng], 15);
+            }
+          }
+          return newIndex;
+        });
+        break;
+      case 'ArrowDown':
+      case 'ArrowRight':
+        event.preventDefault();
+        setFocusedMarkerIndex(prev => {
+          const newIndex = prev >= visibleMarkers.length - 1 ? 0 : prev + 1;
+          const material = materials.find(m => m.id === visibleMarkers[newIndex]?.materialId);
+          if (material) {
+            setAnnounceText(`${material.name}, ${material.category}, ${material.condition} 상태`);
+            // Focus on the marker
+            if (mapInstanceRef.current && material.location) {
+              mapInstanceRef.current.setView([material.location.lat, material.location.lng], 15);
+            }
+          }
+          return newIndex;
+        });
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        if (focusedMarkerIndex >= 0 && visibleMarkers[focusedMarkerIndex]) {
+          const materialId = visibleMarkers[focusedMarkerIndex].materialId;
+          const material = materials.find(m => m.id === materialId);
+          if (material) {
+            // Open popup
+            visibleMarkers[focusedMarkerIndex].marker.openPopup();
+            setAnnounceText(`${material.name} 상세 정보가 열렸습니다`);
+          }
+        }
+        break;
+      case 'Escape':
+        event.preventDefault();
+        setIsKeyboardNavigating(false);
+        setFocusedMarkerIndex(-1);
+        setAnnounceText("키보드 네비게이션이 비활성화되었습니다");
+        break;
+    }
+  }, [isKeyboardNavigating, focusedMarkerIndex, materials]);
+
+  // Attach keyboard event listeners
+  useEffect(() => {
+    if (isKeyboardNavigating) {
+      document.addEventListener('keydown', handleKeyboardNavigation);
+      return () => document.removeEventListener('keydown', handleKeyboardNavigation);
+    }
+  }, [isKeyboardNavigating, handleKeyboardNavigation]);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -615,6 +690,32 @@ function MapComponent({
       markersRef.current.push({ materialId: material.id, marker });
     });
 
+    // Highlight focused marker if keyboard navigation is active
+    if (isKeyboardNavigating && focusedMarkerIndex >= 0 && markersRef.current[focusedMarkerIndex]) {
+      const focusedMarker = markersRef.current[focusedMarkerIndex].marker;
+      if (focusedMarker && focusedMarker.getElement) {
+        // Add highlight effect to focused marker
+        const element = focusedMarker.getElement();
+        if (element) {
+          element.style.transform = 'scale(1.2)';
+          element.style.zIndex = '1000';
+          element.style.filter = 'drop-shadow(0 0 10px rgba(59, 130, 246, 0.8))';
+        }
+      }
+    }
+
+    // Remove highlight from other markers
+    markersRef.current.forEach((markerData, index) => {
+      if (index !== focusedMarkerIndex && markerData.marker && markerData.marker.getElement) {
+        const element = markerData.marker.getElement();
+        if (element) {
+          element.style.transform = 'scale(1)';
+          element.style.zIndex = '500';
+          element.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))';
+        }
+      }
+    });
+
     // Global function for requesting materials from popup
     window.requestMaterial = (materialId: string) => {
       const material = materials.find(m => m.id === materialId);
@@ -649,13 +750,30 @@ function MapComponent({
 
   return (
     <div className="space-y-4">
+      {/* Screen reader announcements */}
+      <div 
+        aria-live="polite" 
+        aria-atomic="true" 
+        className="sr-only"
+        role="status"
+      >
+        {announceText}
+      </div>
+
       {/* Map Controls */}
       <div className="flex flex-wrap gap-4 items-center justify-between bg-white p-4 rounded-lg border">
         <div className="flex items-center gap-2">
           <MapPin className="h-5 w-5 text-blue-600" />
-          <span className="font-medium">검색 반경:</span>
-          <Select value={selectedRadius.toString()} onValueChange={handleRadiusChange}>
-            <SelectTrigger className="w-32">
+          <Label htmlFor="radius-select" className="font-medium">검색 반경:</Label>
+          <Select 
+            value={selectedRadius.toString()} 
+            onValueChange={handleRadiusChange}
+          >
+            <SelectTrigger 
+              id="radius-select"
+              className="w-32"
+              aria-label="검색 반경 선택"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -667,6 +785,28 @@ function MapComponent({
               <SelectItem value="50">50km</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        {/* Keyboard Navigation Toggle */}
+        <div className="flex items-center gap-2">
+          <Button
+            variant={isKeyboardNavigating ? "default" : "outline"}
+            size="sm"
+            onClick={() => {
+              setIsKeyboardNavigating(!isKeyboardNavigating);
+              if (!isKeyboardNavigating) {
+                setFocusedMarkerIndex(0);
+                setAnnounceText("키보드 네비게이션이 활성화되었습니다. 화살표 키로 마커를 탐색하고, Enter 키로 선택하세요.");
+              } else {
+                setFocusedMarkerIndex(-1);
+                setAnnounceText("키보드 네비게이션이 비활성화되었습니다");
+              }
+            }}
+            aria-label={isKeyboardNavigating ? "키보드 네비게이션 비활성화" : "키보드 네비게이션 활성화"}
+            className="text-sm font-medium"
+          >
+            ⌨️ 키보드 네비게이션
+          </Button>
         </div>
         
         <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -682,40 +822,86 @@ function MapComponent({
         </div>
       </div>
 
+      {/* Keyboard Navigation Instructions */}
+      {isKeyboardNavigating && (
+        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="text-sm text-blue-800 dark:text-blue-200">
+            <strong>키보드 네비게이션 도움말:</strong>
+            <ul className="mt-1 space-y-1 text-xs">
+              <li>• 화살표 키: 마커 간 이동</li>
+              <li>• Enter/스페이스: 마커 정보 보기</li>
+              <li>• Escape: 네비게이션 종료</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
       {/* Map Container */}
       <div className="relative">
         <div 
           ref={mapRef} 
           className="w-full h-96 bg-gray-100 rounded-lg border"
           style={{ minHeight: '400px' }}
+          role="application"
+          aria-label="자재 위치 지도"
+          tabIndex={isKeyboardNavigating ? 0 : -1}
         />
         
-        {/* Map Legend */}
+        {/* Map Legend with accessibility */}
         <Card className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm">
           <CardContent className="p-3">
-            <h4 className="font-medium text-sm mb-2">자재 유형</h4>
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px]">🏗️</div>
+            <h4 className="font-medium text-sm mb-2" id="map-legend-title">자재 유형</h4>
+            <div className="space-y-1.5 text-xs" role="list" aria-labelledby="map-legend-title">
+              <div className="flex items-center gap-2" role="listitem">
+                <div 
+                  className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px]"
+                  aria-label="토목자재 마커"
+                >🏗️</div>
                 <span>토목자재</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-white text-[10px]">🧱</div>
+              <div className="flex items-center gap-2" role="listitem">
+                <div 
+                  className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-white text-[10px]"
+                  aria-label="건축자재 마커"
+                >🧱</div>
                 <span>건축자재</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[10px]">🎨</div>
+              <div className="flex items-center gap-2" role="listitem">
+                <div 
+                  className="w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[10px]"
+                  aria-label="인테리어자재 마커"
+                >🎨</div>
                 <span>인테리어자재</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[10px]">🌿</div>
+              <div className="flex items-center gap-2" role="listitem">
+                <div 
+                  className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[10px]"
+                  aria-label="조경자재 마커"
+                >🌿</div>
                 <span>조경자재</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-purple-600 rounded-full flex items-center justify-center text-white text-[10px]">📦</div>
+              <div className="flex items-center gap-2" role="listitem">
+                <div 
+                  className="w-4 h-4 bg-purple-600 rounded-full flex items-center justify-center text-white text-[10px]"
+                  aria-label="기타 자재 마커"
+                >📦</div>
                 <span>기타</span>
               </div>
             </div>
+            
+            {/* Keyboard navigation info in legend */}
+            {isKeyboardNavigating && (
+              <div className="mt-3 pt-2 border-t border-gray-200">
+                <div className="text-xs text-blue-700 font-medium">
+                  키보드 네비게이션 활성
+                </div>
+                {focusedMarkerIndex >= 0 && (
+                  <div className="text-xs text-gray-600 mt-1">
+                    마커 {focusedMarkerIndex + 1}/{markersRef.current.length}
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
