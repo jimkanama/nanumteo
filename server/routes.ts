@@ -36,11 +36,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "이미 사용 중인 닉네임입니다." });
       }
       
+      // Generate unique username - use email prefix if nickname conflicts
+      let username = validatedData.nickname;
+      const existingUsername = await storage.getUserByUsername(username);
+      if (existingUsername) {
+        // Use email prefix as fallback username
+        const emailPrefix = validatedData.email.split('@')[0];
+        username = emailPrefix;
+        
+        // If email prefix also exists, add random suffix
+        const existingEmailUsername = await storage.getUserByUsername(username);
+        if (existingEmailUsername) {
+          username = `${emailPrefix}_${Date.now()}`;
+        }
+      }
+      
       // Add default values for name and username
       const userDataWithDefaults = {
         ...validatedData,
         name: validatedData.nickname, // Use nickname as name
-        username: validatedData.nickname, // Use nickname as username
+        username: username, // Use generated unique username
       };
       
       const user = await storage.createUser(userDataWithDefaults);
@@ -49,6 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, ...userWithoutPassword } = user;
       res.status(201).json(userWithoutPassword);
     } catch (error: any) {
+      console.error("Registration error:", error);
       if (error.name === "ZodError") {
         return res.status(400).json({ message: fromZodError(error).toString() });
       }

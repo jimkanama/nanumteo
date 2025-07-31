@@ -39,6 +39,7 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByNickname(nickname: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: UserRegistration): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   validateLogin(email: string, password: string): Promise<User | null>;
@@ -180,6 +181,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByNickname(nickname: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.nickname, nickname));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
     return user || undefined;
   }
 
