@@ -225,13 +225,13 @@ export class DatabaseStorage implements IStorage {
 
   // Material methods
   async getMaterials(filters?: MaterialFilters): Promise<Material[]> {
-    let query = db.select().from(materials);
-    
     if (filters?.category) {
-      query = query.where(eq(materials.category, filters.category));
+      return await db.select().from(materials)
+        .where(eq(materials.category, filters.category))
+        .orderBy(desc(materials.createdAt));
     }
     
-    return await query.orderBy(desc(materials.createdAt));
+    return await db.select().from(materials).orderBy(desc(materials.createdAt));
   }
 
   async getAllMaterials(): Promise<Material[]> {
@@ -250,7 +250,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMaterial(material: InsertMaterial): Promise<Material> {
-    const [newMaterial] = await db.insert(materials).values(material).returning();
+    const [newMaterial] = await db.insert(materials).values([material]).returning();
     return newMaterial;
   }
 
@@ -322,7 +322,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteShopItem(id: string): Promise<boolean> {
     const result = await db.delete(shopItems).where(eq(shopItems.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async updateShopItemStock(id: string, stock: number): Promise<void> {

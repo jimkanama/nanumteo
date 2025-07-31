@@ -53,6 +53,7 @@ export const materials = pgTable("materials", {
     analysisDate: string;
   }>(),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const transportRequests = pgTable("transport_requests", {
@@ -71,6 +72,7 @@ export const transportRequests = pgTable("transport_requests", {
   actualDelivery: timestamp("actual_delivery"),
   paymentIntentId: text("payment_intent_id"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const recyclingRecommendations = pgTable("recycling_recommendations", {
@@ -116,6 +118,8 @@ export const shopItems = pgTable("shop_items", {
   image: text("image"),
   available: boolean("available").default(true),
   stock: integer("stock"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const pointTransactions = pgTable("point_transactions", {
@@ -172,6 +176,7 @@ export const insertMaterialSchema = createInsertSchema(materials).omit({
   id: true,
   status: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertTransportRequestSchema = createInsertSchema(transportRequests).omit({
@@ -182,6 +187,7 @@ export const insertTransportRequestSchema = createInsertSchema(transportRequests
   actualDelivery: true,
   paymentIntentId: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertReviewSchema = createInsertSchema(reviews).omit({
