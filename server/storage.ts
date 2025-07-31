@@ -312,33 +312,36 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    // Build query with combined where conditions
-    let query = db.select().from(materials);
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
+    // Build and execute query
+    let whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    let orderBy;
     
     // Apply sorting
     switch (filters?.sortBy) {
       case 'oldest':
-        query = query.orderBy(asc(materials.createdAt));
+        orderBy = asc(materials.createdAt);
         break;
       case 'points':
-        query = query.orderBy(desc(materials.points));
+        orderBy = desc(materials.points);
         break;
       case 'weight':
-        query = query.orderBy(desc(materials.weight));
+        orderBy = desc(materials.weight);
         break;
       case 'quantity':
-        query = query.orderBy(desc(sql`CAST(${materials.volume} AS INTEGER)`));
+        orderBy = desc(materials.quantity);
         break;
       case 'latest':
       default:
-        query = query.orderBy(desc(materials.createdAt));
+        orderBy = desc(materials.createdAt);
+        break;
     }
     
-    const result = await query;
+    const result = await db.select().from(materials)
+      .where(whereClause)
+      .orderBy(orderBy);
+    
     console.log(`getMaterials: applied filters`, filters, `returned ${result.length} materials`);
+    
     return result;
   }
 
@@ -358,7 +361,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMaterial(material: InsertMaterial): Promise<Material> {
-    const [newMaterial] = await db.insert(materials).values(material).returning();
+    const [newMaterial] = await db.insert(materials).values([material]).returning();
     return newMaterial;
   }
 

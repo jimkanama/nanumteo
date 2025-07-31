@@ -798,6 +798,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .slice(0, 4)
         .map(item => ({
           id: `material-${item.material.id}`,
+          // Use name field, fallback to title for backward compatibility
           text: item.material.name || item.material.title,
           type: "material" as const,
           count: 1
