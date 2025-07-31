@@ -177,13 +177,14 @@ export default function Home() {
 
 
 
-        {/* Search Section */}
-        <section className="py-8 bg-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">폐자재 찾기</h2>
-              <p className="text-xl text-slate-600">필요한 건설 자재를 가까운 거리에서 찾아보세요</p>
-            </div>
+        {/* Search Section - Only for authenticated users */}
+        {isAuthenticated && (
+          <section className="py-8 bg-white">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-slate-800 mb-4">폐자재 찾기</h2>
+                <p className="text-xl text-slate-600">필요한 건설 자재를 가까운 거리에서 찾아보세요</p>
+              </div>
             
             <Card className="bg-white shadow-lg border relative z-20">
               <CardContent className="p-8">
@@ -233,11 +234,13 @@ export default function Home() {
             </Card>
           </div>
         </section>
+        )}
 
-        {/* Map and Filters Section */}
-        <section className="py-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Map and Filters Section - Only for authenticated users */}
+        {isAuthenticated && (
+          <section className="py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               
               {/* Filters Sidebar */}
               <div className="lg:col-span-1">
@@ -398,12 +401,9 @@ export default function Home() {
                         검색 결과가 없습니다
                       </h3>
                       <p className="text-slate-500 mb-4">
-                        {user?.userType === "beneficiary" 
-                          ? "검색 조건을 변경하여 다른 폐자재를 찾아보세요" 
-                          : "검색 조건을 변경하거나 새로운 폐자재를 등록해보세요"
-                        }
+                        검색 조건을 변경하거나 새로운 폐자재를 등록해보세요
                       </p>
-                      {user?.userType === "donor" && (
+                      <div className="flex gap-2 justify-center">
                         <Button 
                           className="bg-primary text-white hover:bg-green-600"
                           onClick={() => handleAuthenticatedAction("/upload")}
@@ -411,16 +411,14 @@ export default function Home() {
                           <Plus className="w-4 h-4 mr-2" />
                           폐자재 등록하기
                         </Button>
-                      )}
-                      {user?.userType === "beneficiary" && (
                         <Button 
-                          className="bg-primary text-white hover:bg-green-600"
+                          variant="outline"
                           onClick={() => handleAuthenticatedAction("/search")}
                         >
                           <Search className="w-4 h-4 mr-2" />
                           상세 검색하기
                         </Button>
-                      )}
+                      </div>
                     </CardContent>
                   </Card>
                 ) : (
@@ -448,21 +446,19 @@ export default function Home() {
                 )}
               </div>
             </div>
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         {/* Features Section */}
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-slate-800 mb-4">
-                {user?.userType === "beneficiary" ? "나눔터 이용 가이드" : "나눔터와 함께하는 3단계"}
+                나눔터와 함께하는 3단계
               </h2>
               <p className="text-xl text-slate-600">
-                {user?.userType === "beneficiary" 
-                  ? "필요한 건설 자재를 쉽고 안전하게 찾아보세요"
-                  : "간단한 과정으로 환경을 지키고 포인트도 받으세요"
-                }
+                간단한 과정으로 환경을 지키고 포인트도 받으세요
               </p>
             </div>
             
@@ -470,28 +466,21 @@ export default function Home() {
               <div className="text-center">
                 <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    {user?.userType === "beneficiary" ? (
-                      <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                    ) : (
-                      <path fillRule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586l-.293-.293A1 1 0 0013.414 4H6.586a1 1 0 00-.707.293L5.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
-                    )}
+                    <path fillRule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586l-.293-.293A1 1 0 0013.414 4H6.586a1 1 0 00-.707.293L5.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
                   </svg>
                 </div>
                 <h3 className="text-xl font-semibold mb-4">
-                  1. {user?.userType === "beneficiary" ? "폐자재 검색" : "폐자재 등록"}
+                  1. 폐자재 등록
                 </h3>
                 <p className="text-slate-600 mb-4">
-                  {user?.userType === "beneficiary" 
-                    ? "지도와 필터를 사용해 필요한 건설 자재를 쉽게 찾으세요"
-                    : "현장에서 사진을 촬영하거나 업로드하고 자재 정보를 입력하세요"
-                  }
+                  현장에서 사진을 촬영하거나 업로드하고 자재 정보를 입력하세요
                 </p>
                 <div className="bg-slate-50 p-4 rounded-lg">
                   <div className="text-sm text-slate-600">
-                    {user?.userType === "beneficiary" ? "검색 조건" : "포함 정보"}
+                    포함 정보
                   </div>
                   <div className="text-sm font-medium">
-                    {user?.userType === "beneficiary" ? "위치 • 종류 • 상태 • 수량" : "무게 • 부피 • 종류 • 상태"}
+                    무게 • 수량 • 종류 • 상태
                   </div>
                 </div>
               </div>
@@ -533,13 +522,9 @@ export default function Home() {
         <Button
           size="icon"
           className="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:bg-green-600"
-          onClick={() => handleAuthenticatedAction(user.userType === "beneficiary" ? "/search" : "/upload")}
+          onClick={() => handleAuthenticatedAction("/upload")}
         >
-          {user.userType === "beneficiary" ? (
-            <Search className="w-6 h-6" />
-          ) : (
-            <Plus className="w-6 h-6" />
-          )}
+          <Plus className="w-6 h-6" />
         </Button>
       )}
 
