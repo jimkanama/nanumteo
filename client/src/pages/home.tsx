@@ -33,8 +33,69 @@ export default function Home() {
 
   const [showFilters, setShowFilters] = useState(true);
 
-  const { data: materials = [], isLoading } = useQuery<Material[]>({
+  // Function to calculate distance between two points
+  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const { data: allMaterials = [], isLoading } = useQuery<Material[]>({
     queryKey: ["/api/materials", searchFilters],
+    queryFn: async () => {
+      // Build query parameters
+      const params = new URLSearchParams();
+      
+      if (searchFilters.category && searchFilters.category !== "all") {
+        params.append("category", searchFilters.category);
+      }
+      if (searchFilters.condition.length > 0) {
+        params.append("condition", searchFilters.condition.join(","));
+      }
+      if (searchFilters.minQuantity) {
+        params.append("minQuantity", searchFilters.minQuantity);
+      }
+      if (searchFilters.maxQuantity) {
+        params.append("maxQuantity", searchFilters.maxQuantity);
+      }
+      if (searchFilters.sortBy) {
+        params.append("sortBy", searchFilters.sortBy);
+      }
+      
+      const url = `/api/materials${params.toString() ? `?${params.toString()}` : ''}`;
+      console.log('Fetching materials from:', url);
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch materials');
+      }
+      return response.json();
+    },
+  });
+
+  // Filter materials by radius from Seoul center (default location)
+  const materials = allMaterials.filter(material => {
+    if (!material.location || typeof material.location.lat !== 'number' || typeof material.location.lng !== 'number') {
+      return false;
+    }
+    
+    // Default center point (Seoul City Hall)
+    const centerLat = 37.5665;
+    const centerLng = 126.9780;
+    
+    const distance = calculateDistance(
+      centerLat,
+      centerLng,
+      material.location.lat,
+      material.location.lng
+    );
+    
+    return distance <= searchFilters.radius;
   });
 
   const { data: stats } = useQuery<{

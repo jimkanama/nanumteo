@@ -29,7 +29,19 @@ export default function SearchPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "map">("map");
 
-  const { data: materials = [], isLoading } = useQuery<Material[]>({
+  // Function to calculate distance between two points
+  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const { data: allMaterials = [], isLoading } = useQuery<Material[]>({
     queryKey: ["/api/materials", searchFilters],
     queryFn: async () => {
       // Build query parameters
@@ -37,12 +49,6 @@ export default function SearchPage() {
       
       if (searchFilters.category && searchFilters.category !== "all") {
         params.append("category", searchFilters.category);
-      }
-      if (searchFilters.location) {
-        params.append("location", searchFilters.location);
-      }
-      if (searchFilters.radius) {
-        params.append("radius", searchFilters.radius.toString());
       }
       if (searchFilters.condition.length > 0) {
         params.append("condition", searchFilters.condition.join(","));
@@ -66,6 +72,26 @@ export default function SearchPage() {
       }
       return response.json();
     },
+  });
+
+  // Filter materials by radius from Seoul center (default location)
+  const materials = allMaterials.filter(material => {
+    if (!material.location || typeof material.location.lat !== 'number' || typeof material.location.lng !== 'number') {
+      return false;
+    }
+    
+    // Default center point (Seoul City Hall)
+    const centerLat = 37.5665;
+    const centerLng = 126.9780;
+    
+    const distance = calculateDistance(
+      centerLat,
+      centerLng,
+      material.location.lat,
+      material.location.lng
+    );
+    
+    return distance <= searchFilters.radius;
   });
 
   const handleSearch = () => {
