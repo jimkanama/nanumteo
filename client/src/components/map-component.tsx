@@ -368,71 +368,32 @@ export default function MapComponent({
             background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
           }
         </style>
-        <div class="material-popup" style="min-width: 300px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-          <div class="material-header" style="border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; margin-bottom: 12px;">
-            <h3 style="margin: 0 0 8px 0; font-weight: 700; color: #111827; font-size: 18px;">${material.title}</h3>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-              <span style="background: ${conditionColor}; color: white; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">${conditionText}</span>
-              <span style="background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%); color: #374151; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 500;">${material.category}</span>
+        <div class="material-popup" style="min-width: 280px; max-width: 320px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div style="margin-bottom: 16px;">
+            <h3 style="margin: 0 0 8px 0; font-weight: 700; color: #111827; font-size: 16px; line-height: 1.3;">${material.title}</h3>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span style="background: ${conditionColor}; color: white; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">${conditionText}</span>
+              <span style="background: #F3F4F6; color: #374151; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 500;">${material.category}</span>
             </div>
-            <div style="color: #6B7280; font-size: 13px; margin-top: 8px;">
+            <div style="color: #6B7280; font-size: 12px; margin-bottom: 12px;">
               📍 ${material.location.address || '위치 정보 없음'}
             </div>
-          </div>
           
-          <div class="material-stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; font-size: 14px;">
-            <div class="stat-item" style="color: #6B7280;">
-              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
-                ⚖️ 무게
-              </strong>
-              <span style="font-weight: 700; color: #111827; font-size: 16px;">${material.weight}kg</span>
+            <div style="display: flex; justify-content: space-between; color: #374151; font-size: 13px; font-weight: 500; background: #F9FAFB; padding: 8px; border-radius: 6px; margin-bottom: 12px;">
+              <span>무게: ${material.weight}kg</span>
+              <span>수량: ${material.volume}개</span>
             </div>
-            <div class="stat-item" style="color: #6B7280;">
-              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
-                📦 수량
-              </strong>
-              <span style="font-weight: 700; color: #111827; font-size: 16px;">${material.volume}개</span>
-            </div>
-            <div class="stat-item" style="color: #6B7280;">
-              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
-                🏆 포인트
-              </strong>
-              <span style="font-weight: 700; color: #10B981; font-size: 16px;">${material.points}P</span>
-            </div>
-            <div class="stat-item" style="color: #6B7280;">
-              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
-                📅 등록일
-              </strong>
-              <span style="font-weight: 600; color: #111827; font-size: 14px;">${createdDate}</span>
-            </div>
-          </div>
           
-          <div style="background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); padding: 12px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #A7F3D0;">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-              <span style="color: #059669; font-size: 16px;">🌱</span>
-              <strong style="color: #065F46; font-size: 14px;">환경 기여도</strong>
-            </div>
-            <div style="color: #059669; font-size: 13px; font-weight: 600;">
-              탄소 절약: ${parseFloat(material.carbonSavings).toFixed(1)}kg CO₂
-            </div>
-          </div>
+
           
-          ${material.description ? `
-          <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid #3B82F6;">
-            <div style="color: #374151; font-size: 13px; line-height: 1.5;">
-              <strong style="color: #1F2937;">상세 설명:</strong><br/>
-              ${material.description}
-            </div>
-          </div>
-          ` : ''}
           
-          <div class="material-action">
+          <div style="margin-top: 12px;">
             <button 
+              onclick="window.requestMaterial && window.requestMaterial('${material.id}')" 
               class="request-button"
-              onclick="window.requestMaterial('${material.id}')" 
               style="
                 width: 100%; 
-                padding: 12px 16px; 
+                padding: 10px 16px; 
                 border: none; 
                 border-radius: 8px; 
                 color: white; 
@@ -448,6 +409,7 @@ export default function MapComponent({
               <span style="font-size: 16px;">🤝</span>
               나눔 요청하기
             </button>
+          </div>
           </div>
         </div>
       `;
