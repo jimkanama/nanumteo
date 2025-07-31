@@ -2,28 +2,101 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, MapPin, Package, Factory, Home, TreePine, Box } from 'lucide-react';
+import { Slider } from '@/components/ui/slider';
+import { Label } from '@/components/ui/label';
+import { Loader2, MapPin, Package, Factory, Home, TreePine, Box, Target, Navigation } from 'lucide-react';
 import type { Material } from '@shared/schema';
 
 interface MapComponentProps {
   materials: Material[];
   onMaterialRequest?: (materialId: string) => void;
   showLegend?: boolean;
+  radius?: number;
+  onRadiusChange?: (radius: number) => void;
+}
+
+interface LocationCoords {
+  lat: number;
+  lng: number;
 }
 
 export default function MapComponent({ 
   materials, 
   onMaterialRequest,
-  showLegend = true
+  showLegend = true,
+  radius = 10,
+  onRadiusChange
 }: MapComponentProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [userLocation, setUserLocation] = useState<LocationCoords | null>(null);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [searchRadius, setSearchRadius] = useState(radius);
 
   useEffect(() => {
     // Simulate loading time
     const timer = setTimeout(() => setIsLoading(false), 800);
     return () => clearTimeout(timer);
   }, []);
+
+  // Get user's current location
+  const getCurrentLocation = () => {
+    setIsGettingLocation(true);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+          setIsGettingLocation(false);
+        },
+        (error) => {
+          console.error('Error getting location:', error);
+          setIsGettingLocation(false);
+          // Set default location (Seoul)
+          setUserLocation({ lat: 37.5665, lng: 126.9780 });
+        }
+      );
+    } else {
+      setIsGettingLocation(false);
+      // Set default location (Seoul)
+      setUserLocation({ lat: 37.5665, lng: 126.9780 });
+    }
+  };
+
+  // Calculate distance between two points (Haversine formula)
+  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
+
+  // Filter materials by radius
+  const getMaterialsInRadius = () => {
+    if (!userLocation) return materials;
+    
+    return materials.filter(material => {
+      if (!material.location) return true; // Show materials without location
+      
+      const distance = calculateDistance(
+        userLocation.lat, 
+        userLocation.lng,
+        material.location.lat || 37.5665,
+        material.location.lng || 126.9780
+      );
+      
+      return distance <= searchRadius;
+    });
+  };
+
+  const filteredMaterials = getMaterialsInRadius();
 
   const getCategoryIcon = (category: string) => {
     const icons = {
@@ -82,10 +155,33 @@ export default function MapComponent({
         }}
       />
 
+      {/* User Location Marker */}
+      {userLocation && (
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+          <div className="w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-lg animate-pulse">
+            <div className="absolute inset-0 rounded-full bg-red-500 opacity-25 animate-ping"></div>
+          </div>
+          <div className="absolute top-6 left-1/2 transform -translate-x-1/2 text-xs font-medium text-red-600 whitespace-nowrap">
+            내 위치
+          </div>
+        </div>
+      )}
+
+      {/* Radius Circle */}
+      {userLocation && (
+        <div 
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 border-2 border-blue-300 border-dashed rounded-full opacity-30"
+          style={{
+            width: `${Math.min(searchRadius * 20, 300)}px`,
+            height: `${Math.min(searchRadius * 20, 300)}px`
+          }}
+        />
+      )}
+
       {/* Material Markers */}
       <div className="absolute inset-0 p-8">
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 h-full">
-          {materials.map((material, index) => {
+          {filteredMaterials.map((material, index) => {
             const Icon = getCategoryIcon(material.category);
             const colorClass = getCategoryColor(material.category);
             
@@ -124,6 +220,55 @@ export default function MapComponent({
         </div>
       </div>
 
+      {/* Location Controls */}
+      <div className="absolute top-4 left-4 bg-white p-4 rounded-lg shadow-lg border z-20 space-y-3">
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={getCurrentLocation}
+            disabled={isGettingLocation}
+            className="flex-1"
+          >
+            {isGettingLocation ? (
+              <Loader2 className="w-4 h-4 animate-spin mr-2" />
+            ) : (
+              <Target className="w-4 h-4 mr-2" />
+            )}
+            내 위치
+          </Button>
+        </div>
+        
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">검색 반경: {searchRadius}km</Label>
+          <Slider
+            value={[searchRadius]}
+            onValueChange={([value]) => {
+              setSearchRadius(value);
+              onRadiusChange?.(value);
+            }}
+            min={1}
+            max={50}
+            step={1}
+            className="w-32"
+          />
+        </div>
+        
+        <div className="text-xs text-gray-500 pt-2 border-t">
+          {userLocation ? (
+            <>
+              <div className="flex items-center gap-1 mb-1">
+                <Navigation className="w-3 h-3" />
+                위치 설정됨
+              </div>
+              <div>반경 내 {filteredMaterials.length}개 자재</div>
+            </>
+          ) : (
+            <div>위치를 설정하면 주변 자재를 볼 수 있습니다</div>
+          )}
+        </div>
+      </div>
+
       {/* Legend */}
       {showLegend && (
         <div className="absolute top-4 right-4 bg-white p-4 rounded-lg shadow-lg border z-20">
@@ -145,7 +290,12 @@ export default function MapComponent({
             ))}
           </div>
           <div className="mt-3 pt-3 border-t text-xs text-gray-500">
-            총 {materials.length}개 자재
+            총 {filteredMaterials.length}개 자재 표시
+            {userLocation && materials.length !== filteredMaterials.length && (
+              <div className="mt-1 text-gray-400">
+                ({materials.length - filteredMaterials.length}개 범위 밖)
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -216,12 +366,16 @@ export default function MapComponent({
       )}
 
       {/* Empty State */}
-      {materials.length === 0 && (
+      {filteredMaterials.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center text-gray-500">
             <MapPin className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <h3 className="text-lg font-medium mb-2">표시할 자재가 없습니다</h3>
-            <p className="text-sm">검색 조건을 변경해보세요</p>
+            <h3 className="text-lg font-medium mb-2">
+              {materials.length === 0 ? '표시할 자재가 없습니다' : '반경 내 자재가 없습니다'}
+            </h3>
+            <p className="text-sm">
+              {materials.length === 0 ? '검색 조건을 변경해보세요' : '검색 반경을 늘려보세요'}
+            </p>
           </div>
         </div>
       )}

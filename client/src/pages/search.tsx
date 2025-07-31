@@ -204,6 +204,11 @@ export default function SearchPage() {
                     materials={materials}
                     onMaterialRequest={handleMaterialRequest}
                     showLegend={true}
+                    radius={searchFilters.radius[0]}
+                    onRadiusChange={(radius) => setSearchFilters({
+                      ...searchFilters,
+                      radius: [radius]
+                    })}
                   />
                 </div>
               )}
