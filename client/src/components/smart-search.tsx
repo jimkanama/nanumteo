@@ -224,9 +224,10 @@ export default function SmartSearch({ onSearch, placeholder = "자재명, 카테
                         variant="ghost"
                         size="sm"
                         onClick={clearRecentSearches}
-                        className="text-xs text-slate-500 hover:text-slate-700"
+                        className="text-xs text-slate-500 hover:text-slate-700 h-6"
                       >
-                        전체 삭제
+                        <X className="w-3 h-3 mr-1" />
+                        지우기
                       </Button>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -234,9 +235,10 @@ export default function SmartSearch({ onSearch, placeholder = "자재명, 카테
                         <Badge
                           key={index}
                           variant="outline"
-                          className="cursor-pointer hover:bg-slate-50"
+                          className="cursor-pointer hover:bg-slate-100 transition-colors"
                           onClick={() => handleRecentSearchClick(search)}
                         >
+                          <Clock className="w-3 h-3 mr-1" />
                           {search}
                         </Badge>
                       ))}
@@ -246,95 +248,172 @@ export default function SmartSearch({ onSearch, placeholder = "자재명, 카테
               )}
 
               {/* Popular Searches */}
-              {popularSearches.length > 0 && (
+              {popularSearches.length > 0 && suggestions.length === 0 && recentSearches.length === 0 && (
+                <div className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp className="w-4 h-4 text-slate-500" />
+                    <span className="text-sm font-medium text-slate-700">인기 검색어</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {popularSearches.slice(0, 8).map((search, index) => (
+                      <Badge
+                        key={index}
+                        variant="secondary"
+                        className="cursor-pointer hover:bg-blue-100 transition-colors"
+                        onClick={() => {
+                          setSearchQuery(search);
+                          handleSearch(search);
+                        }}
+                      >
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        {search}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Filters when no search query */}
+              {!searchQuery && (
                 <>
-                  {(suggestions.length > 0 || recentSearches.length > 0) && <Separator />}
+                  <Separator />
                   <div className="p-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="w-4 h-4 text-slate-500" />
-                      <span className="text-sm font-medium text-slate-700">인기 검색어</span>
+                      <Filter className="w-4 h-4 text-slate-500" />
+                      <span className="text-sm font-medium text-slate-700">빠른 필터</span>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {popularSearches.map((search, index) => (
-                        <Badge
-                          key={index}
-                          variant="secondary"
-                          className="cursor-pointer hover:bg-slate-200"
-                          onClick={() => handleRecentSearchClick(search)}
-                        >
-                          {index + 1}. {search}
-                        </Badge>
-                      ))}
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="justify-start h-8 text-xs"
+                        onClick={() => {
+                          handleFilterChange("category", "건축자재");
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <Tag className="w-3 h-3 mr-1" />
+                        건축자재
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="justify-start h-8 text-xs"
+                        onClick={() => {
+                          handleFilterChange("condition", "excellent");
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <Sliders className="w-3 h-3 mr-1" />
+                        최상 상태
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="justify-start h-8 text-xs"
+                        onClick={() => {
+                          handleFilterChange("dateRange", "week");
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <Calendar className="w-3 h-3 mr-1" />
+                        최근 1주일
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="justify-start h-8 text-xs"
+                        onClick={() => {
+                          // Trigger location-based search
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <MapPin className="w-3 h-3 mr-1" />
+                        내 주변
+                      </Button>
                     </div>
                   </div>
                 </>
               )}
 
-              {/* Empty State */}
-              {suggestions.length === 0 && recentSearches.length === 0 && popularSearches.length === 0 && (
-                <div className="p-8 text-center text-slate-500">
+              {/* No results message */}
+              {showSuggestions && searchQuery && suggestions.length === 0 && (
+                <div className="p-4 text-center text-slate-500">
                   <Search className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                  <p className="text-sm">검색어를 입력해보세요</p>
+                  <p className="text-sm">"{searchQuery}"에 대한 검색 결과가 없습니다.</p>
+                  <p className="text-xs mt-1">다른 키워드로 검색해보세요.</p>
                 </div>
               )}
             </CardContent>
           </Card>
         )}
-      </div>
 
-      {/* Active Filters */}
-      {hasActiveFilters && (
-        <div className="flex flex-wrap gap-2">
-          {selectedFilters.category && (
-            <Badge variant="outline" className="flex items-center gap-1">
-              <Tag className="w-3 h-3" />
-              {selectedFilters.category}
-              <button
-                onClick={() => clearFilter("category")}
-                className="ml-1 hover:text-red-500"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
-          )}
-          {selectedFilters.condition && (
-            <Badge variant="outline" className="flex items-center gap-1">
-              <Sliders className="w-3 h-3" />
-              상태: {selectedFilters.condition}
-              <button
-                onClick={() => clearFilter("condition")}
-                className="ml-1 hover:text-red-500"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
-          )}
-          {selectedFilters.location && (
-            <Badge variant="outline" className="flex items-center gap-1">
-              <MapPin className="w-3 h-3" />
-              {selectedFilters.location}
-              <button
-                onClick={() => clearFilter("location")}
-                className="ml-1 hover:text-red-500"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
-          )}
-          {selectedFilters.dateRange && (
-            <Badge variant="outline" className="flex items-center gap-1">
-              <Calendar className="w-3 h-3" />
-              {selectedFilters.dateRange}
-              <button
-                onClick={() => clearFilter("dateRange")}
-                className="ml-1 hover:text-red-500"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </Badge>
-          )}
-        </div>
-      )}
+        {/* Active Filters Display */}
+        {hasActiveFilters && (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {selectedFilters.category && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                <Tag className="w-3 h-3" />
+                {selectedFilters.category}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => clearFilter("category")}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </Badge>
+            )}
+            {selectedFilters.condition && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                <Sliders className="w-3 h-3" />
+                {selectedFilters.condition === "excellent" ? "최상" :
+                 selectedFilters.condition === "good" ? "양호" :
+                 selectedFilters.condition === "fair" ? "보통" : "불량"}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => clearFilter("condition")}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </Badge>
+            )}
+            {selectedFilters.dateRange && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                <Calendar className="w-3 h-3" />
+                {selectedFilters.dateRange === "today" ? "오늘" :
+                 selectedFilters.dateRange === "week" ? "1주일" :
+                 selectedFilters.dateRange === "month" ? "1개월" : "3개월"}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => clearFilter("dateRange")}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </Badge>
+            )}
+            {selectedFilters.location && (
+              <Badge variant="secondary" className="flex items-center gap-1">
+                <MapPin className="w-3 h-3" />
+                {selectedFilters.location}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => clearFilter("location")}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </Badge>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -747,11 +747,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search suggestions endpoint
+  // Enhanced search suggestions endpoint
   app.get("/api/search/suggestions", async (req, res) => {
     try {
       const query = req.query.q as string;
-      if (!query || query.length < 2) {
+      if (!query || query.length < 1) {
         return res.json([]);
       }
 
@@ -759,40 +759,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const materials = await storage.getAllMaterials();
       const suggestions = [];
 
-      // Material name suggestions
-      const materialSuggestions = materials
-        .filter(m => m.title && m.title.toLowerCase().includes(query.toLowerCase()))
-        .slice(0, 5)
+      // Helper function for fuzzy string matching
+      const calculateMatchScore = (text: string, query: string): number => {
+        const textLower = text.toLowerCase();
+        const queryLower = query.toLowerCase();
+        
+        // Exact match gets highest score
+        if (textLower === queryLower) return 1.0;
+        
+        // Starts with query gets high score
+        if (textLower.startsWith(queryLower)) return 0.9;
+        
+        // Contains query gets medium score
+        if (textLower.includes(queryLower)) return 0.7;
+        
+        // Character-based matching for partial matches
+        let matches = 0;
+        let queryIndex = 0;
+        
+        for (let i = 0; i < textLower.length && queryIndex < queryLower.length; i++) {
+          if (textLower[i] === queryLower[queryIndex]) {
+            matches++;
+            queryIndex++;
+          }
+        }
+        
+        return queryIndex === queryLower.length ? matches / textLower.length : 0;
+      };
+
+      // Material name suggestions with fuzzy matching
+      const materialMatches = materials
         .map(m => ({
-          id: `material-${m.id}`,
-          text: m.title,
+          material: m,
+          score: calculateMatchScore(m.name || m.title || '', query)
+        }))
+        .filter(item => item.score > 0.3)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map(item => ({
+          id: `material-${item.material.id}`,
+          text: item.material.name || item.material.title,
           type: "material" as const,
           count: 1
         }));
 
-      // Category suggestions
+      // Category suggestions with improved matching
       const categories = ["토목자재", "건축자재", "인테리어자재", "조경자재", "기타"];
       const categorySuggestions = categories
-        .filter(c => c.toLowerCase().includes(query.toLowerCase()))
         .map(c => ({
-          id: `category-${c}`,
-          text: c,
+          category: c,
+          score: calculateMatchScore(c, query)
+        }))
+        .filter(item => item.score > 0.2)
+        .sort((a, b) => b.score - a.score)
+        .map(item => ({
+          id: `category-${item.category}`,
+          text: item.category,
           type: "category" as const,
-          count: materials.filter(m => m.category === c).length
+          count: materials.filter(m => m.category === item.category).length
         }));
 
-      // Location suggestions (based on existing materials)
-      const locationSuggestions = materials
-        .filter(m => m.location?.address && m.location.address.toLowerCase().includes(query.toLowerCase()))
-        .slice(0, 3)
+      // Specification-based suggestions
+      const specMatches = materials
+        .filter(m => m.specifications && m.specifications.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 2)
         .map(m => ({
-          id: `location-${m.id}`,
-          text: m.location!.address,
-          type: "location" as const,
+          id: `spec-${m.id}`,
+          text: `${m.name || m.title} (${m.specifications})`,
+          type: "material" as const,
           count: 1
         }));
 
-      suggestions.push(...materialSuggestions, ...categorySuggestions, ...locationSuggestions);
+      // Location suggestions with city/district matching
+      const locationSuggestions = materials
+        .filter(m => m.location?.address && m.location.address.toLowerCase().includes(query.toLowerCase()))
+        .reduce((acc, m) => {
+          const existing = acc.find(item => item.text === m.location!.address);
+          if (existing) {
+            existing.count++;
+          } else {
+            acc.push({
+              id: `location-${m.id}`,
+              text: m.location!.address,
+              type: "location" as const,
+              count: 1
+            });
+          }
+          return acc;
+        }, [] as any[])
+        .slice(0, 3);
+
+      suggestions.push(...materialMatches, ...categorySuggestions, ...specMatches, ...locationSuggestions);
       
       res.json(suggestions.slice(0, 8));
     } catch (error: any) {
@@ -801,24 +858,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Popular searches endpoint
+  // Enhanced popular searches endpoint
   app.get("/api/search/popular", async (req, res) => {
     try {
-      // Return popular search terms based on material categories and common items
+      const materials = await storage.getAllMaterials();
+      
+      // Calculate popular terms based on actual data
+      const materialNames = materials.map(m => m.name || m.title).filter(Boolean);
+      const categories = materials.map(m => m.category).filter(Boolean);
+      
+      // Most common material types
+      const materialCounts = materialNames.reduce((acc, name) => {
+        const key = name.toLowerCase();
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Most common categories
+      const categoryCounts = categories.reduce((acc, category) => {
+        acc[category] = (acc[category] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Combine and sort by popularity
       const popularSearches = [
-        "철근",
-        "시멘트",
-        "벽돌",
-        "목재",
-        "타일",
-        "보온재",
-        "건축자재",
-        "토목자재"
+        ...Object.entries(materialCounts)
+          .sort(([,a], [,b]) => b - a)
+          .slice(0, 5)
+          .map(([name]) => name),
+        ...Object.entries(categoryCounts)
+          .sort(([,a], [,b]) => b - a)
+          .slice(0, 3)
+          .map(([category]) => category),
+        // Fallback popular terms
+        "철근", "시멘트", "벽돌", "목재", "타일"
       ];
       
-      res.json(popularSearches);
+      // Remove duplicates and limit results
+      const uniqueSearches = [...new Set(popularSearches)].slice(0, 8);
+      
+      res.json(uniqueSearches);
     } catch (error: any) {
       console.error("Popular searches error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Search autocomplete endpoint for real-time suggestions
+  app.get("/api/search/autocomplete", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.length < 2) {
+        return res.json([]);
+      }
+
+      const materials = await storage.getAllMaterials();
+      const autocompleteSuggestions = [];
+
+      // Get unique material names and categories that start with the query
+      const materialNames = [...new Set(materials.map(m => m.name || m.title).filter(Boolean))];
+      const categories = ["토목자재", "건축자재", "인테리어자재", "조경자재", "기타"];
+
+      // Material name autocomplete
+      const matchingMaterials = materialNames
+        .filter(name => name.toLowerCase().startsWith(query.toLowerCase()))
+        .slice(0, 5);
+
+      // Category autocomplete
+      const matchingCategories = categories
+        .filter(cat => cat.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 3);
+
+      autocompleteSuggestions.push(...matchingMaterials, ...matchingCategories);
+
+      res.json(autocompleteSuggestions.slice(0, 6));
+    } catch (error: any) {
+      console.error("Autocomplete error:", error);
       res.status(500).json({ message: error.message });
     }
   });

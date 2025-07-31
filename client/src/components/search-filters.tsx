@@ -87,7 +87,7 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
   };
 
   const hasActiveFilters = Object.entries(filters).some(([key, value]) => {
-    if (key === "radius") return value[0] !== 10;
+    if (key === "radius") return Array.isArray(value) && value[0] !== 10;
     if (key === "sortBy") return value !== "latest";
     return value !== "";
   });
