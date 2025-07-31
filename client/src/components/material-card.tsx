@@ -27,17 +27,16 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
     setIsFavorited(!isFavorited);
     toast({
       title: isFavorited ? "관심 목록에서 제거됨" : "관심 목록에 추가됨",
-      description: material.title,
+      description: material.name || material.title,
     });
   };
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
-      "목재": "bg-primary",
-      "철근/철골": "bg-gray-600",
-      "벽돌/블록": "bg-orange-500",
-      "타일/석재": "bg-blue-500",
-      "보온재": "bg-purple-500",
+      "토목자재": "bg-blue-600",
+      "건축자재": "bg-gray-600", 
+      "인테리어자재": "bg-orange-500",
+      "조경자재": "bg-green-600",
       "기타": "bg-slate-500",
     };
     return colors[category] || colors["기타"];
@@ -67,7 +66,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
         {material.images && material.images.length > 0 ? (
           <img
             src={material.images[0]}
-            alt={material.title}
+            alt={material.name || material.title}
             className="w-full h-48 object-cover"
           />
         ) : (
@@ -96,7 +95,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
       </div>
       
       <CardContent className="p-4">
-        <h4 className="font-semibold text-slate-800 mb-2">{material.title}</h4>
+        <h4 className="font-semibold text-slate-800 mb-2">{material.name || material.title}</h4>
         {material.description && (
           <p className="text-sm text-slate-600 mb-3 line-clamp-2">{material.description}</p>
         )}
@@ -108,7 +107,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
           </div>
           <div className="text-center">
             <div className="text-slate-500">수량</div>
-            <div className="font-medium">{material.volume}빠렛트</div>
+            <div className="font-medium">{material.quantity}{material.unit || '개'}</div>
           </div>
           <div className="text-center">
             <div className="text-slate-500">상태</div>

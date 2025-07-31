@@ -230,7 +230,10 @@ export type UserRegistration = z.infer<typeof userRegistrationSchema>;
 export type UserLogin = z.infer<typeof userLoginSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
-export type Material = typeof materials.$inferSelect;
+export type Material = typeof materials.$inferSelect & {
+  createdAt?: string | Date | null;
+  updatedAt?: string | Date | null;
+};
 export type InsertMaterialRequest = z.infer<typeof insertMaterialRequestSchema>;
 export type MaterialRequest = typeof materialRequests.$inferSelect;
 export type InsertTransportRequest = z.infer<typeof insertTransportRequestSchema>;
