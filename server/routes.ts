@@ -692,6 +692,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Search suggestions endpoint
+  app.get("/api/search/suggestions", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.length < 2) {
+        return res.json([]);
+      }
+
+      // Get material suggestions
+      const materials = await storage.getAllMaterials();
+      const suggestions = [];
+
+      // Material name suggestions
+      const materialSuggestions = materials
+        .filter(m => m.title && m.title.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 5)
+        .map(m => ({
+          id: `material-${m.id}`,
+          text: m.title,
+          type: "material" as const,
+          count: 1
+        }));
+
+      // Category suggestions
+      const categories = ["토목자재", "건축자재", "인테리어자재", "조경자재", "기타"];
+      const categorySuggestions = categories
+        .filter(c => c.toLowerCase().includes(query.toLowerCase()))
+        .map(c => ({
+          id: `category-${c}`,
+          text: c,
+          type: "category" as const,
+          count: materials.filter(m => m.category === c).length
+        }));
+
+      // Location suggestions (based on existing materials)
+      const locationSuggestions = materials
+        .filter(m => m.location?.address && m.location.address.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 3)
+        .map(m => ({
+          id: `location-${m.id}`,
+          text: m.location!.address,
+          type: "location" as const,
+          count: 1
+        }));
+
+      suggestions.push(...materialSuggestions, ...categorySuggestions, ...locationSuggestions);
+      
+      res.json(suggestions.slice(0, 8));
+    } catch (error: any) {
+      console.error("Search suggestions error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Popular searches endpoint
+  app.get("/api/search/popular", async (req, res) => {
+    try {
+      // Return popular search terms based on material categories and common items
+      const popularSearches = [
+        "철근",
+        "시멘트",
+        "벽돌",
+        "목재",
+        "타일",
+        "보온재",
+        "건축자재",
+        "토목자재"
+      ];
+      
+      res.json(popularSearches);
+    } catch (error: any) {
+      console.error("Popular searches error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Stats routes
   app.get("/api/stats", async (req, res) => {
     try {

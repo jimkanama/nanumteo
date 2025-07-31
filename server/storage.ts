@@ -23,7 +23,7 @@ import {
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "./db";
-import { eq, desc, sql, and, inArray, gte, lte } from "drizzle-orm";
+import { eq, desc, sql, and, inArray, gte, lte, or, ilike, asc } from "drizzle-orm";
 
 export interface MaterialFilters {
   category?: string;
@@ -248,25 +248,68 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Material methods
-  async getMaterials(filters?: MaterialFilters): Promise<Material[]> {
+  async getMaterials(filters?: any): Promise<Material[]> {
     const conditions = [];
+    
+    // Handle search query
+    if (filters?.q) {
+      conditions.push(
+        or(
+          ilike(materials.title, `%${filters.q}%`),
+          ilike(materials.description, `%${filters.q}%`),
+          ilike(materials.category, `%${filters.q}%`)
+        )
+      );
+    }
     
     // Apply category filter
     if (filters?.category && filters.category !== 'all') {
       conditions.push(eq(materials.category, filters.category));
     }
     
-    // Apply condition filter
-    if (filters?.condition && filters.condition.length > 0) {
-      conditions.push(inArray(materials.condition, filters.condition));
+    // Apply condition filter (single condition, not array)
+    if (filters?.condition) {
+      conditions.push(eq(materials.condition, filters.condition));
+    }
+
+    // Location filter (simple address search)
+    if (filters?.location) {
+      conditions.push(
+        sql`${materials.location}->>'address' ILIKE ${'%' + filters.location + '%'}`
+      );
     }
     
     // Apply quantity filters
-    if (filters?.minQuantity !== undefined) {
-      conditions.push(gte(materials.volume, filters.minQuantity.toString()));
+    if (filters?.minQuantity) {
+      conditions.push(gte(sql`CAST(${materials.volume} AS INTEGER)`, parseInt(filters.minQuantity)));
     }
-    if (filters?.maxQuantity !== undefined) {
-      conditions.push(lte(materials.volume, filters.maxQuantity.toString()));
+    if (filters?.maxQuantity) {
+      conditions.push(lte(sql`CAST(${materials.volume} AS INTEGER)`, parseInt(filters.maxQuantity)));
+    }
+
+    // Date range filter
+    if (filters?.dateRange) {
+      const now = new Date();
+      let dateThreshold = new Date();
+      
+      switch (filters.dateRange) {
+        case 'today':
+          dateThreshold.setHours(0, 0, 0, 0);
+          break;
+        case 'week':
+          dateThreshold.setDate(now.getDate() - 7);
+          break;
+        case 'month':
+          dateThreshold.setMonth(now.getMonth() - 1);
+          break;
+        case '3months':
+          dateThreshold.setMonth(now.getMonth() - 3);
+          break;
+      }
+      
+      if (filters.dateRange !== 'all') {
+        conditions.push(gte(materials.createdAt, dateThreshold));
+      }
     }
     
     // Build query with combined where conditions
@@ -277,15 +320,19 @@ export class DatabaseStorage implements IStorage {
     
     // Apply sorting
     switch (filters?.sortBy) {
+      case 'oldest':
+        query = query.orderBy(asc(materials.createdAt));
+        break;
       case 'points':
         query = query.orderBy(desc(materials.points));
         break;
       case 'weight':
         query = query.orderBy(desc(materials.weight));
         break;
-      case 'volume':
-        query = query.orderBy(desc(materials.volume));
+      case 'quantity':
+        query = query.orderBy(desc(sql`CAST(${materials.volume} AS INTEGER)`));
         break;
+      case 'latest':
       default:
         query = query.orderBy(desc(materials.createdAt));
     }
