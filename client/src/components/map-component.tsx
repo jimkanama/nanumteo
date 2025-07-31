@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Plus, Minus, Navigation, MapPin, Loader2, Locate, Calendar, Package, Info, HandHeart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/currency";
@@ -1264,12 +1264,15 @@ export default function MapComponent({
 
       {/* 상세정보 모달 */}
       <Dialog open={!!detailModalMaterial} onOpenChange={() => setDetailModalMaterial(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" aria-describedby="material-details-description">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Package className="w-5 h-5" />
               자재 상세정보
             </DialogTitle>
+            <div id="material-details-description" className="text-sm text-gray-600">
+              선택한 자재의 상세 정보, AI 분석 결과, 환경 영향을 확인할 수 있습니다.
+            </div>
           </DialogHeader>
           
           {detailModalMaterial && (
