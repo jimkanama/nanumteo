@@ -26,8 +26,6 @@ export default function Register() {
   const form = useForm<UserRegistration>({
     resolver: zodResolver(userRegistrationSchema),
     defaultValues: {
-      name: "",
-      username: "",
       email: "",
       nickname: "",
       password: "",
@@ -43,11 +41,7 @@ export default function Register() {
       return await apiRequest("POST", "/api/auth/register", data);
     },
     onSuccess: () => {
-      toast({
-        title: "회원가입 성공",
-        description: "회원가입이 완료되었습니다. 로그인해주세요.",
-      });
-      setLocation("/login");
+      setLocation("/register-success");
     },
     onError: (error: any) => {
       toast({

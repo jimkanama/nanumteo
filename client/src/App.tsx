@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import Checkout from "@/pages/checkout";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
+import RegisterSuccess from "@/pages/register-success";
 import RecyclingGuide from "@/pages/recycling-guide";
 import Search from "@/pages/search";
 import MyPage from "@/pages/my-page";
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/register-success" component={RegisterSuccess} />
       <Route component={NotFound} />
     </Switch>
   );
