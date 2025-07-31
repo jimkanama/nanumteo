@@ -266,14 +266,6 @@ export default function SearchPage() {
 
             {viewMode === "map" ? (
               <div className="space-y-6">
-                <div className="relative z-10">
-                  <MapComponent
-                    materials={materials}
-                    radius={searchFilters.radius}
-                    onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
-                    onMaterialSelect={(material) => console.log("Selected material:", material)}
-                  />
-                </div>
                 
                 {/* Map Legend */}
                 <Card className="bg-white shadow-lg">

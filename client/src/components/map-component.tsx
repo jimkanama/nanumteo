@@ -649,7 +649,347 @@ export default function MapComponent({
 
       markersRef.current.push(marker);
     });
-  }, [materials.length, JSON.stringify(materials.map(m => ({ id: m.id, lat: m.location?.lat, lng: m.location?.lng })))]); // Only update when materials structure changes
+  }, []); // Empty dependency array to prevent re-rendering
+  
+  // Separate effect to update markers only when materials actually change
+  useEffect(() => {
+    if (!mapInstanceRef.current || !window.L) return;
+
+    // Clear existing markers
+    markersRef.current.forEach(marker => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.removeLayer(marker);
+      }
+    });
+    markersRef.current = [];
+
+    // If no materials, don't add any markers
+    if (!materials || materials.length === 0) return;
+
+    // Get marker style based on material category with beautiful pin design
+    const getMarkerStyle = (category: string) => {
+      const styles: Record<string, { color: string; shape: string; html: string }> = {
+        '토목자재': { 
+          color: '#8B5CF6', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🏗️</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #7C3AED;
+              "></div>
+            </div>
+          `
+        },
+        '건축자재': { 
+          color: '#EF4444', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🧱</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #DC2626;
+              "></div>
+            </div>
+          `
+        },
+        '인테리어자재': { 
+          color: '#10B981', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🎨</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #059669;
+              "></div>
+            </div>
+          `
+        },
+        '조경자재': { 
+          color: '#3B82F6', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🌿</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #2563EB;
+              "></div>
+            </div>
+          `
+        },
+        '기타': { 
+          color: '#9370DB', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #9370DB 0%, #7C3AED 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(147, 112, 219, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">📦</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #7C3AED;
+              "></div>
+            </div>
+          `
+        }
+      };
+      return styles[category] || styles['기타'];
+    };
+
+    // Add markers for materials with stable rendering
+    const validMaterials = materials.filter(material => 
+      material.location && 
+      typeof material.location.lat === 'number' && 
+      typeof material.location.lng === 'number'
+    );
+
+    validMaterials.forEach((material) => {
+      const markerStyle = getMarkerStyle(material.category);
+      
+      // Create custom HTML marker
+      const customIcon = window.L.divIcon({
+        html: markerStyle.html,
+        className: 'custom-marker',
+        iconSize: [40, 50],
+        iconAnchor: [20, 50],
+        popupAnchor: [0, -50]
+      });
+
+      const marker = window.L.marker([material.location.lat, material.location.lng], { 
+        icon: customIcon 
+      });
+
+      // Enhanced popup content
+      const popupContent = `
+        <div style="font-family: Inter, system-ui, sans-serif; max-width: 300px; padding: 4px;">
+          <div style="margin-bottom: 12px;">
+            <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #1f2937; line-height: 1.3;">
+              ${material.title || material.description}
+            </h3>
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+              <span style="
+                background: ${markerStyle.color}; 
+                color: white; 
+                padding: 2px 8px; 
+                border-radius: 12px; 
+                font-size: 12px; 
+                font-weight: 500;
+              ">${material.category}</span>
+              <span style="
+                background: #f3f4f6; 
+                color: #4b5563; 
+                padding: 2px 8px; 
+                border-radius: 12px; 
+                font-size: 12px;
+              ">${material.condition === 'new' ? '새 제품' : material.condition === 'used' ? '사용감 있음' : '폐자재'}</span>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 12px;">
+            <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.4;">
+              ${material.description.length > 80 ? material.description.substring(0, 80) + '...' : material.description}
+            </p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; padding: 8px; background: #f9fafb; border-radius: 6px;">
+            <div>
+              <div style="font-size: 11px; color: #6b7280; margin-bottom: 2px;">무게</div>
+              <div style="font-size: 13px; font-weight: 600; color: #1f2937;">${Number(material.weight).toLocaleString()}kg</div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: #6b7280; margin-bottom: 2px;">수량</div>
+              <div style="font-size: 13px; font-weight: 600; color: #1f2937;">${Number(material.volume).toLocaleString()}개</div>
+            </div>
+          </div>
+          
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <span style="color: #10b981; font-size: 14px;">🌱</span>
+              <span style="font-size: 13px; font-weight: 600; color: #10b981;">
+                ${Number(material.carbonSavings).toLocaleString()}kg CO₂ 절약
+              </span>
+            </div>
+            <div style="font-size: 12px; color: #6b7280;">
+              ${material.location.address || `위도 ${material.location.lat.toFixed(4)}, 경도 ${material.location.lng.toFixed(4)}`}
+            </div>
+          </div>
+          
+          <button 
+            onclick="window.requestMaterial('${material.id}')"
+            style="
+              width: 100%; 
+              background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+              color: white; 
+              border: none; 
+              padding: 10px 16px; 
+              border-radius: 8px; 
+              font-size: 14px; 
+              font-weight: 600; 
+              cursor: pointer;
+              transition: all 0.2s;
+              box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+            "
+            onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(16, 185, 129, 0.3)'"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(16, 185, 129, 0.2)'"
+          >
+            나눔 요청하기
+          </button>
+        </div>
+      `;
+
+      marker.bindPopup(popupContent, {
+        maxWidth: 320,
+        className: 'custom-popup'
+      });
+
+      if (mapInstanceRef.current) {
+        marker.addTo(mapInstanceRef.current);
+        markersRef.current.push(marker);
+      }
+    });
+  }, [materials])
 
   const handleZoomIn = () => {
     if (mapInstanceRef.current) {

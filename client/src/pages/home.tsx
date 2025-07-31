@@ -450,26 +450,28 @@ export default function Home() {
           </section>
         )}
 
-        {/* Map Section for all users */}
-        <section className="py-8 bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">실시간 자재 위치</h2>
-              <p className="text-lg text-slate-600">지도에서 가까운 곳의 공유 자재를 확인해보세요</p>
-            </div>
-            
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-              <div className="h-96 relative">
-                <MapComponent
-                  materials={materials || []}
-                  radius={searchFilters.radius}
-                  onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
-                  onMaterialSelect={handleMaterialRequest}
-                />
+        {/* Map Section for authenticated users only */}
+        {isAuthenticated && (
+          <section className="py-8 bg-white border-b">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-slate-800 mb-4">실시간 자재 위치</h2>
+                <p className="text-lg text-slate-600">지도에서 가까운 곳의 공유 자재를 확인해보세요</p>
+              </div>
+              
+              <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div className="h-96 relative">
+                  <MapComponent
+                    materials={materials || []}
+                    radius={searchFilters.radius}
+                    onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
+                    onMaterialSelect={handleMaterialRequest}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Features Section */}
         <section className="py-16 bg-white">
