@@ -302,106 +302,85 @@ export default function SearchPage() {
                   />
                 </div>
                 
-                {/* Map Legend */}
+                {/* Search Results List */}
                 <Card className="bg-white shadow-lg">
                   <CardContent className="p-6">
-                    <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-primary" />
-                      지도 범례
-                    </h3>
-                    <div className="space-y-3 text-sm">
-                      <div className="flex items-center gap-3">
-                        <div className="relative w-6 h-6 flex items-center justify-center">
-                          <div style={{
-                            background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
-                            width: '16px',
-                            height: '20px',
-                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                            border: '2px solid white',
-                            boxShadow: '0 2px 6px rgba(139, 92, 246, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '8px'
-                          }}>🏗️</div>
-                        </div>
-                        <span className="font-medium">토목자재</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="relative w-6 h-6 flex items-center justify-center">
-                          <div style={{
-                            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
-                            width: '16px',
-                            height: '20px',
-                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                            border: '2px solid white',
-                            boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '8px'
-                          }}>🧱</div>
-                        </div>
-                        <span className="font-medium">건축자재</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="relative w-6 h-6 flex items-center justify-center">
-                          <div style={{
-                            background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                            width: '16px',
-                            height: '20px',
-                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                            border: '2px solid white',
-                            boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '8px'
-                          }}>🎨</div>
-                        </div>
-                        <span className="font-medium">인테리어자재</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="relative w-6 h-6 flex items-center justify-center">
-                          <div style={{
-                            background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
-                            width: '16px',
-                            height: '20px',
-                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                            border: '2px solid white',
-                            boxShadow: '0 2px 6px rgba(59, 130, 246, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '8px'
-                          }}>🌿</div>
-                        </div>
-                        <span className="font-medium">조경자재</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="relative w-6 h-6 flex items-center justify-center">
-                          <div style={{
-                            background: 'linear-gradient(135deg, #9370DB 0%, #7C3AED 100%)',
-                            width: '16px',
-                            height: '20px',
-                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-                            border: '2px solid white',
-                            boxShadow: '0 2px 6px rgba(147, 112, 219, 0.3)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '8px'
-                          }}>📦</div>
-                        </div>
-                        <span className="font-medium">기타</span>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                        <Search className="w-5 h-5 text-primary" />
+                        반경 {searchFilters.radius}km 내 폐자재 ({materials.length}개)
+                      </h3>
+                      <div className="text-sm text-slate-600">
+                        서울 시청 기준
                       </div>
                     </div>
                     
-                    <div className="mt-4 pt-4 border-t border-slate-200">
-                      <p className="text-xs text-slate-600 flex items-center gap-1">
-                        💡 <span>마커를 클릭하면 폐자재의 상세 정보를 확인할 수 있습니다</span>
-                      </p>
-                    </div>
+                    {isLoading ? (
+                      <div className="space-y-4">
+                        {[...Array(3)].map((_, i) => (
+                          <div key={i} className="animate-pulse">
+                            <div className="h-24 bg-slate-200 rounded-lg"></div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : materials.length === 0 ? (
+                      <div className="text-center py-8">
+                        <div className="text-slate-400 text-4xl mb-4">📦</div>
+                        <h4 className="text-lg font-semibold text-slate-600 mb-2">
+                          반경 {searchFilters.radius}km 내에 폐자재가 없습니다
+                        </h4>
+                        <p className="text-slate-500">
+                          검색 반경을 늘리거나 다른 조건을 시도해보세요
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {materials.map((material) => (
+                          <div key={material.id} className="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <h4 className="font-semibold text-slate-800">{material.name}</h4>
+                                  <Badge variant="outline" className="text-xs">
+                                    {material.category}
+                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {material.condition}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-slate-600 mb-2">{material.description}</p>
+                                <div className="flex items-center gap-4 text-sm text-slate-500">
+                                  <span>수량: {material.quantity}개</span>
+                                  <span>무게: {material.weight}kg</span>
+                                  {material.location && (
+                                    <span>거리: {calculateDistance(37.5665, 126.9780, material.location.lat, material.location.lng).toFixed(1)}km</span>
+                                  )}
+                                  <span className="text-green-600 font-medium">
+                                    {material.carbonSaved.toFixed(1)}kg CO₂ 절감
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex flex-col gap-2 ml-4">
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => handleMaterialRequest(material.id)}
+                                  className="bg-primary hover:bg-green-600 text-white"
+                                >
+                                  요청하기
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => console.log("View details:", material.id)}
+                                >
+                                  상세보기
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>
