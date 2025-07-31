@@ -4,11 +4,11 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import MaterialCard from "@/components/material-card";
 import MapComponent from "@/components/map-component";
-import SmartSearch from "@/components/smart-search";
 import SearchFilters from "@/components/search-filters";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Filter, MapPin, List } from "lucide-react";
+import { Filter, MapPin, List, Search } from "lucide-react";
 import type { Material } from "@shared/schema";
 
 export default function SearchPage() {
@@ -76,11 +76,9 @@ export default function SearchPage() {
   // Use filtered materials from server
   const materials = allMaterials;
 
-  const handleSearch = (query: string, filters?: any) => {
-    setSearchQuery(query);
-    if (filters) {
-      setSearchFilters(prev => ({ ...prev, ...filters }));
-    }
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Search query is already being tracked by the useQuery dependency
   };
 
   const handleFiltersChange = (newFilters: any) => {
@@ -107,13 +105,23 @@ export default function SearchPage() {
               </p>
             </div>
             
-            {/* Smart Search Bar */}
+            {/* Simple Search */}
             <div className="max-w-4xl mx-auto">
-              <SmartSearch
-                onSearch={handleSearch}
-                placeholder="자재명, 카테고리, 위치 검색..."
-                showFilters={true}
-              />
+              <form onSubmit={handleSearchSubmit} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+                  <Input
+                    type="text"
+                    placeholder="자재명, 카테고리, 위치로 검색하세요..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10 h-12 text-base"
+                  />
+                </div>
+                <Button type="submit" size="lg" className="px-8 font-semibold">
+                  검색
+                </Button>
+              </form>
             </div>
           </div>
         </section>

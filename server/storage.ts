@@ -361,7 +361,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMaterial(material: InsertMaterial): Promise<Material> {
-    const [newMaterial] = await db.insert(materials).values([material]).returning();
+    const [newMaterial] = await db.insert(materials).values(material).returning();
     return newMaterial;
   }
 
