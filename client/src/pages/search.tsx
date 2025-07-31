@@ -356,7 +356,7 @@ export default function SearchPage() {
                                     <span>거리: {calculateDistance(37.5665, 126.9780, material.location.lat, material.location.lng).toFixed(1)}km</span>
                                   )}
                                   <span className="text-green-600 font-medium">
-                                    {material.carbonSaved.toFixed(1)}kg CO₂ 절감
+                                    {(material.carbonSaved || 0).toFixed(1)}kg CO₂ 절감
                                   </span>
                                 </div>
                               </div>
