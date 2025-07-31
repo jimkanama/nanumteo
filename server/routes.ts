@@ -14,11 +14,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireAuth = (req: any, res: any, next: any) => {
     if (req.session?.userId) {
       next();
-    } else if (process.env.NODE_ENV === "development") {
-      // Development fallback - use current test user
-      req.session.userId = currentTestUserId;
-      console.log("Development auth fallback - using test user:", currentTestUserId);
-      next();
     } else {
       res.status(401).json({ message: "Authentication required" });
     }
@@ -101,15 +96,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/auth/logout", (req, res) => {
-    req.session.destroy((err) => {
-      if (err) {
-        console.error('Session destroy error:', err);
-        return res.status(500).json({ message: "로그아웃 중 오류가 발생했습니다." });
+  app.post("/api/auth/logout", (req: any, res) => {
+    try {
+      // Clear the userId from session first
+      if (req.session) {
+        req.session.userId = null;
+        console.log("Cleared userId from session");
       }
-      res.clearCookie('connect.sid');
-      res.json({ message: "로그아웃되었습니다." });
-    });
+      
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error('Session destroy error:', err);
+          return res.status(500).json({ message: "로그아웃 중 오류가 발생했습니다." });
+        }
+        
+        res.clearCookie('connect.sid', { 
+          path: '/',
+          httpOnly: true,
+          secure: false, // Set to false for development
+          sameSite: 'lax'
+        });
+        
+        console.log("User logged out successfully - session destroyed and cookie cleared");
+        res.json({ message: "로그아웃되었습니다." });
+      });
+    } catch (error: any) {
+      console.error("Logout error:", error);
+      res.status(500).json({ message: "로그아웃 중 오류가 발생했습니다." });
+    }
   });
 
   // Get current user info
