@@ -461,12 +461,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log("Using development test user:", userId);
       }
       
+      console.log("Fetching material for edit - ID:", materialId, "User:", userId);
+      
       const material = await storage.getMaterial(materialId);
+      console.log("Found material:", material);
+      
       if (!material) {
+        console.log("Material not found for ID:", materialId);
         return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
       }
       
+      console.log("Material userId:", material.userId, "Request userId:", userId);
+      
       if (material.userId !== userId) {
+        console.log("Access denied - material belongs to different user");
         return res.status(403).json({ message: "권한이 없습니다." });
       }
       

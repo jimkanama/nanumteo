@@ -190,6 +190,7 @@ export default function MyPage() {
 
   // 자재 수정 페이지로 이동
   const handleEditMaterial = (materialId: string) => {
+    console.log("Navigating to edit material:", materialId);
     setLocation(`/upload?edit=${materialId}`);
   };
 

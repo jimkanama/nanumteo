@@ -33,7 +33,6 @@ const formSchema = insertMaterialSchema.extend({
   images: z.array(z.string()).optional(),
   customCategory: z.string().optional(),
 }).omit({
-  title: true, // Remove title requirement
   carbonSavings: true,
   points: true,
   userId: true,
@@ -99,6 +98,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      title: "",
       description: "",
       category: "",
       condition: "used",
@@ -150,6 +150,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       const customCat = !["토목자재", "건축자재", "인테리어자재", "조경자재"].includes(editMaterial.category);
       
       const formData = {
+        title: editMaterial.title || "",
         description: editMaterial.description || "",
         category: customCat ? "기타" : editMaterial.category,
         customCategory: customCat ? editMaterial.category : "",

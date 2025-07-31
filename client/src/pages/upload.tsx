@@ -9,6 +9,8 @@ export default function Upload() {
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const editMaterialId = urlParams.get('edit');
   const isEditMode = !!editMaterialId;
+  
+  console.log("Upload page - location:", location, "editMaterialId:", editMaterialId);
 
   return (
     <ProtectedRoute>

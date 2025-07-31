@@ -73,17 +73,25 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
+      console.log("Starting logout process...");
       await apiRequest("POST", "/api/auth/logout");
       
-      // Clear user data from cache
-      queryClient.setQueryData(["/api/user/me"], null);
-      queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
+      // Clear all queries from cache
+      queryClient.clear();
       
-      // Force page reload to clear all state
-      window.location.href = "/";
+      // Clear user data specifically
+      queryClient.setQueryData(["/api/user/me"], null);
+      
+      console.log("Logout successful, redirecting...");
+      
+      // Small delay to ensure cache is cleared
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 100);
     } catch (error) {
       console.error("Logout error:", error);
       // Force redirect even if logout API fails
+      queryClient.clear();
       window.location.href = "/";
     }
   };
