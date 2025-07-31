@@ -406,7 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update material endpoint
+  // Update material endpoint with image support
   app.put("/api/materials/:id", requireAuth, async (req: any, res) => {
     try {
       const materialId = req.params.id;
@@ -421,8 +421,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (existingMaterial.userId !== userId) {
         return res.status(403).json({ message: "권한이 없습니다." });
       }
+
+      let materialData: any = {};
+      let imagesToDelete: string[] = [];
+
+      // Handle both JSON and FormData requests
+      if (req.headers['content-type']?.includes('application/json')) {
+        // JSON request
+        materialData = insertMaterialSchema.partial().parse(req.body);
+        imagesToDelete = req.body.imagesToDelete || [];
+      } else {
+        // FormData request - parse manually for now
+        // In production, use multer or similar middleware
+        materialData = {
+          title: req.body.title,
+          category: req.body.category,
+          customMaterial: req.body.customMaterial,
+          condition: req.body.condition,
+          volume: req.body.volume,
+          description: req.body.description,
+          specifications: req.body.specifications,
+          pickupLocation: req.body.pickupLocation,
+          contactInfo: req.body.contactInfo,
+          availableUntil: req.body.availableUntil ? new Date(req.body.availableUntil) : null,
+        };
+
+        if (req.body.imagesToDelete) {
+          try {
+            imagesToDelete = JSON.parse(req.body.imagesToDelete);
+          } catch (e) {
+            console.error('Error parsing imagesToDelete:', e);
+            imagesToDelete = [];
+          }
+        }
+      }
+
+      // Process image updates
+      let updatedImages = existingMaterial.images || [];
       
-      const materialData = insertMaterialSchema.partial().parse(req.body);
+      // Remove deleted images
+      if (imagesToDelete.length > 0) {
+        updatedImages = updatedImages.filter((img: string) => !imagesToDelete.includes(img));
+      }
+
+      // For new images, we use placeholder URLs for now
+      // In production, you'd upload to cloud storage and get real URLs
+      // Check if there are new image files (in FormData case)
+      if (req.files && req.files.newImages) {
+        const newImageFiles = Array.isArray(req.files.newImages) ? req.files.newImages : [req.files.newImages];
+        const newImageUrls = newImageFiles.map((_, index) => 
+          `https://via.placeholder.com/400x300?text=Material+Image+${Date.now()}+${index}`
+        );
+        updatedImages = [...updatedImages, ...newImageUrls];
+      }
+
+      // Update material with new image list
+      materialData.images = updatedImages;
+      
       const updatedMaterial = await storage.updateMaterial(materialId, materialData);
       
       res.json(updatedMaterial);

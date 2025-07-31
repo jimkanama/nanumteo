@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -21,7 +22,12 @@ import {
   Calendar,
   Save,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  Camera,
+  Upload,
+  X,
+  Image as ImageIcon,
+  Trash2
 } from "lucide-react";
 
 // Material categories with Korean names
@@ -44,9 +50,51 @@ export default function EditMaterial() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
+  // Image handling refs and states
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [currentImages, setCurrentImages] = useState<string[]>([]);
+  const [newImages, setNewImages] = useState<File[]>([]);
+  const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
+  const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  
   // Get material ID from URL
   const urlParams = new URLSearchParams(window.location.search);
   const materialId = urlParams.get('id');
+
+  // Image handling functions
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length > 0) {
+      setNewImages(prev => [...prev, ...files.slice(0, 5 - prev.length - currentImages.length + imagesToDelete.length)]);
+      setIsImageDialogOpen(false);
+    }
+  };
+
+  const handleCameraCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length > 0) {
+      setNewImages(prev => [...prev, ...files.slice(0, 5 - prev.length - currentImages.length + imagesToDelete.length)]);
+      setIsImageDialogOpen(false);
+    }
+  };
+
+  const removeCurrentImage = (imageUrl: string) => {
+    setCurrentImages(prev => prev.filter(img => img !== imageUrl));
+    setImagesToDelete(prev => [...prev, imageUrl]);
+  };
+
+  const removeNewImage = (index: number) => {
+    setNewImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const triggerFileUpload = () => {
+    fileInputRef.current?.click();
+  };
+
+  const triggerCameraCapture = () => {
+    cameraInputRef.current?.click();
+  };
 
   const [editForm, setEditForm] = useState({
     name: "",
@@ -89,24 +137,54 @@ export default function EditMaterial() {
         contactInfo: material.contactInfo || "",
         availableUntil: material.availableUntil ? new Date(material.availableUntil).toISOString().split('T')[0] : "",
       });
+      
+      // Initialize current images from material data
+      if (material.images && Array.isArray(material.images)) {
+        setCurrentImages(material.images);
+      } else {
+        setCurrentImages([]);
+      }
     }
   }, [material]);
 
   // Update material mutation
   const updateMaterialMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("PUT", `/api/materials/${materialId}`, {
-        title: data.name,
-        category: data.category,
-        customMaterial: data.customMaterial,
-        condition: data.condition,
-        volume: data.quantity.toString(),
-        description: data.description,
-        specifications: data.specifications,
-        pickupLocation: data.pickupLocation,
-        contactInfo: data.contactInfo,
-        availableUntil: data.availableUntil ? new Date(data.availableUntil).toISOString() : null,
+      // Create FormData for multipart form submission
+      const formData = new FormData();
+      
+      // Add text fields
+      formData.append('title', data.name);
+      formData.append('category', data.category);
+      formData.append('customMaterial', data.customMaterial || '');
+      formData.append('condition', data.condition);
+      formData.append('volume', data.quantity.toString());
+      formData.append('description', data.description || '');
+      formData.append('specifications', data.specifications || '');
+      formData.append('pickupLocation', data.pickupLocation || '');
+      formData.append('contactInfo', data.contactInfo || '');
+      formData.append('availableUntil', data.availableUntil ? new Date(data.availableUntil).toISOString() : '');
+      
+      // Add image management data
+      formData.append('imagesToDelete', JSON.stringify(imagesToDelete));
+      
+      // Add new image files
+      newImages.forEach((file, index) => {
+        formData.append(`newImages`, file);
       });
+
+      // Use fetch for FormData upload instead of apiRequest
+      const response = await fetch(`/api/materials/${materialId}`, {
+        method: 'PUT',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || '자재 수정에 실패했습니다');
+      }
+
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -385,6 +463,132 @@ export default function EditMaterial() {
                   rows={3}
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          {/* 이미지 관리 섹션 */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ImageIcon className="w-5 h-5" />
+                자재 사진 관리
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* 현재 이미지들 */}
+              {currentImages.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">기존 사진</Label>
+                  <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {currentImages.map((imageUrl, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={imageUrl}
+                          alt={`자재 사진 ${index + 1}`}
+                          className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeCurrentImage(imageUrl)}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 새로 추가된 이미지들 */}
+              {newImages.length > 0 && (
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">새로 추가된 사진</Label>
+                  <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {newImages.map((file, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`새 사진 ${index + 1}`}
+                          className="w-full h-32 object-cover rounded-lg border-2 border-green-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeNewImage(index)}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 이미지 추가 버튼들 */}
+              {(currentImages.length + newImages.length - imagesToDelete.length) < 5 && (
+                <div className="flex gap-3">
+                  <Dialog open={isImageDialogOpen} onOpenChange={setIsImageDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="flex items-center gap-2 font-medium"
+                      >
+                        <ImageIcon className="h-4 w-4" />
+                        사진 추가
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>사진 추가 방법 선택</DialogTitle>
+                        <DialogDescription>
+                          카메라로 촬영하거나 갤러리에서 사진을 선택하세요.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="flex flex-col gap-3">
+                        <Button
+                          onClick={triggerCameraCapture}
+                          className="flex items-center justify-center gap-2 h-12 font-medium"
+                        >
+                          <Camera className="h-5 w-5" />
+                          카메라로 촬영
+                        </Button>
+                        <Button
+                          onClick={triggerFileUpload}
+                          variant="outline"
+                          className="flex items-center justify-center gap-2 h-12 font-medium"
+                        >
+                          <Upload className="h-5 w-5" />
+                          갤러리에서 선택
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {/* Hidden file inputs */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleCameraCapture}
+                    className="hidden"
+                  />
+                </div>
+              )}
+
+              <p className="text-xs text-gray-500">
+                * 최대 5장까지 업로드 가능합니다. 현재 {currentImages.length + newImages.length - imagesToDelete.length}장 등록됨
+              </p>
             </CardContent>
           </Card>
 
