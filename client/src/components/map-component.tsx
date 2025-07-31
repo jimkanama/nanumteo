@@ -228,33 +228,216 @@ export default function MapComponent({
     });
     markersRef.current = [];
 
-    // Get marker style based on material category
+    // Get marker style based on material category with beautiful pin design
     const getMarkerStyle = (category: string) => {
       const styles: Record<string, { color: string; shape: string; html: string }> = {
         '토목자재': { 
-          color: '#8B4513', 
-          shape: 'square',
-          html: '<div style="background: #8B4513; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+          color: '#8B5CF6', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <!-- Pin base -->
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+              ">
+                <!-- Icon -->
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🏗️</div>
+              </div>
+              <!-- Pin tip -->
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #7C3AED;
+              "></div>
+            </div>
+          `
         },
         '건축자재': { 
-          color: '#708090', 
-          shape: 'triangle',
-          html: '<div style="width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #708090; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+          color: '#F59E0B', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🧱</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #D97706;
+              "></div>
+            </div>
+          `
         },
         '인테리어자재': { 
-          color: '#CD853F', 
-          shape: 'rectangle',
-          html: '<div style="background: #CD853F; width: 18px; height: 14px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+          color: '#10B981', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🎨</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #059669;
+              "></div>
+            </div>
+          `
         },
         '조경자재': { 
-          color: '#2F4F4F', 
-          shape: 'diamond',
-          html: '<div style="background: #2F4F4F; width: 16px; height: 16px; transform: rotate(45deg); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+          color: '#3B82F6', 
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">🌿</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #2563EB;
+              "></div>
+            </div>
+          `
         },
         '기타': { 
           color: '#9370DB', 
-          shape: 'circle',
-          html: '<div style="background: #9370DB; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
+          shape: 'pin',
+          html: `
+            <div style="position: relative; width: 40px; height: 50px;">
+              <div style="
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 30px;
+                height: 40px;
+                background: linear-gradient(135deg, #9370DB 0%, #7C3AED 100%);
+                border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+                border: 3px solid white;
+                box-shadow: 0 4px 12px rgba(147, 112, 219, 0.4);
+              ">
+                <div style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -60%);
+                  font-size: 14px;
+                  color: white;
+                  font-weight: bold;
+                ">📦</div>
+              </div>
+              <div style="
+                position: absolute;
+                bottom: 2px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 4px solid transparent;
+                border-right: 4px solid transparent;
+                border-top: 8px solid #7C3AED;
+              "></div>
+            </div>
+          `
         }
       };
       return styles[category] || styles['기타'];
@@ -270,11 +453,11 @@ export default function MapComponent({
       const location = material.location;
       const markerStyle = getMarkerStyle(material.category);
       
-      // Create custom marker with different shapes based on material type
+      // Create custom marker with beautiful pin design
       const customIcon = window.L.divIcon({
         html: markerStyle.html,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconSize: [40, 50],
+        iconAnchor: [20, 48],
         className: 'custom-material-marker'
       });
       
