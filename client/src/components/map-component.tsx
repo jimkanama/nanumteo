@@ -142,18 +142,55 @@ export default function MapComponent({
   }
 
   return (
-    <div className="w-full h-full relative bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg overflow-hidden">
-      {/* Map Grid Background */}
+    <div className="w-full h-full relative bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg overflow-hidden border-2 border-slate-300">
+      {/* Map Background with Roads and Geographic Features */}
       <div 
-        className="absolute inset-0 opacity-10"
+        className="absolute inset-0"
         style={{
           backgroundImage: `
-            linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+            radial-gradient(circle at 20% 30%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+            linear-gradient(45deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+            linear-gradient(-45deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px)
           `,
-          backgroundSize: '50px 50px'
+          backgroundSize: '200px 200px, 150px 150px, 180px 180px, 25px 25px, 25px 25px'
         }}
       />
+      
+      {/* Road Network Overlay */}
+      <div className="absolute inset-0">
+        <svg width="100%" height="100%" className="opacity-20">
+          <defs>
+            <pattern id="roads" patternUnits="userSpaceOnUse" width="100" height="100">
+              <path d="M 0,50 L 100,50" stroke="#64748b" strokeWidth="2" strokeDasharray="5,5"/>
+              <path d="M 50,0 L 50,100" stroke="#64748b" strokeWidth="2" strokeDasharray="5,5"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#roads)"/>
+          
+          {/* Major Roads */}
+          <path d="M 0,30 Q 200,30 400,80 T 800,50" stroke="#475569" strokeWidth="3" fill="none" opacity="0.3"/>
+          <path d="M 100,0 Q 150,200 200,400 T 150,600" stroke="#475569" strokeWidth="3" fill="none" opacity="0.3"/>
+          <path d="M 0,80 Q 300,60 600,90" stroke="#475569" strokeWidth="2" fill="none" opacity="0.3"/>
+        </svg>
+      </div>
+      
+      {/* Geographic Labels */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-4 left-1/4 text-xs text-slate-500 font-medium bg-white/60 px-2 py-1 rounded">
+          강남구
+        </div>
+        <div className="absolute top-1/3 right-1/4 text-xs text-slate-500 font-medium bg-white/60 px-2 py-1 rounded">
+          송파구
+        </div>
+        <div className="absolute bottom-1/3 left-1/3 text-xs text-slate-500 font-medium bg-white/60 px-2 py-1 rounded">
+          서초구
+        </div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-sm text-slate-600 font-semibold bg-white/80 px-3 py-2 rounded-lg shadow">
+          🏙️ 서울시
+        </div>
+      </div>
 
       {/* User Location Marker */}
       {userLocation && (
@@ -178,46 +215,64 @@ export default function MapComponent({
         />
       )}
 
-      {/* Material Markers */}
-      <div className="absolute inset-0 p-8">
-        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 h-full">
-          {filteredMaterials.map((material, index) => {
-            const Icon = getCategoryIcon(material.category);
-            const colorClass = getCategoryColor(material.category);
-            
-            return (
-              <div
-                key={material.id}
-                className="relative group cursor-pointer transform transition-all duration-200 hover:scale-110"
-                style={{
-                  gridColumn: `${(index % 5) + 1}`,
-                  gridRow: `${Math.floor(index / 5) + 1}`,
-                }}
-                onClick={() => setSelectedMaterial(material)}
-              >
-                {/* Material Marker */}
+      {/* Material Markers - Scattered across map like real locations */}
+      <div className="absolute inset-0 p-6">
+        {filteredMaterials.map((material, index) => {
+          const Icon = getCategoryIcon(material.category);
+          const colorClass = getCategoryColor(material.category);
+          
+          // Generate pseudo-random but consistent positions based on material ID
+          const hash = material.id.split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+          const x = (hash * 7) % 80 + 10; // 10-90% from left
+          const y = (hash * 13) % 70 + 15; // 15-85% from top
+          
+          return (
+            <div
+              key={material.id}
+              className="absolute group cursor-pointer transform transition-all duration-200 hover:scale-125 hover:z-30"
+              style={{
+                left: `${x}%`,
+                top: `${y}%`,
+              }}
+              onClick={() => setSelectedMaterial(material)}
+            >
+              {/* Material Marker with Pin Style */}
+              <div className="relative">
                 <div className={`
                   ${colorClass} 
-                  w-12 h-12 rounded-full 
+                  w-10 h-10 rounded-full 
                   flex items-center justify-center 
-                  shadow-lg border-2 border-white
-                  group-hover:shadow-xl
+                  shadow-lg border-3 border-white
+                  group-hover:shadow-2xl
                   transition-all duration-200
+                  relative z-10
                 `}>
-                  <Icon className="w-6 h-6 text-white" />
+                  <Icon className="w-5 h-5 text-white" />
                 </div>
                 
-                {/* Hover Tooltip */}
-                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                  <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap">
-                    <div className="font-medium">{material.name || material.title}</div>
-                    <div className="text-gray-300">{material.category}</div>
-                  </div>
+                {/* Pin Shadow */}
+                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 w-3 h-2 bg-black/20 rounded-full blur-sm"></div>
+                
+                {/* Connection Line to Ground */}
+                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 w-0.5 h-2 bg-slate-400"></div>
+              </div>
+              
+              {/* Hover Tooltip */}
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20">
+                <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap shadow-xl">
+                  <div className="font-medium">{material.name || material.title}</div>
+                  <div className="text-gray-300">{material.category}</div>
+                  <div className="text-yellow-300 text-xs mt-1">📍 클릭해서 자세히 보기</div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+              
+              {/* Pulse Animation for New Materials */}
+              {index < 3 && (
+                <div className={`absolute inset-0 ${colorClass} rounded-full animate-ping opacity-20`}></div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Location Controls */}
