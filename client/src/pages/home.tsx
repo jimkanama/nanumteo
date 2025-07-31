@@ -297,219 +297,7 @@ export default function Home() {
         </section>
         )}
 
-        {/* Map and Filters Section - Only for authenticated users */}
-        {isAuthenticated && (
-          <section className="py-8">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              
-              {/* Filters Sidebar */}
-              <div className="lg:col-span-1">
-                <div className="space-y-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowFilters(!showFilters)}
-                    className="w-full flex items-center justify-center gap-2"
-                  >
-                    <Filter className="w-4 h-4" />
-                    필터 {showFilters ? "숨기기" : "보기"}
-                  </Button>
-                  
-                  {showFilters && (
-                    <Card className="sticky top-24">
-                      <CardContent className="p-6">
-                        <h3 className="text-lg font-semibold mb-4">필터</h3>
-                        
-                        <div className="space-y-6">
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">자재 상태</label>
-                            <div className="space-y-2">
-                              {[
-                                { value: "new", label: "새 제품" },
-                                { value: "used", label: "사용감 있음" },
-                                { value: "waste", label: "폐자재" },
-                              ].map((condition) => (
-                                <div key={condition.value} className="flex items-center space-x-2">
-                                  <Checkbox
-                                    id={condition.value}
-                                    checked={searchFilters.condition.includes(condition.value)}
-                                    onCheckedChange={(checked) => 
-                                      handleConditionChange(condition.value, checked as boolean)
-                                    }
-                                  />
-                                  <label htmlFor={condition.value} className="text-sm">
-                                    {condition.label}
-                                  </label>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">수량 범위 (kg)</label>
-                            <div className="grid grid-cols-2 gap-2">
-                              <Input
-                                type="number"
-                                placeholder="최소"
-                                value={searchFilters.minQuantity}
-                                onChange={(e) => setSearchFilters(prev => ({ ...prev, minQuantity: e.target.value }))}
-                              />
-                              <Input
-                                type="number"
-                                placeholder="최대"
-                                value={searchFilters.maxQuantity}
-                                onChange={(e) => setSearchFilters(prev => ({ ...prev, maxQuantity: e.target.value }))}
-                              />
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">등록일</label>
-                            <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, dateRange: value }))}>
-                              <SelectTrigger>
-                                <SelectValue placeholder="전체" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="all">전체</SelectItem>
-                                <SelectItem value="today">오늘</SelectItem>
-                                <SelectItem value="week">1주일</SelectItem>
-                                <SelectItem value="month">1개월</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          
-                          <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => setSearchFilters({
-                              category: "",
-                              location: "",
-                              radius: 5,
-                              condition: [],
-                              minQuantity: "",
-                              maxQuantity: "",
-                              dateRange: "",
-                              sortBy: "latest",
-                            })}
-                          >
-                            필터 초기화
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
-              </div>
-              
-              {/* Map and Results */}
-              <div className="lg:col-span-3">
-                {/* Map Container */}
-                <div className="mb-6 relative z-10">
-                  <MapComponent
-                    materials={materials}
-                    radius={searchFilters.radius}
-                    onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
-                    onMaterialSelect={(material) => console.log("Selected material:", material)}
-                  />
-                </div>
-                
-                {/* Results Header */}
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-semibold">
-                    검색 결과 <span className="text-primary">{materials.length.toLocaleString()}</span>건
-                  </h3>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-slate-600">정렬:</span>
-                    <Select onValueChange={(value) => setSearchFilters(prev => ({ ...prev, sortBy: value }))}>
-                      <SelectTrigger className="w-32">
-                        <SelectValue placeholder="최신순" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="latest">최신순</SelectItem>
-                        <SelectItem value="distance">거리순</SelectItem>
-                        <SelectItem value="quantity">수량순</SelectItem>
-                        <SelectItem value="rating">평점순</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                {/* Material Listing Grid */}
-                {isLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {[...Array(4)].map((_, i) => (
-                      <Card key={i} className="animate-pulse">
-                        <div className="h-48 bg-slate-200 rounded-t-lg"></div>
-                        <CardContent className="p-4 space-y-3">
-                          <div className="h-4 bg-slate-200 rounded"></div>
-                          <div className="h-3 bg-slate-200 rounded w-3/4"></div>
-                          <div className="grid grid-cols-3 gap-3">
-                            {[...Array(3)].map((_, j) => (
-                              <div key={j} className="h-8 bg-slate-200 rounded"></div>
-                            ))}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                ) : materials.length === 0 ? (
-                  <Card>
-                    <CardContent className="p-12 text-center">
-                      <div className="text-slate-400 mb-4">
-                        <Search className="w-16 h-16 mx-auto" />
-                      </div>
-                      <h3 className="text-lg font-semibold text-slate-600 mb-2">
-                        검색 결과가 없습니다
-                      </h3>
-                      <p className="text-slate-500 mb-4">
-                        검색 조건을 변경하거나 새로운 폐자재를 등록해보세요
-                      </p>
-                      <div className="flex gap-2 justify-center">
-                        <Button 
-                          className="bg-primary text-white hover:bg-green-600"
-                          onClick={() => handleAuthenticatedAction("/upload")}
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          폐자재 등록하기
-                        </Button>
-                        <Button 
-                          variant="outline"
-                          onClick={() => handleAuthenticatedAction("/search")}
-                        >
-                          <Search className="w-4 h-4 mr-2" />
-                          상세 검색하기
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {materials.map((material) => (
-                      <MaterialCard
-                        key={material.id}
-                        material={material}
-                        onRequest={handleMaterialRequest}
-                      />
-                    ))}
-                  </div>
-                )}
-                
-                {/* Load More Button */}
-                {materials.length > 0 && (
-                  <div className="text-center mt-8">
-                    <Button variant="outline">
-                      더 보기
-                      <svg className="w-4 h-4 ml-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-            </div>
-          </section>
-        )}
+
 
         {/* Map Section for authenticated users only */}
         {isAuthenticated && (
@@ -520,8 +308,56 @@ export default function Home() {
                 <p className="text-lg text-slate-600">지도에서 가까운 곳의 공유 자재를 확인해보세요</p>
               </div>
               
-              <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div className="h-96 relative">
+              <div className="bg-white rounded-xl shadow-lg overflow-hidden relative">
+                {/* Filters Overlay */}
+                <div className="absolute top-4 left-4 z-20">
+                  <div className="bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-4 space-y-4 max-w-xs">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">자재 종류</label>
+                      <Select 
+                        value={searchFilters.category} 
+                        onValueChange={(value) => setSearchFilters(prev => ({ ...prev, category: value }))}
+                      >
+                        <SelectTrigger className="h-10">
+                          <SelectValue placeholder="전체" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">전체</SelectItem>
+                          <SelectItem value="토목자재">토목자재</SelectItem>
+                          <SelectItem value="건축자재">건축자재</SelectItem>
+                          <SelectItem value="인테리어자재">인테리어자재</SelectItem>
+                          <SelectItem value="조경자재">조경자재</SelectItem>
+                          <SelectItem value="기타">기타</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">검색 반경</label>
+                      <Select 
+                        value={searchFilters.radius.toString()} 
+                        onValueChange={(value) => setSearchFilters(prev => ({ ...prev, radius: parseInt(value) }))}
+                      >
+                        <SelectTrigger className="h-10">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="5">5km</SelectItem>
+                          <SelectItem value="10">10km</SelectItem>
+                          <SelectItem value="20">20km</SelectItem>
+                          <SelectItem value="30">30km</SelectItem>
+                          <SelectItem value="50">50km</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="text-sm text-slate-600 bg-slate-50 p-2 rounded">
+                      총 {materials.length}개 폐자재
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="h-[600px] relative">
                   <MapComponent
                     materials={materials || []}
                     radius={searchFilters.radius}
