@@ -232,26 +232,12 @@ export default function Register() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>이름</FormLabel>
-                    <FormControl>
-                      <Input placeholder="홍길동" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
                 name="username"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>사용자명</FormLabel>
                     <FormControl>
-                      <Input placeholder="username123" {...field} />
+                      <Input placeholder="홍길동" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
