@@ -224,9 +224,14 @@ export default function MapComponent({
 
     // Clear existing markers
     markersRef.current.forEach(marker => {
-      mapInstanceRef.current.removeLayer(marker);
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.removeLayer(marker);
+      }
     });
     markersRef.current = [];
+
+    // If no materials, don't add any markers
+    if (!materials || materials.length === 0) return;
 
     // Get marker style based on material category with beautiful pin design
     const getMarkerStyle = (category: string) => {
@@ -644,7 +649,7 @@ export default function MapComponent({
 
       markersRef.current.push(marker);
     });
-  }, [materials]);
+  }, [materials.length, JSON.stringify(materials.map(m => ({ id: m.id, lat: m.location?.lat, lng: m.location?.lng })))]); // Only update when materials structure changes
 
   const handleZoomIn = () => {
     if (mapInstanceRef.current) {
