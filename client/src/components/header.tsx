@@ -17,7 +17,7 @@ import {
   Settings
 } from "lucide-react";
 import { useState } from "react";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 export default function Header() {
   const [location] = useLocation();
@@ -37,37 +37,39 @@ export default function Header() {
     queryKey: ["/api/user/me"],
   });
 
-  // Unified navigation for all users
+  // Navigation configuration
   const getNavigation = () => {
-    const baseNavigation = [
-      { name: "홈", href: "/", icon: Home },
-      { name: "AI 재활용 가이드", href: "/recycling-guide", icon: Recycle },
-      { name: "포인트샵", href: "/shop", icon: ShoppingBag },
-      { name: "대시보드", href: "/dashboard", icon: BarChart3 },
-    ];
-
-    if (!user) return baseNavigation;
-
-    // All users can see both upload and search functionality
-    const unifiedNavigation = [
-      ...baseNavigation.slice(0, 1), // Keep 홈
-      { name: "폐자재 등록", href: "/upload", icon: Upload },
-      { name: "폐자재 찾기", href: "/search", icon: Search },
-      ...baseNavigation.slice(1), // Rest of navigation
+    // Navigation items with authentication requirements
+    const allNavigation = [
+      { name: "홈", href: "/", icon: Home, requiresAuth: false },
+      { name: "폐자재 등록", href: "/upload", icon: Upload, requiresAuth: true },
+      { name: "폐자재 찾기", href: "/search", icon: Search, requiresAuth: true },
+      { name: "AI 재활용 가이드", href: "/recycling-guide", icon: Recycle, requiresAuth: true },
+      { name: "포인트샵", href: "/shop", icon: ShoppingBag, requiresAuth: true },
+      { name: "대시보드", href: "/dashboard", icon: BarChart3, requiresAuth: true },
     ];
 
     // Add admin dashboard for admin users
-    if (user.userType === "admin") {
-      unifiedNavigation.splice(3, 0, { name: "관리자 대시보드", href: "/admin", icon: Settings });
+    if (user?.userType === "admin") {
+      allNavigation.push({ name: "관리자 대시보드", href: "/admin", icon: Settings, requiresAuth: true });
     }
 
-    return unifiedNavigation;
+    return allNavigation;
   };
 
   const navigation = getNavigation();
 
   const isActive = (href: string) => {
     return location === href;
+  };
+
+  const handleNavigation = (item: { name: string; href: string; requiresAuth: boolean }) => {
+    // If item requires authentication and user is not logged in, redirect to login
+    if (item.requiresAuth && !user) {
+      window.location.href = "/login";
+      return false;
+    }
+    return true;
   };
 
   const handleLogout = async () => {
@@ -107,15 +109,28 @@ export default function Header() {
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Link key={item.name} href={item.href}>
-                    <Button
-                      variant={isActive(item.href) ? "default" : "ghost"}
-                      className="flex items-center space-x-2"
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.name}</span>
-                    </Button>
-                  </Link>
+                  <div key={item.name}>
+                    {item.requiresAuth && !user ? (
+                      <Button
+                        variant={isActive(item.href) ? "default" : "ghost"}
+                        className="flex items-center space-x-2"
+                        onClick={() => handleNavigation(item)}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span>{item.name}</span>
+                      </Button>
+                    ) : (
+                      <Link href={item.href}>
+                        <Button
+                          variant={isActive(item.href) ? "default" : "ghost"}
+                          className="flex items-center space-x-2"
+                        >
+                          <Icon className="w-4 h-4" />
+                          <span>{item.name}</span>
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
                 );
               })}
             </nav>
@@ -131,7 +146,7 @@ export default function Header() {
                     <div className="text-left">
                       <div className="text-sm font-medium">{user.nickname || user.name}</div>
                       <div className="text-xs text-slate-500 capitalize">
-                        {user.userType === "donor" ? "기부자" : user.userType === "beneficiary" ? "수혜자" : "관리자"}
+                        {user.userType === "admin" ? "관리자" : "회원"}
                       </div>
                     </div>
                   </Button>
@@ -194,16 +209,32 @@ export default function Header() {
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Link key={item.name} href={item.href}>
-                    <Button
-                      variant={isActive(item.href) ? "default" : "ghost"}
-                      className="w-full justify-start flex items-center space-x-2"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.name}</span>
-                    </Button>
-                  </Link>
+                  <div key={item.name}>
+                    {item.requiresAuth && !user ? (
+                      <Button
+                        variant={isActive(item.href) ? "default" : "ghost"}
+                        className="w-full justify-start flex items-center space-x-2"
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          handleNavigation(item);
+                        }}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span>{item.name}</span>
+                      </Button>
+                    ) : (
+                      <Link href={item.href}>
+                        <Button
+                          variant={isActive(item.href) ? "default" : "ghost"}
+                          className="w-full justify-start flex items-center space-x-2"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          <Icon className="w-4 h-4" />
+                          <span>{item.name}</span>
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
                 );
               })}
               
