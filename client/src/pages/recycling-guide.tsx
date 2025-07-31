@@ -156,11 +156,10 @@ export default function RecyclingGuide() {
                         <SelectValue placeholder="자재 유형 선택" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="목재">목재</SelectItem>
-                        <SelectItem value="철근/철골">철근/철골</SelectItem>
-                        <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
-                        <SelectItem value="타일/석재">타일/석재</SelectItem>
-                        <SelectItem value="보온재">보온재</SelectItem>
+                        <SelectItem value="토목자재">토목자재</SelectItem>
+                        <SelectItem value="건축자재">건축자재</SelectItem>
+                        <SelectItem value="인테리어자재">인테리어자재</SelectItem>
+                        <SelectItem value="조경자재">조경자재</SelectItem>
                         <SelectItem value="기타">기타</SelectItem>
                       </SelectContent>
                     </Select>
@@ -192,12 +191,12 @@ export default function RecyclingGuide() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="volume">부피 (m³)</Label>
+                    <Label htmlFor="volume">수량 (개)</Label>
                     <Input
                       id="volume"
                       type="number"
-                      step="0.1"
-                      placeholder="예: 2.5"
+                      step="1"
+                      placeholder="예: 10"
                       value={singleMaterial.volume || ""}
                       onChange={(e) => setSingleMaterial({...singleMaterial, volume: parseFloat(e.target.value) || 0})}
                     />

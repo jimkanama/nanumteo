@@ -33,7 +33,7 @@ export const materials = pgTable("materials", {
   category: text("category").notNull(), // 토목자재, 건축자재, 인테리어자재, 조경자재, 기타
   condition: text("condition").notNull(), // new, used, repair_needed
   weight: decimal("weight", { precision: 10, scale: 2 }).notNull(), // kg
-  volume: decimal("volume", { precision: 10, scale: 2 }).notNull(), // m³
+  volume: decimal("volume", { precision: 10, scale: 2 }).notNull(), // 수량(개)
   images: jsonb("images").$type<string[]>().default([]),
   location: jsonb("location").$type<{ lat: number; lng: number; address: string }>().notNull(),
   carbonSavings: decimal("carbon_savings", { precision: 10, scale: 2 }).notNull(),

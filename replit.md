@@ -88,6 +88,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Updated carbon emission factors for new material categories
 - ✅ Refreshed map visualization with new category-specific markers
 - ✅ Enhanced "기타" category with custom material name input field
+- ✅ Changed "부피 (m³)" to "수량 (개)" throughout the application for better usability
 
 ### Enhanced UI/UX and Map Visualization (Completed 2025-07-31)
 - ✅ All button text improved with bold font-weight for better readability in both active and inactive states

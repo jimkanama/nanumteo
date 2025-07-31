@@ -188,8 +188,8 @@ export default function UploadForm() {
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
       userId: user.id, // Add current user ID
-      weight: data.weight.toString(), // Convert to string for decimal field
-      volume: data.volume.toString(), // Convert to string for decimal field
+      weight: parseFloat(data.weight.toString()), // Convert to number for API
+      volume: parseFloat(data.volume.toString()), // Convert to number for API
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     
@@ -324,12 +324,12 @@ export default function UploadForm() {
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="volume">부피 (m³) *</Label>
+                  <Label htmlFor="volume">수량 (개) *</Label>
                   <Input
                     id="volume"
                     type="number"
-                    step="0.1"
-                    placeholder="예: 2.5"
+                    step="1"
+                    placeholder="예: 10"
                     {...form.register("volume")}
                   />
                   {form.formState.errors.volume && (
