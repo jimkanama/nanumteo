@@ -53,6 +53,43 @@ export default function UploadForm() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
+  // Image compression function
+  const compressImage = (file: File): Promise<string> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calculate new dimensions (max 800px)
+        const maxSize = 800;
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxSize) {
+            height = (height * maxSize) / width;
+            width = maxSize;
+          }
+        } else {
+          if (height > maxSize) {
+            width = (width * maxSize) / height;
+            height = maxSize;
+          }
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        // Draw and compress
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7); // 70% quality
+        resolve(compressedDataUrl);
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -103,21 +140,63 @@ export default function UploadForm() {
     }
   });
 
-  const handleFileUpload = (files: FileList | null, isCamera: boolean = false) => {
+  const performAIAnalysis = async (file: File) => {
+    try {
+      const compressedDataUrl = await compressImage(file);
+      const response = await apiRequest("POST", "/api/ai/analyze", {
+        image: compressedDataUrl
+      });
+      setAiAnalysisResult(response);
+    } catch (error) {
+      console.error("AI 분석 오류:", error);
+    }
+  };
+
+  const handleFileUpload = async (files: FileList | null, isCamera: boolean = false) => {
     if (!files) return;
 
-    Array.from(files).forEach((file) => {
-      if (file.type.startsWith("image/")) {
-        setImageFiles((prev) => [...prev, file]);
-        
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          setUploadedImages((prev) => [...prev, result]);
-        };
-        reader.readAsDataURL(file);
+    const newFiles = Array.from(files);
+    const totalFiles = imageFiles.length + newFiles.length;
+
+    if (totalFiles > 5) {
+      toast({
+        title: "파일 개수 초과",
+        description: "최대 5개의 이미지만 업로드할 수 있습니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    for (const file of newFiles) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "파일 크기 초과",
+          description: "각 파일은 10MB 이하여야 합니다.",
+          variant: "destructive",
+        });
+        continue;
       }
-    });
+
+      if (file.type.startsWith("image/")) {
+        try {
+          // Compress image before storing
+          const compressedDataUrl = await compressImage(file);
+          setUploadedImages(prev => [...prev, compressedDataUrl]);
+          setImageFiles(prev => [...prev, file]);
+        } catch (error) {
+          toast({
+            title: "이미지 처리 오류",
+            description: "이미지를 처리하는 중 오류가 발생했습니다.",
+            variant: "destructive",
+          });
+        }
+      }
+    }
+
+    // AI analysis for the first uploaded image
+    if (imageFiles.length === 0 && newFiles.length > 0) {
+      performAIAnalysis(newFiles[0]);
+    }
   };
 
   const removeImage = (index: number) => {
