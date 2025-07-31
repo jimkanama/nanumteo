@@ -31,6 +31,41 @@ export default function SearchPage() {
 
   const { data: materials = [], isLoading } = useQuery<Material[]>({
     queryKey: ["/api/materials", searchFilters],
+    queryFn: async () => {
+      // Build query parameters
+      const params = new URLSearchParams();
+      
+      if (searchFilters.category && searchFilters.category !== "all") {
+        params.append("category", searchFilters.category);
+      }
+      if (searchFilters.location) {
+        params.append("location", searchFilters.location);
+      }
+      if (searchFilters.radius) {
+        params.append("radius", searchFilters.radius.toString());
+      }
+      if (searchFilters.condition.length > 0) {
+        params.append("condition", searchFilters.condition.join(","));
+      }
+      if (searchFilters.minQuantity) {
+        params.append("minQuantity", searchFilters.minQuantity);
+      }
+      if (searchFilters.maxQuantity) {
+        params.append("maxQuantity", searchFilters.maxQuantity);
+      }
+      if (searchFilters.sortBy) {
+        params.append("sortBy", searchFilters.sortBy);
+      }
+      
+      const url = `/api/materials${params.toString() ? `?${params.toString()}` : ''}`;
+      console.log('Fetching materials from:', url);
+      
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Failed to fetch materials');
+      }
+      return response.json();
+    },
   });
 
   const handleSearch = () => {

@@ -20,7 +20,7 @@ import {
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "./db";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { eq, desc, sql, and, inArray, gte, lte } from "drizzle-orm";
 
 export interface MaterialFilters {
   category?: string;
@@ -237,13 +237,50 @@ export class DatabaseStorage implements IStorage {
 
   // Material methods
   async getMaterials(filters?: MaterialFilters): Promise<Material[]> {
-    if (filters?.category) {
-      return await db.select().from(materials)
-        .where(eq(materials.category, filters.category))
-        .orderBy(desc(materials.createdAt));
+    const conditions = [];
+    
+    // Apply category filter
+    if (filters?.category && filters.category !== 'all') {
+      conditions.push(eq(materials.category, filters.category));
     }
     
-    return await db.select().from(materials).orderBy(desc(materials.createdAt));
+    // Apply condition filter
+    if (filters?.condition && filters.condition.length > 0) {
+      conditions.push(inArray(materials.condition, filters.condition));
+    }
+    
+    // Apply quantity filters
+    if (filters?.minQuantity !== undefined) {
+      conditions.push(gte(materials.volume, filters.minQuantity.toString()));
+    }
+    if (filters?.maxQuantity !== undefined) {
+      conditions.push(lte(materials.volume, filters.maxQuantity.toString()));
+    }
+    
+    // Build query with combined where conditions
+    let query = db.select().from(materials);
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    // Apply sorting
+    switch (filters?.sortBy) {
+      case 'points':
+        query = query.orderBy(desc(materials.points));
+        break;
+      case 'weight':
+        query = query.orderBy(desc(materials.weight));
+        break;
+      case 'volume':
+        query = query.orderBy(desc(materials.volume));
+        break;
+      default:
+        query = query.orderBy(desc(materials.createdAt));
+    }
+    
+    const result = await query;
+    console.log(`getMaterials: applied filters`, filters, `returned ${result.length} materials`);
+    return result;
   }
 
   async getAllMaterials(): Promise<Material[]> {
