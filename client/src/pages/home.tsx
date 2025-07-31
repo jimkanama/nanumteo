@@ -18,7 +18,7 @@ import type { Material } from "@shared/schema";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   
   const [searchFilters, setSearchFilters] = useState({
     category: "",
@@ -399,15 +399,29 @@ export default function Home() {
                         검색 결과가 없습니다
                       </h3>
                       <p className="text-slate-500 mb-4">
-                        검색 조건을 변경하거나 새로운 폐자재를 등록해보세요
+                        {user?.userType === "beneficiary" 
+                          ? "검색 조건을 변경하여 다른 폐자재를 찾아보세요" 
+                          : "검색 조건을 변경하거나 새로운 폐자재를 등록해보세요"
+                        }
                       </p>
-                      <Button 
-                        className="bg-primary text-white hover:bg-green-600"
-                        onClick={() => handleAuthenticatedAction("/upload")}
-                      >
-                        <Plus className="w-4 h-4 mr-2" />
-                        폐자재 등록하기
-                      </Button>
+                      {user?.userType === "donor" && (
+                        <Button 
+                          className="bg-primary text-white hover:bg-green-600"
+                          onClick={() => handleAuthenticatedAction("/upload")}
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          폐자재 등록하기
+                        </Button>
+                      )}
+                      {user?.userType === "beneficiary" && (
+                        <Button 
+                          className="bg-primary text-white hover:bg-green-600"
+                          onClick={() => handleAuthenticatedAction("/search")}
+                        >
+                          <Search className="w-4 h-4 mr-2" />
+                          상세 검색하기
+                        </Button>
+                      )}
                     </CardContent>
                   </Card>
                 ) : (
@@ -442,37 +456,58 @@ export default function Home() {
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">나눔터와 함께하는 3단계</h2>
-              <p className="text-xl text-slate-600">간단한 과정으로 환경을 지키고 포인트도 받으세요</p>
+              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+                {user?.userType === "beneficiary" ? "나눔터 이용 가이드" : "나눔터와 함께하는 3단계"}
+              </h2>
+              <p className="text-xl text-slate-600">
+                {user?.userType === "beneficiary" 
+                  ? "필요한 건설 자재를 쉽고 안전하게 찾아보세요"
+                  : "간단한 과정으로 환경을 지키고 포인트도 받으세요"
+                }
+              </p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="text-center">
                 <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586l-.293-.293A1 1 0 0013.414 4H6.586a1 1 0 00-.707.293L5.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                    {user?.userType === "beneficiary" ? (
+                      <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                    ) : (
+                      <path fillRule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586l-.293-.293A1 1 0 0013.414 4H6.586a1 1 0 00-.707.293L5.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                    )}
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4">1. 폐자재 등록</h3>
-                <p className="text-slate-600 mb-4">현장에서 사진을 촬영하거나 업로드하고 자재 정보를 입력하세요</p>
+                <h3 className="text-xl font-semibold mb-4">
+                  1. {user?.userType === "beneficiary" ? "폐자재 검색" : "폐자재 등록"}
+                </h3>
+                <p className="text-slate-600 mb-4">
+                  {user?.userType === "beneficiary" 
+                    ? "지도와 필터를 사용해 필요한 건설 자재를 쉽게 찾으세요"
+                    : "현장에서 사진을 촬영하거나 업로드하고 자재 정보를 입력하세요"
+                  }
+                </p>
                 <div className="bg-slate-50 p-4 rounded-lg">
-                  <div className="text-sm text-slate-600">포함 정보</div>
-                  <div className="text-sm font-medium">무게 • 부피 • 종류 • 상태</div>
+                  <div className="text-sm text-slate-600">
+                    {user?.userType === "beneficiary" ? "검색 조건" : "포함 정보"}
+                  </div>
+                  <div className="text-sm font-medium">
+                    {user?.userType === "beneficiary" ? "위치 • 종류 • 상태 • 수량" : "무게 • 부피 • 종류 • 상태"}
+                  </div>
                 </div>
               </div>
               
               <div className="text-center">
                 <div className="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
                   <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-                    <path d="M3 4a1 1 0 00-1 1v1a1 1 0 001 1h1l.94 4.7a1 1 0 00.98.8h8.16a1 1 0 00.98-.8L15 7h1a1 1 0 001-1V5a1 1 0 00-1-1H3z" />
+                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold mb-4">2. 운반 서비스</h3>
-                <p className="text-slate-600 mb-4">플랫폼에서 제공하는 다양한 크기의 화물차로 안전하게 운반</p>
+                <h3 className="text-xl font-semibold mb-4">2. 나눔 요청</h3>
+                <p className="text-slate-600 mb-4">마음에 드는 자재를 찾았다면 기부자에게 나눔을 요청하세요</p>
                 <div className="bg-slate-50 p-4 rounded-lg">
-                  <div className="text-sm text-slate-600">거리별 요금</div>
-                  <div className="text-sm font-medium">5km 이내: 3만원부터</div>
+                  <div className="text-sm text-slate-600">요청 과정</div>
+                  <div className="text-sm font-medium">신청 • 승인 • 운반 예약</div>
                 </div>
               </div>
               
@@ -495,13 +530,19 @@ export default function Home() {
       </main>
 
       {/* Floating Action Button (Mobile) */}
-      <Button
-        size="icon"
-        className="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:bg-green-600"
-        onClick={() => handleAuthenticatedAction("/upload")}
-      >
-        <Plus className="w-6 h-6" />
-      </Button>
+      {user && (
+        <Button
+          size="icon"
+          className="fixed bottom-6 right-6 md:hidden w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:bg-green-600"
+          onClick={() => handleAuthenticatedAction(user.userType === "beneficiary" ? "/search" : "/upload")}
+        >
+          {user.userType === "beneficiary" ? (
+            <Search className="w-6 h-6" />
+          ) : (
+            <Plus className="w-6 h-6" />
+          )}
+        </Button>
+      )}
 
       <Footer />
     </div>

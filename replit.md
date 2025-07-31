@@ -73,7 +73,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Dedicated AI recycling guide page (/recycling-guide)
 - ✅ Integration with existing material analysis workflow
 
-### Role-Based User Interface (Completed 2025-07-30)
+### Role-Based User Interface (Completed 2025-07-30, Updated 2025-07-31)
 - ✅ User authentication UI with profile dropdown in header
 - ✅ Role-based navigation system (donor vs beneficiary)
 - ✅ Comprehensive user profile page (/my-page) with different views for each role
@@ -85,6 +85,11 @@ Preferred communication style: Simple, everyday language.
 - ✅ All currency displays updated to Korean Won (원) format throughout the application
 - ✅ Enhanced currency formatting: amounts ≥100,000,000 display as "X억원" format, smaller amounts as "X,XXX원"
 - ✅ Created shared currency utility function (`/lib/currency.ts`) for consistent formatting across all components
+- ✅ Beneficiary-optimized homepage: removed "폐자재 등록하기" button, added "나눔 요청" focus
+- ✅ Role-specific empty state messages and call-to-action buttons
+- ✅ MaterialCard component shows "나눔 요청" button for beneficiaries vs "신청하기" for donors
+- ✅ Homepage features section adapts content based on user role (search vs upload workflow)
+- ✅ Mobile floating action button changes icon and destination based on user role
 
 ### Administrator Role System (Completed 2025-07-30)
 - ✅ Extended user type enum to include 'admin' role alongside 'donor' and 'beneficiary'

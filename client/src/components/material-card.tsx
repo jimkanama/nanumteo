@@ -1,10 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Heart, MapPin, Star } from "lucide-react";
+import { Heart, MapPin, Star, Gift } from "lucide-react";
 import type { Material } from "@shared/schema";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 interface MaterialCardProps {
   material: Material & {
@@ -17,6 +18,7 @@ interface MaterialCardProps {
 export default function MaterialCard({ material, onRequest }: MaterialCardProps) {
   const [isFavorited, setIsFavorited] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const handleFavorite = () => {
     setIsFavorited(!isFavorited);
@@ -149,7 +151,14 @@ export default function MaterialCard({ material, onRequest }: MaterialCardProps)
             className="flex-1 bg-primary text-white hover:bg-green-600"
             disabled={material.status !== "available"}
           >
-            {material.status === "available" ? "신청하기" : "예약됨"}
+            {material.status === "available" ? (
+              <>
+                <Gift className="w-4 h-4 mr-2" />
+                {user?.userType === "beneficiary" ? "나눔 요청" : "신청하기"}
+              </>
+            ) : (
+              "예약됨"
+            )}
           </Button>
           <Button
             variant="outline"
