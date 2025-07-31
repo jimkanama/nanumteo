@@ -12,7 +12,6 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
 import { MapPin, Loader2, Mail, Check, ArrowLeft, AlertCircle } from "lucide-react";
-import { DuplicateCheckDialog } from "@/components/duplicate-check-dialog";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -21,10 +20,7 @@ export default function Register() {
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
-  const [duplicateDialog, setDuplicateDialog] = useState<{
-    open: boolean;
-    field: "email" | "nickname" | "phone";
-  }>({ open: false, field: "email" });
+  const [checkingField, setCheckingField] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<UserRegistration>({
@@ -48,22 +44,11 @@ export default function Register() {
       setLocation("/register-success");
     },
     onError: (error: any) => {
-      const errorMessage = error.message || "회원가입 중 오류가 발생했습니다.";
-      
-      // Check for specific duplicate errors
-      if (errorMessage.includes("이미 등록된 이메일")) {
-        setDuplicateDialog({ open: true, field: "email" });
-      } else if (errorMessage.includes("이미 사용 중인 닉네임")) {
-        setDuplicateDialog({ open: true, field: "nickname" });
-      } else if (errorMessage.includes("이미 사용 중인 전화번호")) {
-        setDuplicateDialog({ open: true, field: "phone" });
-      } else {
-        toast({
-          title: "회원가입 실패",
-          description: errorMessage,
-          variant: "destructive",
-        });
-      }
+      toast({
+        title: "회원가입 실패",
+        description: error.message || "회원가입 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -199,11 +184,52 @@ export default function Register() {
     } catch (error: any) {
       toast({
         title: "인증 실패",
-        description: error.message || "인증번호가 올바르지 않습니다.",
+        description: error.message || "인증 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     } finally {
       setIsVerifyingCode(false);
+    }
+  };
+
+  const checkDuplicate = async (field: "email" | "nickname" | "phone") => {
+    const value = form.getValues(field);
+    if (!value?.trim()) {
+      toast({
+        title: "입력 오류",
+        description: `${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}을(를) 입력해주세요.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setCheckingField(field);
+    try {
+      const response = await apiRequest("POST", `/api/auth/check-${field}`, { 
+        [field]: value 
+      });
+      const data = await response.json();
+      
+      if (data.isAvailable) {
+        toast({
+          title: "사용 가능",
+          description: `사용 가능한 ${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}입니다.`,
+        });
+      } else {
+        toast({
+          title: "중복됨",
+          description: `이미 사용 중인 ${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}입니다.`,
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "확인 실패",
+        description: error.message || "중복 확인 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setCheckingField(null);
     }
   };
 
@@ -310,10 +336,15 @@ export default function Register() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setDuplicateDialog({ open: true, field: "email" })}
+                          onClick={() => checkDuplicate("email")}
+                          disabled={checkingField === "email"}
                           className="whitespace-nowrap"
                         >
-                          <AlertCircle className="h-4 w-4 mr-1" />
+                          {checkingField === "email" ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 mr-1" />
+                          )}
                           중복확인
                         </Button>
                         <Button
@@ -376,10 +407,15 @@ export default function Register() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setDuplicateDialog({ open: true, field: "nickname" })}
+                          onClick={() => checkDuplicate("nickname")}
+                          disabled={checkingField === "nickname"}
                           className="whitespace-nowrap"
                         >
-                          <AlertCircle className="h-4 w-4 mr-1" />
+                          {checkingField === "nickname" ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 mr-1" />
+                          )}
                           중복확인
                         </Button>
                       </div>
@@ -404,10 +440,15 @@ export default function Register() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setDuplicateDialog({ open: true, field: "phone" })}
+                          onClick={() => checkDuplicate("phone")}
+                          disabled={checkingField === "phone"}
                           className="whitespace-nowrap"
                         >
-                          <AlertCircle className="h-4 w-4 mr-1" />
+                          {checkingField === "phone" ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <AlertCircle className="h-4 w-4 mr-1" />
+                          )}
                           중복확인
                         </Button>
                       </div>
@@ -514,20 +555,7 @@ export default function Register() {
         </CardContent>
       </Card>
 
-      {/* Duplicate Check Dialog */}
-      <DuplicateCheckDialog
-        open={duplicateDialog.open}
-        onOpenChange={(open) => setDuplicateDialog({ ...duplicateDialog, open })}
-        field={duplicateDialog.field}
-        currentValue={form.getValues(duplicateDialog.field)}
-        onValueChange={(value) => {
-          form.setValue(duplicateDialog.field, value);
-          if (duplicateDialog.field === "email") {
-            setIsEmailVerified(false);
-            setEmailVerificationCode("");
-          }
-        }}
-      />
+
     </div>
   );
 }
