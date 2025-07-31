@@ -23,6 +23,10 @@ export default function Shop() {
 
   const { data: shopItems = [], isLoading } = useQuery<ShopItem[]>({
     queryKey: ["/api/shop/items", selectedCategory],
+    queryFn: () => {
+      const params = selectedCategory === "all" ? "" : `?category=${selectedCategory}`;
+      return fetch(`/api/shop/items${params}`).then(res => res.json());
+    }
   });
 
   const redeemItemMutation = useMutation({
@@ -110,8 +114,8 @@ export default function Shop() {
           {/* Animated Carbon Progress Bar */}
           {user && (
             <CarbonProgressBar 
-              currentPoints={user.carbonPoints}
-              currentLevel={user.level}
+              currentPoints={user.carbonPoints || 0}
+              currentLevel={user.level || "bronze"}
               className="mb-8"
               showDetails={true}
               animate={true}
