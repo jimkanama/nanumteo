@@ -144,8 +144,8 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
                 <h1 className="text-4xl lg:text-5xl font-bold mb-6">
-                  건설 폐자재를<br />
-                  <span className="text-green-100">이웃과 함께</span> 나누세요
+                  남은 자재를 버리지 마시고<br />
+                  <span className="text-green-100">이제 이웃과 함께</span> 나누세요
                 </h1>
                 <p className="text-xl mb-8 text-green-100">
                   버려지는 자재를 필요한 곳에, 더 나은 건설 환경을 만드는 나눔 플랫폼
