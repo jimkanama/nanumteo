@@ -204,13 +204,13 @@ export function AIAnalysis({
                     <Star className="h-4 w-4 text-yellow-500" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={getConditionColor(analysis.conditionScore)}>
-                      {analysis.conditionScore}/10
+                    <Badge className={getConditionColor(Number(analysis.conditionScore || 0))}>
+                      {Number(analysis.conditionScore || 0)}/10
                     </Badge>
                     <span className="text-sm text-gray-600">
-                      {analysis.conditionScore >= 8 ? "우수" : 
-                       analysis.conditionScore >= 6 ? "양호" : 
-                       analysis.conditionScore >= 4 ? "보통" : "수리 필요"}
+                      {Number(analysis.conditionScore || 0) >= 8 ? "우수" : 
+                       Number(analysis.conditionScore || 0) >= 6 ? "양호" : 
+                       Number(analysis.conditionScore || 0) >= 4 ? "보통" : "수리 필요"}
                     </span>
                   </div>
                 </Card>
@@ -221,13 +221,13 @@ export function AIAnalysis({
                     <Recycle className="h-4 w-4 text-green-500" />
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={getPotentialColor(analysis.recyclingPotential)}>
-                      {analysis.recyclingPotential}/10
+                    <Badge className={getPotentialColor(Number(analysis.recyclingPotential || 0))}>
+                      {Number(analysis.recyclingPotential || 0)}/10
                     </Badge>
                     <span className="text-sm text-gray-600">
-                      {analysis.recyclingPotential >= 8 ? "매우 높음" : 
-                       analysis.recyclingPotential >= 6 ? "높음" : 
-                       analysis.recyclingPotential >= 4 ? "보통" : "낮음"}
+                      {Number(analysis.recyclingPotential || 0) >= 8 ? "매우 높음" : 
+                       Number(analysis.recyclingPotential || 0) >= 6 ? "높음" : 
+                       Number(analysis.recyclingPotential || 0) >= 4 ? "보통" : "낮음"}
                     </span>
                   </div>
                 </Card>
@@ -266,7 +266,7 @@ export function AIAnalysis({
                   <span className="font-medium">재활용 방법 추천</span>
                 </div>
                 <div className="space-y-2">
-                  {analysis.recommendations.map((rec, index) => (
+                  {(analysis.recommendations || []).map((rec, index) => (
                     <div key={index} className="flex items-start gap-2 p-2 bg-blue-50 rounded-lg">
                       <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                       <span className="text-sm text-blue-800">{rec}</span>
@@ -281,7 +281,7 @@ export function AIAnalysis({
                   <span className="font-medium">추천 활용 방법</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {analysis.suggestedUses.map((use, index) => (
+                  {(analysis.suggestedUses || []).map((use, index) => (
                     <Badge key={index} variant="outline" className="text-xs">
                       {use}
                     </Badge>
