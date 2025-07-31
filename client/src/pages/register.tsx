@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
-import { MapPin, Loader2, Mail, Check } from "lucide-react";
+import { MapPin, Loader2, Mail, Check, ArrowLeft } from "lucide-react";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -212,11 +212,19 @@ export default function Register() {
 
   return (
     <div className="container max-w-md mx-auto py-8">
+      <div className="mb-4">
+        <Link href="/">
+          <Button variant="ghost" className="text-gray-600 hover:text-gray-800">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            이전으로
+          </Button>
+        </Link>
+      </div>
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-green-700">나눔터 회원가입</CardTitle>
           <CardDescription>
-            건설 폐자재 나눔 플랫폼에 가입하여 지속가능한 건설 생태계에 참여하세요
+            건설 폐자재 나눔 플랫폼에 가입하여 더 나은 건설 환경을 만들어보세요
           </CardDescription>
         </CardHeader>
         <CardContent>

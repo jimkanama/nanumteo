@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userLoginSchema, type UserLogin } from "@shared/schema";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -50,6 +50,14 @@ export default function Login() {
 
   return (
     <div className="container max-w-md mx-auto py-8">
+      <div className="mb-4">
+        <Link href="/">
+          <Button variant="ghost" className="text-gray-600 hover:text-gray-800">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            이전으로
+          </Button>
+        </Link>
+      </div>
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-green-700">나눔터 로그인</CardTitle>

@@ -74,10 +74,10 @@ export default function Home() {
               <div>
                 <h1 className="text-4xl lg:text-5xl font-bold mb-6">
                   건설 폐자재를<br />
-                  <span className="text-green-100">지구와 함께</span> 나누세요
+                  <span className="text-green-100">이웃과 함께</span> 나누세요
                 </h1>
                 <p className="text-xl mb-8 text-green-100">
-                  버려지는 자재를 필요한 곳에, 탄소절감과 함께하는 지속가능한 플랫폼
+                  버려지는 자재를 필요한 곳에, 더 나은 건설 환경을 만드는 나눔 플랫폼
                 </p>
               </div>
               
