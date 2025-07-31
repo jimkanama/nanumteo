@@ -51,6 +51,7 @@ export default function UploadForm() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
   // Image compression function
@@ -113,12 +114,17 @@ export default function UploadForm() {
     onSuccess: () => {
       toast({
         title: "나눔 등록 완료",
-        description: "폐자재가 성공적으로 등록되었습니다.",
+        description: "폐자재가 성공적으로 등록되었습니다. 마이페이지로 이동합니다.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/materials"] });
       form.reset();
       setUploadedImages([]);
       setCarbonPreview({ carbonSavings: 0, points: 0 });
+      // Navigate to my-page after successful registration
+      setTimeout(() => {
+        setLocation("/my-page");
+      }, 2000); // 2 seconds delay to show the success message
     },
     onError: (error: any) => {
       toast({
