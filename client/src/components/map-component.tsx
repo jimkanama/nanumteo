@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2, MapPin, Minus, Plus, Target } from 'lucide-react';
+import { Loader2, MapPin, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -50,6 +50,7 @@ interface MapComponentProps {
 declare global {
   interface Window {
     L: any;
+    requestMaterial: (materialId: string) => void;
   }
 }
 
@@ -63,67 +64,96 @@ function MapComponent({
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
-  const markersRef = useRef<any[]>([]);
+  const markersRef = useRef<{materialId: string, marker: any}[]>([]);
   const radiusCircleRef = useRef<any>(null);
   const [selectedRadius, setSelectedRadius] = useState(radius);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
-  const [focusedMarkerIndex, setFocusedMarkerIndex] = useState(-1);
-  const [isKeyboardNavigating, setIsKeyboardNavigating] = useState(false);
-  const [announceText, setAnnounceText] = useState("");
   const [requestForm, setRequestForm] = useState({
     message: '',
     requesterLocation: '',
     requestedQuantity: 1
   });
-  
+
   const { user } = useAuth();
 
-  // Request material mutation
-  const requestMutation = useMutation({
-    mutationFn: async (requestData: any) => {
+  const requestMaterial = useMutation({
+    mutationFn: async (data: any) => {
       const response = await fetch('/api/materials/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestData)
+        body: JSON.stringify(data),
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Failed to send request');
-      }
+      if (!response.ok) throw new Error('Failed to request material');
       return response.json();
     },
     onSuccess: () => {
       toast({
-        title: "나눔 요청 전송됨",
-        description: "자재 등록자에게 나눔 요청이 전송되었습니다.",
+        title: "요청 완료",
+        description: "나눔 요청이 성공적으로 전송되었습니다.",
       });
       setRequestDialogOpen(false);
       setRequestForm({ message: '', requesterLocation: '', requestedQuantity: 1 });
-      queryClient.invalidateQueries({ queryKey: ['/api/requests/sent'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/materials'] });
     },
-    onError: (error: Error) => {
+    onError: (error: any) => {
       toast({
-        title: "요청 전송 실패",
-        description: error.message,
+        title: "요청 실패",
+        description: error.message || "나눔 요청 중 오류가 발생했습니다.",
         variant: "destructive",
       });
-    }
+    },
   });
 
-  // Handle material request
-  const handleRequestMaterial = () => {
-    if (!selectedMaterial || !user) return;
+  // Get marker style based on material category
+  const getMarkerStyle = (category: string) => {
+    const styles = {
+      '토목자재': { color: '#8b5cf6', bgColor: 'purple-500', icon: '🏗️' },
+      '건축자재': { color: '#f59e0b', bgColor: 'amber-500', icon: '🧱' },
+      '인테리어자재': { color: '#059669', bgColor: 'emerald-500', icon: '🎨' },
+      '조경자재': { color: '#3b82f6', bgColor: 'blue-500', icon: '🌿' },
+      '기타': { color: '#7c3aed', bgColor: 'purple-600', icon: '📦' }
+    };
 
-    requestMutation.mutate({
-      materialId: selectedMaterial.id,
-      message: requestForm.message,
-      requesterLocation: requestForm.requesterLocation,
-      requestedQuantity: requestForm.requestedQuantity
-    });
+    const style = styles[category as keyof typeof styles] || styles['기타'];
+    
+    return {
+      html: `
+        <div style="
+          width: 32px;
+          height: 44px;
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        ">
+          <!-- Marker body -->
+          <div style="
+            width: 32px;
+            height: 32px;
+            background: ${style.color};
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          ">
+            <!-- Icon -->
+            <span style="
+              font-size: 12px;
+              transform: rotate(45deg);
+              line-height: 1;
+            ">${style.icon}</span>
+          </div>
+        </div>
+      `,
+      color: style.color
+    };
   };
 
-  // Update radius circle on map
+  // Update radius circle
   const updateRadiusCircle = (location: Location, radiusKm: number) => {
     if (!mapInstanceRef.current || !window.L) return;
 
@@ -135,15 +165,14 @@ function MapComponent({
     // Add new circle
     radiusCircleRef.current = window.L.circle([location.lat, location.lng], {
       radius: radiusKm * 1000, // Convert km to meters
-      color: '#3B82F6',
+      color: '#3b82f6',
       weight: 2,
-      opacity: 0.7,
-      fillColor: '#3B82F6',
+      fillColor: '#3b82f6',
       fillOpacity: 0.1
     }).addTo(mapInstanceRef.current);
   };
 
-  // Update radius 
+  // Handle radius change
   const handleRadiusChange = (newRadius: string) => {
     const radiusValue = parseInt(newRadius);
     setSelectedRadius(radiusValue);
@@ -152,79 +181,57 @@ function MapComponent({
     const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
     const locationToUse = currentLocation || center || defaultCenter;
     updateRadiusCircle(locationToUse, radiusValue);
-    
-    // Announce radius change for screen readers
-    setAnnounceText(`검색 반경이 ${radiusValue}km로 변경되었습니다`);
   };
 
-  // Keyboard navigation for markers
-  const handleKeyboardNavigation = useCallback((event: KeyboardEvent) => {
-    if (!isKeyboardNavigating || !markersRef.current.length) return;
+  // Function to get current user location
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "위치 서비스 불가",
+        description: "브라우저에서 위치 서비스를 지원하지 않습니다.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    const visibleMarkers = markersRef.current;
-    
-    switch (event.key) {
-      case 'ArrowUp':
-      case 'ArrowLeft':
-        event.preventDefault();
-        setFocusedMarkerIndex(prev => {
-          const newIndex = prev <= 0 ? visibleMarkers.length - 1 : prev - 1;
-          const material = materials.find(m => m.id === visibleMarkers[newIndex]?.materialId);
-          if (material) {
-            setAnnounceText(`${material.name}, ${material.category}, ${material.condition} 상태`);
-            // Focus on the marker
-            if (mapInstanceRef.current && material.location) {
-              mapInstanceRef.current.setView([material.location.lat, material.location.lng], 15);
-            }
-          }
-          return newIndex;
-        });
-        break;
-      case 'ArrowDown':
-      case 'ArrowRight':
-        event.preventDefault();
-        setFocusedMarkerIndex(prev => {
-          const newIndex = prev >= visibleMarkers.length - 1 ? 0 : prev + 1;
-          const material = materials.find(m => m.id === visibleMarkers[newIndex]?.materialId);
-          if (material) {
-            setAnnounceText(`${material.name}, ${material.category}, ${material.condition} 상태`);
-            // Focus on the marker
-            if (mapInstanceRef.current && material.location) {
-              mapInstanceRef.current.setView([material.location.lat, material.location.lng], 15);
-            }
-          }
-          return newIndex;
-        });
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        if (focusedMarkerIndex >= 0 && visibleMarkers[focusedMarkerIndex]) {
-          const materialId = visibleMarkers[focusedMarkerIndex].materialId;
-          const material = materials.find(m => m.id === materialId);
-          if (material) {
-            // Open popup
-            visibleMarkers[focusedMarkerIndex].marker.openPopup();
-            setAnnounceText(`${material.name} 상세 정보가 열렸습니다`);
-          }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.setView([latitude, longitude], 15);
+          updateRadiusCircle({ lat: latitude, lng: longitude }, selectedRadius);
         }
-        break;
-      case 'Escape':
-        event.preventDefault();
-        setIsKeyboardNavigating(false);
-        setFocusedMarkerIndex(-1);
-        setAnnounceText("키보드 네비게이션이 비활성화되었습니다");
-        break;
-    }
-  }, [isKeyboardNavigating, focusedMarkerIndex, materials]);
-
-  // Attach keyboard event listeners
-  useEffect(() => {
-    if (isKeyboardNavigating) {
-      document.addEventListener('keydown', handleKeyboardNavigation);
-      return () => document.removeEventListener('keydown', handleKeyboardNavigation);
-    }
-  }, [isKeyboardNavigating, handleKeyboardNavigation]);
+        toast({
+          title: "위치 확인 완료",
+          description: "현재 위치로 지도가 이동되었습니다.",
+        });
+      },
+      (error) => {
+        let errorMessage = "위치를 가져올 수 없습니다.";
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = "위치 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해주세요.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = "위치 정보를 사용할 수 없습니다.";
+            break;
+          case error.TIMEOUT:
+            errorMessage = "위치 요청이 시간 초과되었습니다.";
+            break;
+        }
+        toast({
+          title: "위치 확인 실패",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    );
+  };
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -246,8 +253,8 @@ function MapComponent({
 
     // Add tile layer (OpenStreetMap) without attribution
     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: ''
+      attribution: '', // Remove attribution
+      maxZoom: 19
     }).addTo(mapInstance);
 
     mapInstanceRef.current = mapInstance;
@@ -279,231 +286,18 @@ function MapComponent({
     updateRadiusCircle(locationToUse, selectedRadius);
   }, [radius, currentLocation, center, selectedRadius]);
 
-  // Update materials markers when materials change
+  // Update materials markers efficiently - prevent flickering
   useEffect(() => {
     if (!mapInstanceRef.current || !window.L) return;
 
-    // If no materials, clear all markers and return
-    if (!materials || materials.length === 0) {
-      markersRef.current.forEach(markerData => {
-        if (mapInstanceRef.current && markerData?.marker) {
-          mapInstanceRef.current.removeLayer(markerData.marker);
-        }
-      });
-      markersRef.current = [];
-      return;
-    }
-
-    // Get marker style based on material category with Google Maps style pin design
-    const getMarkerStyle = (category: string) => {
-      const styles: Record<string, { color: string; html: string }> = {
-        '토목자재': { 
-          color: '#8B5CF6',
-          html: `
-            <div style="position: relative; width: 32px; height: 44px;">
-              <div style="
-                position: absolute;
-                bottom: 6px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 32px;
-                height: 32px;
-                background: #8B5CF6;
-                border-radius: 50%;
-                border: 3px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              ">
-                <div style="
-                  font-size: 16px;
-                  color: white;
-                  font-weight: bold;
-                ">🏗️</div>
-              </div>
-              <div style="
-                position: absolute;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 0;
-                height: 0;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 12px solid #8B5CF6;
-              "></div>
-            </div>
-          `
-        },
-        '건축자재': { 
-          color: '#F59E0B',
-          html: `
-            <div style="position: relative; width: 32px; height: 44px;">
-              <div style="
-                position: absolute;
-                bottom: 6px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 32px;
-                height: 32px;
-                background: #F59E0B;
-                border-radius: 50%;
-                border: 3px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              ">
-                <div style="
-                  font-size: 16px;
-                  color: white;
-                  font-weight: bold;
-                ">🧱</div>
-              </div>
-              <div style="
-                position: absolute;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 0;
-                height: 0;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 12px solid #F59E0B;
-              "></div>
-            </div>
-          `
-        },
-        '인테리어자재': { 
-          color: '#10B981',
-          html: `
-            <div style="position: relative; width: 32px; height: 44px;">
-              <div style="
-                position: absolute;
-                bottom: 6px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 32px;
-                height: 32px;
-                background: #10B981;
-                border-radius: 50%;
-                border: 3px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              ">
-                <div style="
-                  font-size: 16px;
-                  color: white;
-                  font-weight: bold;
-                ">🎨</div>
-              </div>
-              <div style="
-                position: absolute;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 0;
-                height: 0;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 12px solid #10B981;
-              "></div>
-            </div>
-          `
-        },
-        '조경자재': { 
-          color: '#3B82F6',
-          html: `
-            <div style="position: relative; width: 32px; height: 44px;">
-              <div style="
-                position: absolute;
-                bottom: 6px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 32px;
-                height: 32px;
-                background: #3B82F6;
-                border-radius: 50%;
-                border: 3px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              ">
-                <div style="
-                  font-size: 16px;
-                  color: white;
-                  font-weight: bold;
-                ">🌿</div>
-              </div>
-              <div style="
-                position: absolute;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 0;
-                height: 0;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 12px solid #3B82F6;
-              "></div>
-            </div>
-          `
-        },
-        '기타': { 
-          color: '#9370DB',
-          html: `
-            <div style="position: relative; width: 32px; height: 44px;">
-              <div style="
-                position: absolute;
-                bottom: 6px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 32px;
-                height: 32px;
-                background: #9370DB;
-                border-radius: 50%;
-                border: 3px solid white;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              ">
-                <div style="
-                  font-size: 16px;
-                  color: white;
-                  font-weight: bold;
-                ">📦</div>
-              </div>
-              <div style="
-                position: absolute;
-                bottom: 0;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 0;
-                height: 0;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 12px solid #9370DB;
-              "></div>
-            </div>
-          `
-        }
-      };
-      return styles[category] || styles['기타'];
-    };
-
     // Calculate distance function
     const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-      const R = 6371; // Earth's radius in kilometers
+      const R = 6371; // Earth's radius in km
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLng = (lng2 - lng1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
                 Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+                Math.sin(dLng/2) * Math.sin(dLng/2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
     };
@@ -531,25 +325,31 @@ function MapComponent({
       return distance <= selectedRadius;
     });
 
+    // Create a map of existing markers by material ID for quick lookup
+    const existingMarkers = new Map();
+    markersRef.current.forEach(({ materialId, marker }) => {
+      existingMarkers.set(materialId, marker);
+    });
+
+    // Get IDs of materials that should be visible
+    const visibleMaterialIds = new Set(visibleMaterials.map(m => m.id));
+
     // Remove markers that are no longer needed
-    const currentMaterialIds = new Set(visibleMaterials.map(m => m.id));
     markersRef.current = markersRef.current.filter(({ materialId, marker }) => {
-      if (!currentMaterialIds.has(materialId)) {
+      if (!visibleMaterialIds.has(materialId)) {
         if (mapInstanceRef.current) {
           mapInstanceRef.current.removeLayer(marker);
         }
+        existingMarkers.delete(materialId);
         return false;
       }
       return true;
     });
 
-    // Get existing marker IDs
-    const existingMarkerIds = new Set(markersRef.current.map(m => m.materialId));
-
-    // Add markers for new materials
+    // Add markers for new materials only
     visibleMaterials.forEach((material) => {
       // Skip if marker already exists
-      if (existingMarkerIds.has(material.id)) {
+      if (existingMarkers.has(material.id)) {
         return;
       }
       
@@ -563,75 +363,30 @@ function MapComponent({
         className: 'custom-material-marker'
       });
       
-      const marker = window.L.marker([material.location.lat, material.location.lng], {
+      const marker = window.L.marker([material.location!.lat, material.location!.lng], {
         icon: customIcon
       }).addTo(mapInstanceRef.current);
 
-      // Add popup with detailed material info
-      const conditionText = material.condition === 'new' ? '새 제품' : material.condition === 'used' ? '사용감 있음' : '폐자재';
-      const conditionColor = material.condition === 'new' ? '#10B981' : material.condition === 'used' ? '#F59E0B' : '#EF4444';
-      const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 없음';
-      
+      // Create popup content
+      const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 미상';
       const displayName = material.category === '기타' && material.customMaterialName 
         ? material.customMaterialName 
         : material.name;
-      
+
       const popupContent = `
-        <div style="
-          padding: 16px;
-          min-width: 280px;
-          font-family: system-ui, -apple-system, sans-serif;
-        ">
-          <div style="
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 12px;
-          ">
-            <div style="
-              width: 24px;
-              height: 24px;
-              background: ${markerStyle.color};
-              border-radius: 50%;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 12px;
-            ">${material.category === '토목자재' ? '🏗️' : 
-               material.category === '건축자재' ? '🧱' : 
-               material.category === '인테리어자재' ? '🎨' : 
-               material.category === '조경자재' ? '🌿' : '📦'}</div>
-            <h3 style="
-              margin: 0;
-              font-size: 18px;
-              font-weight: 600;
-              color: #1f2937;
-            ">${displayName}</h3>
+        <div style="min-width: 250px; font-family: system-ui;">
+          <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px;">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${displayName}</h3>
+            <div style="margin-top: 4px;">
+              <span style="background: ${markerStyle.color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                ${material.category}
+              </span>
+            </div>
           </div>
-          
-          <div style="margin-bottom: 12px;">
-            <div style="
-              display: inline-block;
-              background: ${conditionColor};
-              color: white;
-              padding: 4px 8px;
-              border-radius: 12px;
-              font-size: 12px;
-              font-weight: 500;
-              margin-right: 8px;
-            ">${conditionText}</div>
-            <div style="
-              display: inline-block;
-              background: #e5e7eb;
-              color: #374151;
-              padding: 4px 8px;
-              border-radius: 12px;
-              font-size: 12px;
-              font-weight: 500;
-            ">${material.category}</div>
-          </div>
-          
-          <div style="margin-bottom: 12px; color: #6b7280;">
+          <div style="space-y: 4px; font-size: 14px; color: #374151;">
+            <div style="margin-bottom: 4px;">
+              <span style="font-weight: 500;">상태:</span> ${material.condition}
+            </div>
             <div style="margin-bottom: 4px;">
               <span style="font-weight: 500;">수량:</span> ${material.quantity}${material.unit}
             </div>
@@ -641,44 +396,17 @@ function MapComponent({
             <div style="margin-bottom: 4px;">
               <span style="font-weight: 500;">등록일:</span> ${createdDate}
             </div>
-            ${material.address ? `<div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">위치:</span> ${material.address}
-            </div>` : ''}
           </div>
-          
-          ${material.notes ? `
-            <div style="
-              background: #f9fafb;
-              padding: 8px;
-              border-radius: 6px;
-              margin-bottom: 12px;
-              font-size: 14px;
-              color: #374151;
-            ">
-              <div style="font-weight: 500; margin-bottom: 4px;">상세 설명:</div>
-              ${material.notes}
-            </div>
-          ` : ''}
-          
-          <button 
-            onclick="window.requestMaterial && window.requestMaterial('${material.id}')"
-            style="
-              width: 100%;
-              background: #3b82f6;
-              color: white;
-              border: none;
-              padding: 12px 16px;
-              border-radius: 8px;
-              font-size: 14px;
-              font-weight: 500;
-              cursor: pointer;
-              transition: background-color 0.2s;
-            "
-            onmouseover="this.style.background='#2563eb'"
-            onmouseout="this.style.background='#3b82f6'"
-          >
-            🤝 나눔요청하기
-          </button>
+          <div style="margin-top: 12px; text-align: center;">
+            <button 
+              onclick="window.requestMaterial('${material.id}')"
+              style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%;"
+              onmouseover="this.style.background='#2563eb'"
+              onmouseout="this.style.background='#3b82f6'"
+            >
+              나눔 요청하기
+            </button>
+          </div>
         </div>
       `;
       
@@ -688,32 +416,6 @@ function MapComponent({
       });
 
       markersRef.current.push({ materialId: material.id, marker });
-    });
-
-    // Highlight focused marker if keyboard navigation is active
-    if (isKeyboardNavigating && focusedMarkerIndex >= 0 && markersRef.current[focusedMarkerIndex]) {
-      const focusedMarker = markersRef.current[focusedMarkerIndex].marker;
-      if (focusedMarker && focusedMarker.getElement) {
-        // Add highlight effect to focused marker
-        const element = focusedMarker.getElement();
-        if (element) {
-          element.style.transform = 'scale(1.2)';
-          element.style.zIndex = '1000';
-          element.style.filter = 'drop-shadow(0 0 10px rgba(59, 130, 246, 0.8))';
-        }
-      }
-    }
-
-    // Remove highlight from other markers
-    markersRef.current.forEach((markerData, index) => {
-      if (index !== focusedMarkerIndex && markerData.marker && markerData.marker.getElement) {
-        const element = markerData.marker.getElement();
-        if (element) {
-          element.style.transform = 'scale(1)';
-          element.style.zIndex = '500';
-          element.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))';
-        }
-      }
     });
 
     // Global function for requesting materials from popup
@@ -750,16 +452,6 @@ function MapComponent({
 
   return (
     <div className="space-y-4">
-      {/* Screen reader announcements */}
-      <div 
-        aria-live="polite" 
-        aria-atomic="true" 
-        className="sr-only"
-        role="status"
-      >
-        {announceText}
-      </div>
-
       {/* Map Controls */}
       <div className="flex flex-wrap gap-4 items-center justify-between bg-white p-4 rounded-lg border">
         <div className="flex items-center gap-2">
@@ -772,7 +464,6 @@ function MapComponent({
             <SelectTrigger 
               id="radius-select"
               className="w-32"
-              aria-label="검색 반경 선택"
             >
               <SelectValue />
             </SelectTrigger>
@@ -787,25 +478,16 @@ function MapComponent({
           </Select>
         </div>
 
-        {/* Keyboard Navigation Toggle */}
+        {/* Current Location Button */}
         <div className="flex items-center gap-2">
           <Button
-            variant={isKeyboardNavigating ? "default" : "outline"}
+            variant="outline"
             size="sm"
-            onClick={() => {
-              setIsKeyboardNavigating(!isKeyboardNavigating);
-              if (!isKeyboardNavigating) {
-                setFocusedMarkerIndex(0);
-                setAnnounceText("키보드 네비게이션이 활성화되었습니다. 화살표 키로 마커를 탐색하고, Enter 키로 선택하세요.");
-              } else {
-                setFocusedMarkerIndex(-1);
-                setAnnounceText("키보드 네비게이션이 비활성화되었습니다");
-              }
-            }}
-            aria-label={isKeyboardNavigating ? "키보드 네비게이션 비활성화" : "키보드 네비게이션 활성화"}
-            className="text-sm font-medium"
+            onClick={getCurrentLocation}
+            className="text-sm font-bold"
           >
-            ⌨️ 키보드 네비게이션
+            <Target className="h-4 w-4 mr-1" />
+            내 위치 기준
           </Button>
         </div>
         
@@ -822,86 +504,40 @@ function MapComponent({
         </div>
       </div>
 
-      {/* Keyboard Navigation Instructions */}
-      {isKeyboardNavigating && (
-        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-          <div className="text-sm text-blue-800 dark:text-blue-200">
-            <strong>키보드 네비게이션 도움말:</strong>
-            <ul className="mt-1 space-y-1 text-xs">
-              <li>• 화살표 키: 마커 간 이동</li>
-              <li>• Enter/스페이스: 마커 정보 보기</li>
-              <li>• Escape: 네비게이션 종료</li>
-            </ul>
-          </div>
-        </div>
-      )}
-
       {/* Map Container */}
       <div className="relative">
         <div 
           ref={mapRef} 
           className="w-full h-96 bg-gray-100 rounded-lg border"
           style={{ minHeight: '400px' }}
-          role="application"
-          aria-label="자재 위치 지도"
-          tabIndex={isKeyboardNavigating ? 0 : -1}
         />
         
-        {/* Map Legend with accessibility */}
+        {/* Map Legend */}
         <Card className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm">
           <CardContent className="p-3">
-            <h4 className="font-medium text-sm mb-2" id="map-legend-title">자재 유형</h4>
-            <div className="space-y-1.5 text-xs" role="list" aria-labelledby="map-legend-title">
-              <div className="flex items-center gap-2" role="listitem">
-                <div 
-                  className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px]"
-                  aria-label="토목자재 마커"
-                >🏗️</div>
+            <h4 className="font-medium text-sm mb-2">자재 유형</h4>
+            <div className="space-y-1.5 text-xs">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px]">🏗️</div>
                 <span>토목자재</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div 
-                  className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-white text-[10px]"
-                  aria-label="건축자재 마커"
-                >🧱</div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-white text-[10px]">🧱</div>
                 <span>건축자재</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div 
-                  className="w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[10px]"
-                  aria-label="인테리어자재 마커"
-                >🎨</div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[10px]">🎨</div>
                 <span>인테리어자재</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div 
-                  className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[10px]"
-                  aria-label="조경자재 마커"
-                >🌿</div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[10px]">🌿</div>
                 <span>조경자재</span>
               </div>
-              <div className="flex items-center gap-2" role="listitem">
-                <div 
-                  className="w-4 h-4 bg-purple-600 rounded-full flex items-center justify-center text-white text-[10px]"
-                  aria-label="기타 자재 마커"
-                >📦</div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-purple-600 rounded-full flex items-center justify-center text-white text-[10px]">📦</div>
                 <span>기타</span>
               </div>
             </div>
-            
-            {/* Keyboard navigation info in legend */}
-            {isKeyboardNavigating && (
-              <div className="mt-3 pt-2 border-t border-gray-200">
-                <div className="text-xs text-blue-700 font-medium">
-                  키보드 네비게이션 활성
-                </div>
-                {focusedMarkerIndex >= 0 && (
-                  <div className="text-xs text-gray-600 mt-1">
-                    마커 {focusedMarkerIndex + 1}/{markersRef.current.length}
-                  </div>
-                )}
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
@@ -914,74 +550,86 @@ function MapComponent({
           </DialogHeader>
           {selectedMaterial && (
             <div className="space-y-4">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium">{selectedMaterial.name}</h4>
-                <p className="text-sm text-gray-600">
-                  {selectedMaterial.category} • {selectedMaterial.quantity}{selectedMaterial.unit}
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-sm">{selectedMaterial.name}</h4>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge variant="secondary">{selectedMaterial.category}</Badge>
+                  <span className="text-sm text-gray-600">{selectedMaterial.condition}</span>
+                </div>
+                <p className="text-sm text-gray-600 mt-1">
+                  수량: {selectedMaterial.quantity}{selectedMaterial.unit}
                 </p>
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="requestedQuantity">요청 수량</Label>
+                <Label htmlFor="requested-quantity">요청 수량</Label>
                 <Input
-                  id="requestedQuantity"
+                  id="requested-quantity"
                   type="number"
                   min="1"
                   max={selectedMaterial.quantity}
                   value={requestForm.requestedQuantity}
-                  onChange={(e) => setRequestForm(prev => ({ 
-                    ...prev, 
-                    requestedQuantity: parseInt(e.target.value) || 1 
+                  onChange={(e) => setRequestForm(prev => ({
+                    ...prev,
+                    requestedQuantity: parseInt(e.target.value) || 1
                   }))}
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="requesterLocation">픽업 가능 위치 (선택사항)</Label>
+                <Label htmlFor="requester-location">수령 위치</Label>
                 <Input
-                  id="requesterLocation"
-                  placeholder="예: 서울시 강남구 역삼동"
+                  id="requester-location"
+                  placeholder="수령 가능한 위치를 입력해주세요"
                   value={requestForm.requesterLocation}
-                  onChange={(e) => setRequestForm(prev => ({ 
-                    ...prev, 
-                    requesterLocation: e.target.value 
+                  onChange={(e) => setRequestForm(prev => ({
+                    ...prev,
+                    requesterLocation: e.target.value
                   }))}
                 />
               </div>
-              
+
               <div className="space-y-2">
-                <Label htmlFor="message">요청 메시지 (선택사항)</Label>
+                <Label htmlFor="request-message">요청 메시지</Label>
                 <Textarea
-                  id="message"
-                  placeholder="자재 사용 목적이나 픽업 가능 시간 등을 입력해주세요."
+                  id="request-message"
+                  placeholder="나눔 요청 사유나 메시지를 입력해주세요"
+                  rows={3}
                   value={requestForm.message}
-                  onChange={(e) => setRequestForm(prev => ({ 
-                    ...prev, 
-                    message: e.target.value 
+                  onChange={(e) => setRequestForm(prev => ({
+                    ...prev,
+                    message: e.target.value
                   }))}
                 />
               </div>
-              
+
               <div className="flex gap-2">
-                <Button 
-                  variant="outline" 
-                  className="flex-1"
+                <Button
+                  variant="outline"
                   onClick={() => setRequestDialogOpen(false)}
+                  className="flex-1"
                 >
                   취소
                 </Button>
-                <Button 
+                <Button
+                  onClick={() => {
+                    requestMaterial.mutate({
+                      materialId: selectedMaterial.id,
+                      requestedQuantity: requestForm.requestedQuantity,
+                      requesterLocation: requestForm.requesterLocation,
+                      message: requestForm.message
+                    });
+                  }}
+                  disabled={requestMaterial.isPending || !requestForm.requesterLocation.trim()}
                   className="flex-1"
-                  onClick={handleRequestMaterial}
-                  disabled={requestMutation.isPending}
                 >
-                  {requestMutation.isPending ? (
+                  {requestMaterial.isPending ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      전송 중...
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      요청 중...
                     </>
                   ) : (
-                    '요청 전송'
+                    '나눔 요청'
                   )}
                 </Button>
               </div>
