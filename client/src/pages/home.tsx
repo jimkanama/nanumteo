@@ -157,34 +157,7 @@ export default function Home() {
                     </div>
                   </div>
                   
-                  {/* Bottom Impact Statement */}
-                  <div className="mt-8 pt-6">
-                    <div className="text-center">
-                      <div className="text-green-100 text-sm mb-3 font-medium">지구를 위한 우리의 노력</div>
-                      <div className="flex justify-center items-center space-x-6 text-white">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
-                            <div className="text-white text-xs font-bold">♻</div>
-                          </div>
-                          <span className="text-sm font-medium">순환경제</span>
-                        </div>
-                        <div className="w-1 h-1 bg-white/70 rounded-full"></div>
-                        <div className="flex items-center space-x-2">
-                          <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
-                            <div className="text-white text-xs font-bold">🌍</div>
-                          </div>
-                          <span className="text-sm font-medium">지속가능성</span>
-                        </div>
-                        <div className="w-1 h-1 bg-white/70 rounded-full"></div>
-                        <div className="flex items-center space-x-2">
-                          <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-lg">
-                            <div className="text-white text-xs font-bold">⚡</div>
-                          </div>
-                          <span className="text-sm font-medium">에너지절약</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+
                 </div>
               </div>
 
