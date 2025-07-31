@@ -282,76 +282,185 @@ export default function MapComponent({
         icon: customIcon
       }).addTo(mapInstanceRef.current);
 
-      // Add popup with detailed material info
+      // Add animated popup with detailed material info
       const conditionText = material.condition === 'new' ? '새 제품' : material.condition === 'used' ? '사용감 있음' : '폐자재';
       const conditionColor = material.condition === 'new' ? '#10B981' : material.condition === 'used' ? '#F59E0B' : '#EF4444';
       const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 없음';
       
       const popupContent = `
-        <div style="min-width: 280px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-          <div style="border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; margin-bottom: 12px;">
-            <h3 style="margin: 0 0 8px 0; font-weight: 700; color: #111827; font-size: 16px;">${material.title}</h3>
+        <style>
+          @keyframes slideIn {
+            from {
+              opacity: 0;
+              transform: translateY(-10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+          
+          @keyframes fadeInScale {
+            from {
+              opacity: 0;
+              transform: scale(0.9);
+            }
+            to {
+              opacity: 1;
+              transform: scale(1);
+            }
+          }
+          
+          @keyframes bounceIn {
+            0% {
+              opacity: 0;
+              transform: scale(0.3);
+            }
+            50% {
+              opacity: 1;
+              transform: scale(1.05);
+            }
+            70% {
+              transform: scale(0.9);
+            }
+            100% {
+              opacity: 1;
+              transform: scale(1);
+            }
+          }
+          
+          .material-popup {
+            animation: slideIn 0.3s ease-out;
+          }
+          
+          .material-header {
+            animation: fadeInScale 0.4s ease-out 0.1s both;
+          }
+          
+          .material-stats {
+            animation: fadeInScale 0.4s ease-out 0.2s both;
+          }
+          
+          .material-action {
+            animation: bounceIn 0.5s ease-out 0.3s both;
+          }
+          
+          .stat-item {
+            transition: all 0.2s ease;
+          }
+          
+          .stat-item:hover {
+            transform: translateY(-2px);
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            padding: 4px;
+            margin: -4px;
+          }
+          
+          .request-button {
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+          }
+          
+          .request-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+          }
+        </style>
+        <div class="material-popup" style="min-width: 300px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div class="material-header" style="border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; margin-bottom: 12px;">
+            <h3 style="margin: 0 0 8px 0; font-weight: 700; color: #111827; font-size: 18px;">${material.title}</h3>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-              <span style="background: ${conditionColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600;">${conditionText}</span>
-              <span style="background: #F3F4F6; color: #374151; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">${material.category}</span>
+              <span style="background: ${conditionColor}; color: white; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">${conditionText}</span>
+              <span style="background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%); color: #374151; padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 500;">${material.category}</span>
+            </div>
+            <div style="color: #6B7280; font-size: 13px; margin-top: 8px;">
+              📍 ${material.location.address || '위치 정보 없음'}
             </div>
           </div>
           
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 14px;">
-            <div style="color: #6B7280;">
-              <strong style="color: #374151;">무게:</strong><br/>
-              <span style="font-weight: 600; color: #111827;">${material.weight}kg</span>
+          <div class="material-stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; font-size: 14px;">
+            <div class="stat-item" style="color: #6B7280;">
+              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                ⚖️ 무게
+              </strong>
+              <span style="font-weight: 700; color: #111827; font-size: 16px;">${material.weight}kg</span>
             </div>
-            <div style="color: #6B7280;">
-              <strong style="color: #374151;">수량:</strong><br/>
-              <span style="font-weight: 600; color: #111827;">${material.volume}개</span>
+            <div class="stat-item" style="color: #6B7280;">
+              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                📦 수량
+              </strong>
+              <span style="font-weight: 700; color: #111827; font-size: 16px;">${material.volume}개</span>
             </div>
-            <div style="color: #6B7280;">
-              <strong style="color: #374151;">포인트:</strong><br/>
-              <span style="font-weight: 600; color: #10B981;">${material.points}P</span>
+            <div class="stat-item" style="color: #6B7280;">
+              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                🏆 포인트
+              </strong>
+              <span style="font-weight: 700; color: #10B981; font-size: 16px;">${material.points}P</span>
             </div>
-            <div style="color: #6B7280;">
-              <strong style="color: #374151;">등록일:</strong><br/>
-              <span style="font-weight: 500; color: #111827;">${createdDate}</span>
+            <div class="stat-item" style="color: #6B7280;">
+              <strong style="color: #374151; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                📅 등록일
+              </strong>
+              <span style="font-weight: 600; color: #111827; font-size: 14px;">${createdDate}</span>
             </div>
           </div>
           
-          <div style="background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); padding: 10px; border-radius: 8px; margin-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              <span style="color: #059669; font-size: 14px;">🌱</span>
-              <strong style="color: #059669; font-size: 14px;">환경 효과</strong>
+          <div style="background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); padding: 12px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #A7F3D0;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span style="color: #059669; font-size: 16px;">🌱</span>
+              <strong style="color: #065F46; font-size: 14px;">환경 기여도</strong>
             </div>
-            <p style="margin: 0; color: #047857; font-weight: 600; font-size: 13px;">탄소 절약: ${material.carbonSavings}kg CO₂</p>
+            <div style="color: #059669; font-size: 13px; font-weight: 600;">
+              탄소 절약: ${parseFloat(material.carbonSavings).toFixed(1)}kg CO₂
+            </div>
           </div>
           
-          ${material.description ? `<p style="margin: 0 0 12px 0; color: #6B7280; font-size: 14px; line-height: 1.4;">${material.description}</p>` : ''}
+          ${material.description ? `
+          <div style="background: #F8FAFC; padding: 12px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid #3B82F6;">
+            <div style="color: #374151; font-size: 13px; line-height: 1.5;">
+              <strong style="color: #1F2937;">상세 설명:</strong><br/>
+              ${material.description}
+            </div>
+          </div>
+          ` : ''}
           
-          <button 
-            onclick="window.requestMaterial && window.requestMaterial('${material.id}')" 
-            style="
-              background: linear-gradient(135deg, #10B981 0%, #059669 100%); 
-              color: white; 
-              border: none; 
-              padding: 10px 16px; 
-              border-radius: 8px; 
-              cursor: pointer; 
-              font-weight: 700; 
-              font-size: 14px;
-              width: 100%;
-              transition: all 0.2s;
-              box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
-            "
-            onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(16, 185, 129, 0.3)';"
-            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(16, 185, 129, 0.2)';"
-          >
-            📋 나눔 요청하기
-          </button>
+          <div class="material-action">
+            <button 
+              class="request-button"
+              onclick="window.requestMaterial('${material.id}')" 
+              style="
+                width: 100%; 
+                padding: 12px 16px; 
+                border: none; 
+                border-radius: 8px; 
+                color: white; 
+                font-weight: 600; 
+                font-size: 14px; 
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+              "
+            >
+              <span style="font-size: 16px;">🤝</span>
+              나눔 요청하기
+            </button>
+          </div>
         </div>
       `;
-      
+
+      // Bind popup to marker with animation options
       marker.bindPopup(popupContent, {
-        maxWidth: 300,
-        className: 'material-popup'
+        maxWidth: 320,
+        className: 'animated-material-popup',
+        closeButton: true,
+        autoClose: true,
+        autoPan: true,
+        keepInView: true,
+        offset: [0, -10]
       });
 
       marker.on('click', () => {
