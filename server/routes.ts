@@ -343,10 +343,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/materials", requireAuth, async (req: any, res) => {
     try {
+      console.log("Received material data:", req.body); // Debug log
+      
       const materialData = insertMaterialSchema.parse({
         ...req.body,
         userId: req.session.userId,
       });
+
+      console.log("Parsed material data:", materialData); // Debug log
 
       const material = await storage.createMaterial(materialData);
       
@@ -362,6 +366,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(material);
     } catch (error: any) {
+      console.error("Material creation error:", error); // Debug log
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
       res.status(400).json({ message: error.message });
     }
   });

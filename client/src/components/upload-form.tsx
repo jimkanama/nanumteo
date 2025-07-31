@@ -180,8 +180,8 @@ export default function UploadForm() {
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
       userId: user.id, // Add current user ID
-      weight: Number(data.weight), // Ensure it's a number
-      volume: Number(data.volume), // Ensure it's a number
+      weight: data.weight.toString(), // Convert to string for decimal field
+      volume: data.volume.toString(), // Convert to string for decimal field
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
 
