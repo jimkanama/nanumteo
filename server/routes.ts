@@ -121,6 +121,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Duplicate check endpoints
+  app.post("/api/auth/check-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "이메일이 필요합니다." });
+      }
+
+      const existingUser = await storage.getUserByEmail(email);
+      res.json({ isAvailable: !existingUser });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/auth/check-nickname", async (req, res) => {
+    try {
+      const { nickname } = req.body;
+      if (!nickname) {
+        return res.status(400).json({ message: "닉네임이 필요합니다." });
+      }
+
+      const existingUser = await storage.getUserByNickname(nickname);
+      res.json({ isAvailable: !existingUser });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/auth/check-phone", async (req, res) => {
+    try {
+      const { phone } = req.body;
+      if (!phone) {
+        return res.status(400).json({ message: "전화번호가 필요합니다." });
+      }
+
+      const existingUser = await storage.getUserByPhone(phone);
+      res.json({ isAvailable: !existingUser });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Email verification endpoints
   app.post("/api/auth/send-verification", async (req, res) => {
     try {

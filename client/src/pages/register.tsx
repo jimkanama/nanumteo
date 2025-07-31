@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
-import { MapPin, Loader2, Mail, Check, ArrowLeft } from "lucide-react";
+import { MapPin, Loader2, Mail, Check, ArrowLeft, AlertCircle } from "lucide-react";
+import { DuplicateCheckDialog } from "@/components/duplicate-check-dialog";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -21,6 +21,10 @@ export default function Register() {
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+  const [duplicateDialog, setDuplicateDialog] = useState<{
+    open: boolean;
+    field: "email" | "nickname" | "phone";
+  }>({ open: false, field: "email" });
   const { toast } = useToast();
 
   const form = useForm<UserRegistration>({
@@ -44,11 +48,22 @@ export default function Register() {
       setLocation("/register-success");
     },
     onError: (error: any) => {
-      toast({
-        title: "회원가입 실패",
-        description: error.message || "회원가입 중 오류가 발생했습니다.",
-        variant: "destructive",
-      });
+      const errorMessage = error.message || "회원가입 중 오류가 발생했습니다.";
+      
+      // Check for specific duplicate errors
+      if (errorMessage.includes("이미 등록된 이메일")) {
+        setDuplicateDialog({ open: true, field: "email" });
+      } else if (errorMessage.includes("이미 사용 중인 닉네임")) {
+        setDuplicateDialog({ open: true, field: "nickname" });
+      } else if (errorMessage.includes("이미 사용 중인 전화번호")) {
+        setDuplicateDialog({ open: true, field: "phone" });
+      } else {
+        toast({
+          title: "회원가입 실패",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -294,6 +309,16 @@ export default function Register() {
                         <Button
                           type="button"
                           variant="outline"
+                          size="sm"
+                          onClick={() => setDuplicateDialog({ open: true, field: "email" })}
+                          className="whitespace-nowrap"
+                        >
+                          <AlertCircle className="h-4 w-4 mr-1" />
+                          중복확인
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
                           onClick={sendVerificationCode}
                           disabled={isSendingCode || !field.value}
                           className="whitespace-nowrap"
@@ -341,9 +366,23 @@ export default function Register() {
                 name="nickname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>닉네임</FormLabel>
+                    <FormLabel>
+                      닉네임 <span className="text-red-500">*</span>
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="나눔이" {...field} />
+                      <div className="flex gap-2">
+                        <Input placeholder="나눔이" {...field} />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setDuplicateDialog({ open: true, field: "nickname" })}
+                          className="whitespace-nowrap"
+                        >
+                          <AlertCircle className="h-4 w-4 mr-1" />
+                          중복확인
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -359,7 +398,19 @@ export default function Register() {
                       전화번호 <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="010-1234-5678" {...field} />
+                      <div className="flex gap-2">
+                        <Input placeholder="010-1234-5678" {...field} />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setDuplicateDialog({ open: true, field: "phone" })}
+                          className="whitespace-nowrap"
+                        >
+                          <AlertCircle className="h-4 w-4 mr-1" />
+                          중복확인
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -462,6 +513,21 @@ export default function Register() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Duplicate Check Dialog */}
+      <DuplicateCheckDialog
+        open={duplicateDialog.open}
+        onOpenChange={(open) => setDuplicateDialog({ ...duplicateDialog, open })}
+        field={duplicateDialog.field}
+        currentValue={form.getValues(duplicateDialog.field)}
+        onValueChange={(value) => {
+          form.setValue(duplicateDialog.field, value);
+          if (duplicateDialog.field === "email") {
+            setIsEmailVerified(false);
+            setEmailVerificationCode("");
+          }
+        }}
+      />
     </div>
   );
 }
