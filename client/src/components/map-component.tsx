@@ -66,6 +66,7 @@ function MapComponent({
   const mapInstanceRef = useRef<any>(null);
   const markersRef = useRef<{materialId: string, marker: any}[]>([]);
   const radiusCircleRef = useRef<any>(null);
+  const currentLocationMarkerRef = useRef<any>(null);
   const [selectedRadius, setSelectedRadius] = useState(radius);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
@@ -183,6 +184,57 @@ function MapComponent({
     updateRadiusCircle(locationToUse, radiusValue);
   };
 
+  // Function to add or update current location marker
+  const addCurrentLocationMarker = (lat: number, lng: number) => {
+    if (!mapInstanceRef.current || !window.L) return;
+
+    // Remove existing current location marker
+    if (currentLocationMarkerRef.current) {
+      mapInstanceRef.current.removeLayer(currentLocationMarkerRef.current);
+    }
+
+    // Create red marker for current location
+    const redMarkerHtml = `
+      <div style="
+        width: 20px;
+        height: 20px;
+        background: #ef4444;
+        border: 3px solid white;
+        border-radius: 50%;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      ">
+        <div style="
+          width: 8px;
+          height: 8px;
+          background: white;
+          border-radius: 50%;
+        "></div>
+      </div>
+    `;
+
+    const currentLocationIcon = window.L.divIcon({
+      html: redMarkerHtml,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+      className: 'current-location-marker'
+    });
+
+    currentLocationMarkerRef.current = window.L.marker([lat, lng], {
+      icon: currentLocationIcon,
+      zIndexOffset: 1000 // Ensure it appears above other markers
+    }).addTo(mapInstanceRef.current);
+
+    // Add popup to current location marker
+    currentLocationMarkerRef.current.bindPopup(`
+      <div style="text-align: center; font-family: system-ui;">
+        <strong style="color: #ef4444;">현재 위치</strong>
+      </div>
+    `);
+  };
+
   // Function to get current user location
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -200,6 +252,7 @@ function MapComponent({
         if (mapInstanceRef.current) {
           mapInstanceRef.current.setView([latitude, longitude], 15);
           updateRadiusCircle({ lat: latitude, lng: longitude }, selectedRadius);
+          addCurrentLocationMarker(latitude, longitude);
         }
         toast({
           title: "위치 확인 완료",
@@ -271,6 +324,12 @@ function MapComponent({
       });
       markersRef.current = [];
       
+      // Clean up current location marker
+      if (currentLocationMarkerRef.current && mapInstanceRef.current) {
+        mapInstanceRef.current.removeLayer(currentLocationMarkerRef.current);
+        currentLocationMarkerRef.current = null;
+      }
+      
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -288,7 +347,19 @@ function MapComponent({
 
   // Update materials markers efficiently - prevent flickering
   useEffect(() => {
-    if (!mapInstanceRef.current || !window.L) return;
+    if (!mapInstanceRef.current || !window.L || !materials.length) return;
+
+    // Create serialized representation of current state for comparison
+    const currentStateKey = JSON.stringify({
+      materials: materials.map(m => ({ id: m.id, lat: m.location?.lat, lng: m.location?.lng })),
+      radius: selectedRadius,
+      center: currentLocation || center
+    });
+
+    // Skip update if state hasn't changed
+    if (markersRef.current.length > 0 && markersRef.current.stateKey === currentStateKey) {
+      return;
+    }
 
     // Calculate distance function
     const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
@@ -325,34 +396,51 @@ function MapComponent({
       return distance <= selectedRadius;
     });
 
-    // Create a map of existing markers by material ID for quick lookup
-    const existingMarkers = new Map();
-    markersRef.current.forEach(({ materialId, marker }) => {
-      existingMarkers.set(materialId, marker);
-    });
-
-    // Get IDs of materials that should be visible
+    // Only proceed if materials changed or new materials are available
     const visibleMaterialIds = new Set(visibleMaterials.map(m => m.id));
+    const existingMaterialIds = new Set(markersRef.current.map(m => m.materialId));
 
-    // Remove markers that are no longer needed
-    markersRef.current = markersRef.current.filter(({ materialId, marker }) => {
+    // Check if we need to update
+    const needsUpdate = 
+      visibleMaterialIds.size !== existingMaterialIds.size ||
+      !Array.from(visibleMaterialIds).every(id => existingMaterialIds.has(id));
+
+    if (!needsUpdate) {
+      return;
+    }
+
+    // Batch marker operations to prevent flickering
+    const markersToRemove = [];
+    const markersToAdd = [];
+
+    // Identify markers to remove
+    for (const { materialId, marker } of markersRef.current) {
       if (!visibleMaterialIds.has(materialId)) {
-        if (mapInstanceRef.current) {
-          mapInstanceRef.current.removeLayer(marker);
-        }
-        existingMarkers.delete(materialId);
-        return false;
+        markersToRemove.push({ materialId, marker });
       }
-      return true;
+    }
+
+    // Identify materials that need new markers
+    for (const material of visibleMaterials) {
+      if (!existingMaterialIds.has(material.id)) {
+        markersToAdd.push(material);
+      }
+    }
+
+    // Remove old markers
+    markersToRemove.forEach(({ materialId, marker }) => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.removeLayer(marker);
+      }
     });
 
-    // Add markers for new materials only
-    visibleMaterials.forEach((material) => {
-      // Skip if marker already exists
-      if (existingMarkers.has(material.id)) {
-        return;
-      }
-      
+    // Update markers reference
+    markersRef.current = markersRef.current.filter(
+      ({ materialId }) => visibleMaterialIds.has(materialId)
+    );
+
+    // Add new markers
+    markersToAdd.forEach((material) => {
       const markerStyle = getMarkerStyle(material.category);
       
       // Create custom marker with Google Maps style pin design
@@ -417,6 +505,9 @@ function MapComponent({
 
       markersRef.current.push({ materialId: material.id, marker });
     });
+
+    // Store state key to prevent unnecessary re-renders
+    markersRef.current.stateKey = currentStateKey;
 
     // Global function for requesting materials from popup
     window.requestMaterial = (materialId: string) => {
