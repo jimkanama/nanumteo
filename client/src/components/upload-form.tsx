@@ -117,7 +117,6 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   // Load material data for editing
   const { data: editMaterial, isLoading: editLoading } = useQuery({
     queryKey: ["/api/materials", editMaterialId, "edit"],
-    queryFn: () => apiRequest(`/api/materials/${editMaterialId}/edit`),
     enabled: !!editMaterialId,
   });
 

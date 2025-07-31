@@ -283,7 +283,7 @@ export default function MyPage() {
                     </Badge>
                   </div>
                   <p className="text-slate-600 mb-4">{user.email}</p>
-                  <div className="grid grid-cols-3 gap-6">
+                  <div className="grid grid-cols-4 gap-6">
                     <div className="text-center">
                       <div className="text-2xl font-bold text-green-600">
                         {user.carbonPoints.toLocaleString()}
@@ -300,7 +300,13 @@ export default function MyPage() {
                       <div className="text-2xl font-bold text-purple-600">
                         {userMaterials.length}
                       </div>
-                      <div className="text-sm text-slate-600">등록 자재</div>
+                      <div className="text-sm text-slate-600">등록자재</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-orange-600">
+                        {sentRequests.length + receivedRequests.length}
+                      </div>
+                      <div className="text-sm text-slate-600">나눔요청</div>
                     </div>
                   </div>
                 </div>
