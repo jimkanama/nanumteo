@@ -15,6 +15,7 @@ import { calculateCarbonSavings } from "@/lib/carbon-calculator";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { AIAnalysis } from "@/components/ai-analysis";
 
 const materialCategories = [
@@ -30,6 +31,10 @@ const formSchema = insertMaterialSchema.extend({
   weight: z.coerce.number().min(1, "무게를 입력해주세요"),
   volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
   images: z.array(z.string()).optional(),
+}).omit({
+  carbonSavings: true,
+  points: true,
+  userId: true,
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -42,6 +47,7 @@ export default function UploadForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const form = useForm<FormData>({
@@ -151,6 +157,15 @@ export default function UploadForm() {
   };
 
   const onSubmit = (data: FormData) => {
+    if (!user?.id) {
+      toast({
+        title: "로그인 필요",
+        description: "폐자재를 등록하려면 로그인이 필요합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const { carbonSavings, points } = calculateCarbonSavings(
       data.category,
       data.weight,
@@ -162,6 +177,7 @@ export default function UploadForm() {
       images: uploadedImages,
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
+      userId: user.id, // Add current user ID
       weight: Number(data.weight), // Ensure it's a number
       volume: Number(data.volume), // Ensure it's a number
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
