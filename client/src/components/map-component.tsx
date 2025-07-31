@@ -181,6 +181,14 @@ function MapComponent({
     updateRadiusCircle(mapCenter, selectedRadius);
 
     return () => {
+      // Clean up markers
+      markersRef.current.forEach(markerData => {
+        if (mapInstanceRef.current && markerData?.marker) {
+          mapInstanceRef.current.removeLayer(markerData.marker);
+        }
+      });
+      markersRef.current = [];
+      
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -200,16 +208,16 @@ function MapComponent({
   useEffect(() => {
     if (!mapInstanceRef.current || !window.L) return;
 
-    // Clear existing markers
-    markersRef.current.forEach(marker => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.removeLayer(marker);
-      }
-    });
-    markersRef.current = [];
-
-    // If no materials, don't add any markers
-    if (!materials || materials.length === 0) return;
+    // If no materials, clear all markers and return
+    if (!materials || materials.length === 0) {
+      markersRef.current.forEach(markerData => {
+        if (mapInstanceRef.current && markerData?.marker) {
+          mapInstanceRef.current.removeLayer(markerData.marker);
+        }
+      });
+      markersRef.current = [];
+      return;
+    }
 
     // Get marker style based on material category with Google Maps style pin design
     const getMarkerStyle = (category: string) => {
@@ -429,25 +437,44 @@ function MapComponent({
     const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
     const referenceLocation = currentLocation || center || defaultCenter;
 
-    // Add markers for materials with actual location data within radius
-    materials.forEach((material) => {
+    // Get materials within radius
+    const visibleMaterials = materials.filter((material) => {
       // Skip materials without location data
       if (!material.location || !material.location.lat || !material.location.lng) {
-        return;
+        return false;
       }
-      
-      const location = material.location;
       
       // Calculate distance from reference location
       const distance = calculateDistance(
         referenceLocation.lat,
         referenceLocation.lng,
-        location.lat,
-        location.lng
+        material.location.lat,
+        material.location.lng
       );
       
-      // Skip materials outside the selected radius
-      if (distance > selectedRadius) {
+      // Only include materials within the selected radius
+      return distance <= selectedRadius;
+    });
+
+    // Remove markers that are no longer needed
+    const currentMaterialIds = new Set(visibleMaterials.map(m => m.id));
+    markersRef.current = markersRef.current.filter(({ materialId, marker }) => {
+      if (!currentMaterialIds.has(materialId)) {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.removeLayer(marker);
+        }
+        return false;
+      }
+      return true;
+    });
+
+    // Get existing marker IDs
+    const existingMarkerIds = new Set(markersRef.current.map(m => m.materialId));
+
+    // Add markers for new materials
+    visibleMaterials.forEach((material) => {
+      // Skip if marker already exists
+      if (existingMarkerIds.has(material.id)) {
         return;
       }
       
@@ -461,7 +488,7 @@ function MapComponent({
         className: 'custom-material-marker'
       });
       
-      const marker = window.L.marker([location.lat, location.lng], {
+      const marker = window.L.marker([material.location.lat, material.location.lng], {
         icon: customIcon
       }).addTo(mapInstanceRef.current);
 
@@ -585,7 +612,7 @@ function MapComponent({
         className: 'custom-popup'
       });
 
-      markersRef.current.push(marker);
+      markersRef.current.push({ materialId: material.id, marker });
     });
 
     // Global function for requesting materials from popup
