@@ -242,18 +242,18 @@ export function AIAnalysis({
                   <div>
                     <span className="text-gray-600">탄소 절감</span>
                     <div className="font-semibold text-green-600">
-                      {typeof analysis.environmentalImpact.carbonSavings === 'number' 
+                      {analysis.environmentalImpact && typeof analysis.environmentalImpact.carbonSavings === 'number' 
                         ? analysis.environmentalImpact.carbonSavings.toFixed(1) 
-                        : Number(analysis.environmentalImpact.carbonSavings || 0).toFixed(1)
+                        : Number(analysis.environmentalImpact?.carbonSavings || 0).toFixed(1)
                       } kg CO₂
                     </div>
                   </div>
                   <div>
                     <span className="text-gray-600">폐기물 감소</span>
                     <div className="font-semibold text-blue-600">
-                      {typeof analysis.environmentalImpact.wasteReduction === 'number' 
+                      {analysis.environmentalImpact && typeof analysis.environmentalImpact.wasteReduction === 'number' 
                         ? analysis.environmentalImpact.wasteReduction.toFixed(1) 
-                        : Number(analysis.environmentalImpact.wasteReduction || 0).toFixed(1)
+                        : Number(analysis.environmentalImpact?.wasteReduction || 0).toFixed(1)
                       } kg
                     </div>
                   </div>
