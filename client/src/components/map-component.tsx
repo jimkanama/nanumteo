@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, MapPin, Package, Factory, Home, TreePine, Box } from 'lucide-react';
 import type { Material } from '@shared/schema';
 
 interface MapComponentProps {
@@ -14,92 +16,213 @@ export default function MapComponent({
   onMaterialRequest,
   showLegend = true
 }: MapComponentProps) {
-  const mapRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
 
   useEffect(() => {
-    if (!mapRef.current) return;
+    // Simulate loading time
+    const timer = setTimeout(() => setIsLoading(false), 800);
+    return () => clearTimeout(timer);
+  }, []);
 
-    // Initialize map
-    const initializeMap = () => {
-      // Simple map placeholder for now to avoid complex Leaflet integration
-      if (mapRef.current) {
-        mapRef.current.innerHTML = `
-          <div style="
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, #f0f9ff 0%, #e0f2fe 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            border-radius: 8px;
-            border: 2px dashed #0ea5e9;
-          ">
-            <div style="text-align: center; color: #0369a1;">
-              <div style="font-size: 48px; margin-bottom: 16px;">🗺️</div>
-              <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">지도 보기</div>
-              <div style="font-size: 14px;">총 ${materials.length}개의 자재가 있습니다</div>
-            </div>
-          </div>
-        `;
-      }
-      setIsLoading(false);
+  const getCategoryIcon = (category: string) => {
+    const icons = {
+      "토목자재": Factory,
+      "건축자재": Home,
+      "인테리어자재": Package,
+      "조경자재": TreePine,
+      "기타": Box,
     };
+    return icons[category as keyof typeof icons] || Box;
+  };
 
-    setTimeout(initializeMap, 500);
-  }, [materials]);
+  const getCategoryColor = (category: string) => {
+    const colors = {
+      "토목자재": "bg-blue-600",
+      "건축자재": "bg-gray-600", 
+      "인테리어자재": "bg-orange-500",
+      "조경자재": "bg-green-600",
+      "기타": "bg-slate-500",
+    };
+    return colors[category as keyof typeof colors] || "bg-slate-500";
+  };
+
+  const getConditionText = (condition: string) => {
+    const texts = {
+      "new": "새제품",
+      "used": "사용감",
+      "repair_needed": "재가공 필요",
+    };
+    return texts[condition as keyof typeof texts] || condition;
+  };
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <span className="ml-2 text-slate-600">지도 로딩 중...</span>
+      <div className="w-full h-full flex items-center justify-center bg-slate-50 rounded-lg">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-slate-600 font-medium">지도 로딩 중...</p>
+          <p className="text-sm text-slate-500">자재 위치를 불러오고 있습니다</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full relative">
-      <div ref={mapRef} className="w-full h-full" />
-      
+    <div className="w-full h-full relative bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg overflow-hidden">
+      {/* Map Grid Background */}
+      <div 
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `
+            linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+          `,
+          backgroundSize: '50px 50px'
+        }}
+      />
+
+      {/* Material Markers */}
+      <div className="absolute inset-0 p-8">
+        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 h-full">
+          {materials.map((material, index) => {
+            const Icon = getCategoryIcon(material.category);
+            const colorClass = getCategoryColor(material.category);
+            
+            return (
+              <div
+                key={material.id}
+                className="relative group cursor-pointer transform transition-all duration-200 hover:scale-110"
+                style={{
+                  gridColumn: `${(index % 5) + 1}`,
+                  gridRow: `${Math.floor(index / 5) + 1}`,
+                }}
+                onClick={() => setSelectedMaterial(material)}
+              >
+                {/* Material Marker */}
+                <div className={`
+                  ${colorClass} 
+                  w-12 h-12 rounded-full 
+                  flex items-center justify-center 
+                  shadow-lg border-2 border-white
+                  group-hover:shadow-xl
+                  transition-all duration-200
+                `}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                
+                {/* Hover Tooltip */}
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                  <div className="bg-gray-900 text-white text-xs rounded-lg py-2 px-3 whitespace-nowrap">
+                    <div className="font-medium">{material.name || material.title}</div>
+                    <div className="text-gray-300">{material.category}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Legend */}
       {showLegend && (
-        <div className="absolute top-4 right-4 bg-white p-4 rounded-lg shadow-md border z-10">
-          <h4 className="font-semibold text-sm mb-3">범례</h4>
+        <div className="absolute top-4 right-4 bg-white p-4 rounded-lg shadow-lg border z-20">
+          <h4 className="font-semibold text-sm mb-3 text-gray-800">자재 분류</h4>
           <div className="space-y-2 text-xs">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-              <span>토목자재</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-gray-600 rounded-full"></div>
-              <span>건축자재</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
-              <span>인테리어자재</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-              <span>조경자재</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-slate-500 rounded-full"></div>
-              <span>기타</span>
-            </div>
+            {[
+              { category: "토목자재", icon: Factory },
+              { category: "건축자재", icon: Home },
+              { category: "인테리어자재", icon: Package },
+              { category: "조경자재", icon: TreePine },
+              { category: "기타", icon: Box },
+            ].map(({ category, icon: Icon }) => (
+              <div key={category} className="flex items-center gap-2">
+                <div className={`w-4 h-4 ${getCategoryColor(category)} rounded-full flex items-center justify-center`}>
+                  <Icon className="w-2.5 h-2.5 text-white" />
+                </div>
+                <span className="text-gray-700">{category}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 pt-3 border-t text-xs text-gray-500">
+            총 {materials.length}개 자재
           </div>
         </div>
       )}
-      
-      {materials.length > 0 && onMaterialRequest && (
-        <div className="absolute bottom-4 left-4 bg-white p-3 rounded-lg shadow-md border z-10">
-          <Button 
-            onClick={() => onMaterialRequest(materials[0].id)}
-            size="sm"
-            className="text-xs"
-          >
-            자재 요청
-          </Button>
+
+      {/* Material Info Panel */}
+      {selectedMaterial && (
+        <div className="absolute top-4 left-4 z-20">
+          <Card className="w-80 shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-800 mb-1">
+                    {selectedMaterial.name || selectedMaterial.title}
+                  </h3>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge className={`${getCategoryColor(selectedMaterial.category)} text-white text-xs`}>
+                      {selectedMaterial.category}
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      {getConditionText(selectedMaterial.condition)}
+                    </Badge>
+                  </div>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => setSelectedMaterial(null)}
+                  className="h-6 w-6 p-0"
+                >
+                  ×
+                </Button>
+              </div>
+              
+              <div className="space-y-2 text-sm mb-4">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">수량:</span>
+                  <span className="font-medium">{selectedMaterial.quantity}{selectedMaterial.unit || '개'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">규격:</span>
+                  <span className="font-medium">{selectedMaterial.weight}kg</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">탄소절감:</span>
+                  <span className="font-medium text-green-600">+{selectedMaterial.points}P</span>
+                </div>
+              </div>
+
+              {selectedMaterial.description && (
+                <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                  {selectedMaterial.description}
+                </p>
+              )}
+              
+              {onMaterialRequest && (
+                <Button 
+                  onClick={() => onMaterialRequest(selectedMaterial.id)}
+                  className="w-full"
+                  size="sm"
+                >
+                  <MapPin className="w-4 h-4 mr-2" />
+                  자재 요청하기
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {materials.length === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center text-gray-500">
+            <MapPin className="w-16 h-16 mx-auto mb-4 opacity-50" />
+            <h3 className="text-lg font-medium mb-2">표시할 자재가 없습니다</h3>
+            <p className="text-sm">검색 조건을 변경해보세요</p>
+          </div>
         </div>
       )}
     </div>
