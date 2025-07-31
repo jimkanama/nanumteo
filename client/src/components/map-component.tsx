@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Minus, Navigation, MapPin, Loader2, Locate, Calendar, Package } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Minus, Navigation, MapPin, Loader2, Locate, Calendar, Package, Info, HandHeart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/currency";
 import type { Material } from "@shared/schema";
@@ -13,6 +14,7 @@ declare global {
   interface Window {
     L: any;
     requestMaterial?: (materialId: string) => void;
+    showMaterialDetails?: (materialId: string) => void;
   }
 }
 
@@ -33,6 +35,7 @@ export default function MapComponent({
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [detailModalMaterial, setDetailModalMaterial] = useState<Material | null>(null);
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [selectedRadius, setSelectedRadius] = useState(radius);
@@ -42,7 +45,7 @@ export default function MapComponent({
   const currentLocationMarkerRef = useRef<any>(null);
   const { toast } = useToast();
 
-  // Setup global function for material request from popup
+  // Setup global functions for material request and detail view from popup
   useEffect(() => {
     window.requestMaterial = (materialId: string) => {
       const material = materials.find(m => m.id === materialId);
@@ -54,9 +57,17 @@ export default function MapComponent({
         });
       }
     };
+
+    window.showMaterialDetails = (materialId: string) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        setDetailModalMaterial(material);
+      }
+    };
     
     return () => {
       delete window.requestMaterial;
+      delete window.showMaterialDetails;
     };
   }, [materials, onMaterialSelect, toast]);
 
@@ -562,6 +573,46 @@ export default function MapComponent({
             animation: bounceIn 0.5s ease-out 0.3s both;
           }
           
+          .popup-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+          }
+          
+          .popup-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+          }
+          
+          .popup-btn-primary {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+          }
+          
+          .popup-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+          }
+          
+          .popup-btn-secondary {
+            background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+          }
+          
+          .popup-btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.4);
+          }
+          
           .stat-item {
             transition: all 0.2s ease;
           }
@@ -604,27 +655,22 @@ export default function MapComponent({
 
           
           
-          <div style="margin-top: 12px;">
+          <div class="popup-buttons" style="margin-top: 12px;">
             <button 
               onclick="window.requestMaterial && window.requestMaterial('${material.id}')" 
-              class="request-button"
-              style="
-                width: 100%; 
-                padding: 10px 16px; 
-                border: none; 
-                border-radius: 8px; 
-                color: white; 
-                font-weight: 600; 
-                font-size: 14px; 
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-              "
+              class="popup-btn popup-btn-primary"
+              style="display: flex; align-items: center; justify-content: center; gap: 4px;"
             >
-              <span style="font-size: 16px;">🤝</span>
-              나눔 요청하기
+              <span style="font-size: 14px;">🤝</span>
+              나눔요청하기
+            </button>
+            <button 
+              onclick="window.showMaterialDetails && window.showMaterialDetails('${material.id}')" 
+              class="popup-btn popup-btn-secondary"
+              style="display: flex; align-items: center; justify-content: center; gap: 4px;"
+            >
+              <span style="font-size: 14px;">ℹ️</span>
+              상세정보
             </button>
           </div>
           </div>
@@ -1181,6 +1227,166 @@ export default function MapComponent({
           </div>
         </div>
       )}
+
+      {/* 상세정보 모달 */}
+      <Dialog open={!!detailModalMaterial} onOpenChange={() => setDetailModalMaterial(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Package className="w-5 h-5" />
+              자재 상세정보
+            </DialogTitle>
+          </DialogHeader>
+          
+          {detailModalMaterial && (
+            <div className="space-y-6">
+              {/* 기본 정보 */}
+              <div className="space-y-4">
+                <h3 className="text-xl font-bold text-gray-900">{detailModalMaterial.title}</h3>
+                
+                <div className="flex flex-wrap gap-2">
+                  <Badge 
+                    variant={detailModalMaterial.condition === 'new' ? 'default' : detailModalMaterial.condition === 'used' ? 'secondary' : 'destructive'}
+                  >
+                    {detailModalMaterial.condition === 'new' ? '새 제품' : detailModalMaterial.condition === 'used' ? '사용감 있음' : '폐자재'}
+                  </Badge>
+                  <Badge variant="outline">{detailModalMaterial.category}</Badge>
+                  {detailModalMaterial.carbonSavings && (
+                    <Badge variant="default" className="bg-green-600">
+                      🌱 {detailModalMaterial.carbonSavings}kg CO₂ 절약
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* 위치 정보 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <MapPin className="w-4 h-4" />
+                    위치 정보
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-600">
+                    📍 {detailModalMaterial.location?.address || '위치 정보 없음'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* 상세 스펙 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">상세 스펙</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <span className="text-sm font-medium text-gray-500">무게</span>
+                      <p className="text-base font-semibold">{detailModalMaterial.weight}kg</p>
+                    </div>
+                    <div>
+                      <span className="text-sm font-medium text-gray-500">수량</span>
+                      <p className="text-base font-semibold">{detailModalMaterial.volume}개</p>
+                    </div>
+                  </div>
+                  
+                  {detailModalMaterial.description && (
+                    <div>
+                      <span className="text-sm font-medium text-gray-500">설명</span>
+                      <p className="text-sm text-gray-700 mt-1">{detailModalMaterial.description}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* AI 분석 결과 */}
+              {detailModalMaterial.aiAnalysis && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">AI 분석 결과</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {detailModalMaterial.aiAnalysis.recyclingMethods && (
+                        <div>
+                          <span className="text-sm font-medium text-gray-500">재활용 방법</span>
+                          <ul className="text-sm text-gray-700 mt-1 space-y-1">
+                            {detailModalMaterial.aiAnalysis.recyclingMethods.map((method, index) => (
+                              <li key={index} className="flex items-start gap-2">
+                                <span className="text-green-600 mt-0.5">•</span>
+                                {method}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {detailModalMaterial.aiAnalysis.environmentalImpact && (
+                        <div>
+                          <span className="text-sm font-medium text-gray-500">환경 영향</span>
+                          <p className="text-sm text-gray-700 mt-1">{detailModalMaterial.aiAnalysis.environmentalImpact}</p>
+                        </div>
+                      )}
+                      
+                      {detailModalMaterial.aiAnalysis.suggestions && (
+                        <div>
+                          <span className="text-sm font-medium text-gray-500">제안사항</span>
+                          <p className="text-sm text-gray-700 mt-1">{detailModalMaterial.aiAnalysis.suggestions}</p>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* 등록 정보 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">등록 정보</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span>등록일: {detailModalMaterial.createdAt ? new Date(detailModalMaterial.createdAt).toLocaleDateString('ko-KR') : '날짜 없음'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 text-center">🌱</span>
+                      <span>적립 포인트: {detailModalMaterial.points}P</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* 액션 버튼 */}
+              <div className="flex gap-3">
+                <Button 
+                  onClick={() => {
+                    onMaterialSelect?.(detailModalMaterial);
+                    setDetailModalMaterial(null);
+                    toast({
+                      title: "나눔 요청",
+                      description: `${detailModalMaterial.title}에 대한 나눔 요청을 처리합니다.`,
+                    });
+                  }}
+                  className="flex-1"
+                >
+                  <HandHeart className="w-4 h-4 mr-2" />
+                  나눔 요청하기
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setDetailModalMaterial(null)}
+                  className="flex-1"
+                >
+                  닫기
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
