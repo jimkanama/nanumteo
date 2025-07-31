@@ -267,8 +267,8 @@ export default function UploadForm() {
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
       userId: user.id, // Add current user ID
-      weight: parseFloat(data.weight.toString()), // Convert to number for API
-      volume: parseFloat(data.volume.toString()), // Convert to number for API
+      weight: data.weight.toString(), // Keep as string for database
+      volume: data.volume.toString(), // Keep as string for database
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     
