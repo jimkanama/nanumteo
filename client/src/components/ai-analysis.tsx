@@ -37,6 +37,7 @@ export function AIAnalysis({
   onAnalysisComplete 
 }: AIAnalysisProps) {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isGettingRecommendations, setIsGettingRecommendations] = useState(false);
   const [analysis, setAnalysis] = useState<AIAnalysisResult | null>(null);
   const { toast } = useToast();
 
@@ -108,7 +109,7 @@ export function AIAnalysis({
       return;
     }
 
-    setIsAnalyzing(true);
+    setIsGettingRecommendations(true);
     try {
       const result = await apiRequest("POST", "/api/materials/recommendations", {
         materialType,
@@ -122,7 +123,7 @@ export function AIAnalysis({
         recommendations: result.recommendations
       } : {
         materialType: materialType || "기타",
-        conditionScore: condition === "새것" ? 9 : condition === "사용감 있음" ? 6 : 3,
+        conditionScore: condition === "new" ? 9 : condition === "used" ? 6 : 3,
         recyclingPotential: 7,
         recommendations: result.recommendations,
         environmentalImpact: {
@@ -144,7 +145,7 @@ export function AIAnalysis({
         variant: "destructive",
       });
     } finally {
-      setIsAnalyzing(false);
+      setIsGettingRecommendations(false);
     }
   };
 
@@ -187,11 +188,11 @@ export function AIAnalysis({
             <Button 
               variant="outline" 
               onClick={getRecommendations}
-              disabled={!materialType || !condition || isAnalyzing}
+              disabled={!materialType || !condition || isAnalyzing || isGettingRecommendations}
               className="flex-1"
             >
               <Lightbulb className="mr-2 h-4 w-4" />
-              재활용 추천
+              {isGettingRecommendations ? "추천 중..." : "재활용 추천"}
             </Button>
           </div>
 

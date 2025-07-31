@@ -32,6 +32,7 @@ const formSchema = insertMaterialSchema.extend({
   volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
   images: z.array(z.string()).optional(),
 }).omit({
+  title: true, // Remove title requirement
   carbonSavings: true,
   points: true,
   userId: true,
@@ -44,6 +45,7 @@ export default function UploadForm() {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
+  const [selectedCondition, setSelectedCondition] = useState("used");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -53,7 +55,6 @@ export default function UploadForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: "",
       description: "",
       category: "",
       condition: "used",
@@ -174,6 +175,7 @@ export default function UploadForm() {
 
     const materialData = {
       ...data,
+      title: `${data.category} 자재`, // Auto-generate title based on category
       images: uploadedImages,
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
@@ -259,17 +261,6 @@ export default function UploadForm() {
           <div>
             <h3 className="text-lg font-semibold mb-4">자재 정보 입력</h3>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div>
-                <Label htmlFor="title">제목 *</Label>
-                <Input
-                  id="title"
-                  placeholder="예: 고급 원목 자재"
-                  {...form.register("title")}
-                />
-                {form.formState.errors.title && (
-                  <p className="text-sm text-red-500">{form.formState.errors.title.message}</p>
-                )}
-              </div>
 
               <div>
                 <Label htmlFor="category">자재 종류 *</Label>
@@ -322,18 +313,33 @@ export default function UploadForm() {
                 <Label>자재 상태 *</Label>
                 <RadioGroup
                   defaultValue="used"
-                  onValueChange={(value) => form.setValue("condition", value)}
+                  onValueChange={(value) => {
+                    form.setValue("condition", value);
+                    setSelectedCondition(value);
+                  }}
                   className="grid grid-cols-3 gap-2 mt-2"
                 >
-                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
+                    selectedCondition === "new" 
+                      ? "border-primary bg-primary/10 text-primary" 
+                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
+                  }`}>
                     <RadioGroupItem value="new" id="new" className="sr-only" />
                     <Label htmlFor="new" className="text-sm font-medium cursor-pointer">새 제품</Label>
                   </div>
-                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
+                    selectedCondition === "used" 
+                      ? "border-primary bg-primary/10 text-primary" 
+                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
+                  }`}>
                     <RadioGroupItem value="used" id="used" className="sr-only" />
                     <Label htmlFor="used" className="text-sm font-medium cursor-pointer">사용감 있음</Label>
                   </div>
-                  <div className="flex items-center justify-center p-3 border border-slate-300 rounded-lg hover:border-primary hover:bg-primary/5 cursor-pointer">
+                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
+                    selectedCondition === "waste" 
+                      ? "border-primary bg-primary/10 text-primary" 
+                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
+                  }`}>
                     <RadioGroupItem value="waste" id="waste" className="sr-only" />
                     <Label htmlFor="waste" className="text-sm font-medium cursor-pointer">폐자재</Label>
                   </div>
