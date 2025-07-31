@@ -160,10 +160,14 @@ export default function UploadForm() {
     const materialData = {
       ...data,
       images: uploadedImages,
-      carbonSavings,
+      carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
+      weight: Number(data.weight), // Ensure it's a number
+      volume: Number(data.volume), // Ensure it's a number
+      aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
 
+    console.log("Submitting material data:", materialData); // Debug log
     createMaterialMutation.mutate(materialData);
   };
 
@@ -397,9 +401,35 @@ export default function UploadForm() {
                 type="submit"
                 className="w-full bg-primary text-white hover:bg-green-600"
                 disabled={createMaterialMutation.isPending}
+                onClick={() => {
+                  // Debug form errors
+                  const errors = form.formState.errors;
+                  if (Object.keys(errors).length > 0) {
+                    console.log("Form validation errors:", errors);
+                    toast({
+                      title: "입력 확인 필요",
+                      description: "필수 항목을 모두 입력해주세요.",
+                      variant: "destructive",
+                    });
+                  }
+                }}
               >
                 {createMaterialMutation.isPending ? "등록 중..." : "나눔 등록하기"}
               </Button>
+              
+              {/* Display form errors for debugging */}
+              {Object.keys(form.formState.errors).length > 0 && (
+                <div className="bg-red-50 p-4 rounded-lg">
+                  <h4 className="text-red-800 font-medium mb-2">입력 오류:</h4>
+                  <ul className="text-red-700 text-sm space-y-1">
+                    {Object.entries(form.formState.errors).map(([key, error]) => (
+                      <li key={key}>
+                        {key}: {error?.message || "필수 항목입니다"}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </form>
           </div>
         </div>
