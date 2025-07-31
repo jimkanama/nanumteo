@@ -56,22 +56,36 @@ export default function SmartSearch({ onSearch, placeholder = "자재명, 카테
   const { data: suggestions = [] } = useQuery<SearchSuggestion[]>({
     queryKey: ["/api/search/suggestions", searchQuery],
     queryFn: async () => {
-      if (!searchQuery.trim()) return [];
-      const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(searchQuery)}`);
-      if (!response.ok) return [];
-      return response.json();
+      try {
+        if (!searchQuery.trim()) return [];
+        const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(searchQuery)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        console.warn("Failed to fetch suggestions:", error);
+        return [];
+      }
     },
     enabled: searchQuery.length > 0,
+    retry: false,
+    staleTime: 30000, // 30 seconds
   });
 
   // Get popular searches
   const { data: popularSearches = [] } = useQuery<string[]>({
     queryKey: ["/api/search/popular"],
     queryFn: async () => {
-      const response = await fetch("/api/search/popular");
-      if (!response.ok) return [];
-      return response.json();
+      try {
+        const response = await fetch("/api/search/popular");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        console.warn("Failed to fetch popular searches:", error);
+        return [];
+      }
     },
+    retry: false,
+    staleTime: 60000, // 60 seconds
   });
 
   // Handle click outside to close suggestions
@@ -87,18 +101,22 @@ export default function SmartSearch({ onSearch, placeholder = "자재명, 카테
   }, []);
 
   const handleSearch = (query: string) => {
-    if (!query.trim()) return;
-    
-    // Add to recent searches
-    const newRecentSearches = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5);
-    setRecentSearches(newRecentSearches);
-    localStorage.setItem("recentSearches", JSON.stringify(newRecentSearches));
-    
-    // Hide suggestions
-    setShowSuggestions(false);
-    
-    // Perform search
-    onSearch(query, selectedFilters);
+    try {
+      if (!query.trim()) return;
+      
+      // Add to recent searches
+      const newRecentSearches = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5);
+      setRecentSearches(newRecentSearches);
+      localStorage.setItem("recentSearches", JSON.stringify(newRecentSearches));
+      
+      // Hide suggestions
+      setShowSuggestions(false);
+      
+      // Perform search
+      onSearch(query, selectedFilters);
+    } catch (error) {
+      console.error("Search error:", error);
+    }
   };
 
   const handleSuggestionClick = (suggestion: SearchSuggestion) => {
