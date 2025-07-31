@@ -168,7 +168,7 @@ export default function MyPage() {
   });
 
   const handleEditMaterial = (materialId: string) => {
-    window.location.href = `/upload?edit=${materialId}`;
+    window.location.href = `/edit-material?id=${materialId}`;
   };
 
   const handleDeleteMaterial = (materialId: string) => {

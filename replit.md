@@ -110,6 +110,18 @@ Preferred communication style: Simple, everyday language.
 - ✅ Platform-wide statistics integration for comparative analysis
 - ✅ Enhanced user experience with reduced navigation complexity
 
+### Dedicated Material Edit Page (Completed 2025-07-31)
+- ✅ Created separate edit-material.tsx page for dedicated material editing
+- ✅ Individual material editing accessible from My Page > Materials > Edit button
+- ✅ Comprehensive form with all material fields: name, category, condition, quantity, description, specifications
+- ✅ Location and contact information fields for pickup coordination
+- ✅ Custom material name input for "기타" (Others) category
+- ✅ Full validation with error handling and user feedback
+- ✅ Material status display showing current active state
+- ✅ Server-side API endpoints for individual material retrieval and updates
+- ✅ Proper authorization checks ensuring users can only edit their own materials
+- ✅ Integrated with existing material management workflow
+
 ### Administrator Role System (Completed 2025-07-30)
 - ✅ Extended user type enum to include 'admin' role alongside 'donor' and 'beneficiary'
 - ✅ Comprehensive admin dashboard (/admin) with tabbed interface for different management areas
