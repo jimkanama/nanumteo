@@ -25,6 +25,21 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { toast } = useToast();
 
+  const form = useForm<UserRegistration>({
+    resolver: zodResolver(userRegistrationSchema),
+    defaultValues: {
+      name: "",
+      username: "",
+      email: "",
+      nickname: "",
+      password: "",
+      confirmPassword: "",
+      phone: "",
+      address: "",
+      userType: "beneficiary",
+    },
+  });
+
   // 비밀번호 유효성 검사 함수
   const validatePassword = (password: string) => {
     const hasLetter = /[a-zA-Z]/.test(password);
@@ -41,21 +56,6 @@ export default function Register() {
 
   const passwordValue = form.watch("password") || "";
   const passwordValidation = validatePassword(passwordValue);
-
-  const form = useForm<UserRegistration>({
-    resolver: zodResolver(userRegistrationSchema),
-    defaultValues: {
-      name: "",
-      username: "",
-      email: "",
-      nickname: "",
-      password: "",
-      confirmPassword: "",
-      phone: "",
-      address: "",
-      userType: "beneficiary",
-    },
-  });
 
   const registerMutation = useMutation({
     mutationFn: async (data: UserRegistration) => {
