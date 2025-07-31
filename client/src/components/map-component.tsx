@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, MapPin, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -64,7 +64,7 @@ function MapComponent({
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
-  const markersRef = useRef<{materialId: string, marker: any}[]>([]);
+  const markersMapRef = useRef<Map<string, any>>(new Map()); // Use Map to track markers by ID
   const radiusCircleRef = useRef<any>(null);
   const currentLocationMarkerRef = useRef<any>(null);
   const [selectedRadius, setSelectedRadius] = useState(radius);
@@ -317,12 +317,12 @@ function MapComponent({
 
     return () => {
       // Clean up markers
-      markersRef.current.forEach(markerData => {
-        if (mapInstanceRef.current && markerData?.marker) {
-          mapInstanceRef.current.removeLayer(markerData.marker);
+      markersMapRef.current.forEach((marker) => {
+        if (mapInstanceRef.current && marker) {
+          mapInstanceRef.current.removeLayer(marker);
         }
       });
-      markersRef.current = [];
+      markersMapRef.current.clear();
       
       // Clean up current location marker
       if (currentLocationMarkerRef.current && mapInstanceRef.current) {
@@ -345,21 +345,9 @@ function MapComponent({
     updateRadiusCircle(locationToUse, selectedRadius);
   }, [radius, currentLocation, center, selectedRadius]);
 
-  // Update materials markers efficiently - prevent flickering
-  useEffect(() => {
-    if (!mapInstanceRef.current || !window.L || !materials.length) return;
-
-    // Create serialized representation of current state for comparison
-    const currentStateKey = JSON.stringify({
-      materials: materials.map(m => ({ id: m.id, lat: m.location?.lat, lng: m.location?.lng })),
-      radius: selectedRadius,
-      center: currentLocation || center
-    });
-
-    // Skip update if state hasn't changed
-    if (markersRef.current.length > 0 && markersRef.current.stateKey === currentStateKey) {
-      return;
-    }
+  // Stable marker update function - NO FLICKERING
+  const updateMarkers = useCallback(() => {
+    if (!mapInstanceRef.current || !window.L) return;
 
     // Calculate distance function
     const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
@@ -380,7 +368,7 @@ function MapComponent({
     // Get materials within radius
     const visibleMaterials = materials.filter((material) => {
       // Skip materials without location data
-      if (!material.location || !material.location.lat || !material.location.lng) {
+      if (!material.location || typeof material.location.lat !== 'number' || typeof material.location.lng !== 'number') {
         return false;
       }
       
@@ -396,118 +384,90 @@ function MapComponent({
       return distance <= selectedRadius;
     });
 
-    // Only proceed if materials changed or new materials are available
+    // Get current visible material IDs
     const visibleMaterialIds = new Set(visibleMaterials.map(m => m.id));
-    const existingMaterialIds = new Set(markersRef.current.map(m => m.materialId));
+    const currentMarkerIds = new Set(markersMapRef.current.keys());
 
-    // Check if we need to update
-    const needsUpdate = 
-      visibleMaterialIds.size !== existingMaterialIds.size ||
-      !Array.from(visibleMaterialIds).every(id => existingMaterialIds.has(id));
-
-    if (!needsUpdate) {
-      return;
-    }
-
-    // Batch marker operations to prevent flickering
-    const markersToRemove = [];
-    const markersToAdd = [];
-
-    // Identify markers to remove
-    for (const { materialId, marker } of markersRef.current) {
+    // Remove markers that are no longer visible
+    for (const materialId of currentMarkerIds) {
       if (!visibleMaterialIds.has(materialId)) {
-        markersToRemove.push({ materialId, marker });
+        const marker = markersMapRef.current.get(materialId);
+        if (marker && mapInstanceRef.current) {
+          mapInstanceRef.current.removeLayer(marker);
+        }
+        markersMapRef.current.delete(materialId);
       }
     }
 
-    // Identify materials that need new markers
+    // Add new markers only for materials that don't already have markers
     for (const material of visibleMaterials) {
-      if (!existingMaterialIds.has(material.id)) {
-        markersToAdd.push(material);
+      if (!markersMapRef.current.has(material.id)) {
+        const markerStyle = getMarkerStyle(material.category);
+        
+        // Create custom marker with Google Maps style pin design
+        const customIcon = window.L.divIcon({
+          html: markerStyle.html,
+          iconSize: [32, 44],
+          iconAnchor: [16, 42],
+          className: 'custom-material-marker'
+        });
+        
+        const marker = window.L.marker([material.location!.lat, material.location!.lng], {
+          icon: customIcon
+        }).addTo(mapInstanceRef.current);
+
+        // Create popup content
+        const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 미상';
+        const displayName = material.category === '기타' && material.customMaterialName 
+          ? material.customMaterialName 
+          : material.name;
+
+        const popupContent = `
+          <div style="min-width: 250px; font-family: system-ui;">
+            <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px;">
+              <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${displayName}</h3>
+              <div style="margin-top: 4px;">
+                <span style="background: ${markerStyle.color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                  ${material.category}
+                </span>
+              </div>
+            </div>
+            <div style="space-y: 4px; font-size: 14px; color: #374151;">
+              <div style="margin-bottom: 4px;">
+                <span style="font-weight: 500;">상태:</span> ${material.condition}
+              </div>
+              <div style="margin-bottom: 4px;">
+                <span style="font-weight: 500;">수량:</span> ${material.quantity}${material.unit}
+              </div>
+              <div style="margin-bottom: 4px;">
+                <span style="font-weight: 500;">탄소 절약:</span> ${typeof material.carbonSavings === 'number' ? material.carbonSavings.toFixed(1) : '0.0'}kg CO₂
+              </div>
+              <div style="margin-bottom: 4px;">
+                <span style="font-weight: 500;">등록일:</span> ${createdDate}
+              </div>
+            </div>
+            <div style="margin-top: 12px; text-align: center;">
+              <button 
+                onclick="window.requestMaterial('${material.id}')"
+                style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%;"
+                onmouseover="this.style.background='#2563eb'"
+                onmouseout="this.style.background='#3b82f6'"
+              >
+                나눔 요청하기
+              </button>
+            </div>
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent, {
+          maxWidth: 300,
+          className: 'custom-popup'
+        });
+
+        // Store marker in our map
+        markersMapRef.current.set(material.id, marker);
       }
     }
-
-    // Remove old markers
-    markersToRemove.forEach(({ materialId, marker }) => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.removeLayer(marker);
-      }
-    });
-
-    // Update markers reference
-    markersRef.current = markersRef.current.filter(
-      ({ materialId }) => visibleMaterialIds.has(materialId)
-    );
-
-    // Add new markers
-    markersToAdd.forEach((material) => {
-      const markerStyle = getMarkerStyle(material.category);
-      
-      // Create custom marker with Google Maps style pin design
-      const customIcon = window.L.divIcon({
-        html: markerStyle.html,
-        iconSize: [32, 44],
-        iconAnchor: [16, 42],
-        className: 'custom-material-marker'
-      });
-      
-      const marker = window.L.marker([material.location!.lat, material.location!.lng], {
-        icon: customIcon
-      }).addTo(mapInstanceRef.current);
-
-      // Create popup content
-      const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 미상';
-      const displayName = material.category === '기타' && material.customMaterialName 
-        ? material.customMaterialName 
-        : material.name;
-
-      const popupContent = `
-        <div style="min-width: 250px; font-family: system-ui;">
-          <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px;">
-            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${displayName}</h3>
-            <div style="margin-top: 4px;">
-              <span style="background: ${markerStyle.color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">
-                ${material.category}
-              </span>
-            </div>
-          </div>
-          <div style="space-y: 4px; font-size: 14px; color: #374151;">
-            <div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">상태:</span> ${material.condition}
-            </div>
-            <div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">수량:</span> ${material.quantity}${material.unit}
-            </div>
-            <div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">탄소 절약:</span> ${typeof material.carbonSavings === 'number' ? material.carbonSavings.toFixed(1) : '0.0'}kg CO₂
-            </div>
-            <div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">등록일:</span> ${createdDate}
-            </div>
-          </div>
-          <div style="margin-top: 12px; text-align: center;">
-            <button 
-              onclick="window.requestMaterial('${material.id}')"
-              style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%;"
-              onmouseover="this.style.background='#2563eb'"
-              onmouseout="this.style.background='#3b82f6'"
-            >
-              나눔 요청하기
-            </button>
-          </div>
-        </div>
-      `;
-      
-      marker.bindPopup(popupContent, {
-        maxWidth: 300,
-        className: 'custom-popup'
-      });
-
-      markersRef.current.push({ materialId: material.id, marker });
-    });
-
-    // Store state key to prevent unnecessary re-renders
-    markersRef.current.stateKey = currentStateKey;
 
     // Global function for requesting materials from popup
     window.requestMaterial = (materialId: string) => {
@@ -529,6 +489,11 @@ function MapComponent({
     };
 
   }, [materials, selectedRadius, currentLocation, center, user]);
+
+  // Use effect with proper dependencies for marker updates
+  useEffect(() => {
+    updateMarkers();
+  }, [updateMarkers]);
 
   if (!window.L) {
     return (
