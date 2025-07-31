@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { AIAnalysis } from "@/components/ai-analysis";
+
 
 const materialCategories = [
   { value: "토목자재", label: "토목자재" },
@@ -48,7 +48,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
-  const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
+
   const [selectedCondition, setSelectedCondition] = useState("used");
   const [selectedCategory, setSelectedCategory] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -480,7 +480,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="weight">무게 (kg) *</Label>
+                  <Label htmlFor="weight">규격 (kg) *</Label>
                   <Input
                     id="weight"
                     type="number"
@@ -492,7 +492,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="volume">수량 (개) *</Label>
+                  <Label htmlFor="volume">수량 (빠렛트) *</Label>
                   <Input
                     id="volume"
                     type="number"
@@ -573,32 +573,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                 </div>
               </div>
 
-              {/* AI Analysis Section */}
-              <AIAnalysis
-                imageFile={imageFiles[0]}
-                materialType={form.watch("category")}
-                condition={form.watch("condition")}
-                weight={form.watch("weight")}
-                volume={form.watch("volume")}
-                onAnalysisComplete={(analysis) => {
-                  setAiAnalysisResult(analysis);
-                  // Auto-update form with AI suggestions if category is not set
-                  if (!form.watch("category") && analysis.materialType) {
-                    const categoryMapping: Record<string, string> = {
-                      "목재": "목재",
-                      "철근": "철근/철골",
-                      "철골": "철근/철골",
-                      "벽돌": "벽돌/블록",
-                      "블록": "벽돌/블록",
-                      "타일": "타일/석재",
-                      "석재": "타일/석재",
-                      "보온재": "보온재",
-                    };
-                    const mappedCategory = categoryMapping[analysis.materialType] || "기타";
-                    form.setValue("category", mappedCategory);
-                  }
-                }}
-              />
+
 
               {/* Carbon Impact Preview */}
               <div className="eco-light-bg p-4 rounded-lg">

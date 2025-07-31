@@ -21,7 +21,7 @@ export default function Upload() {
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h1 className="text-3xl font-bold text-slate-800 mb-4">
-                {isEditMode ? "폐자재 수정하기" : "폐자재 나눔하기"}
+                {isEditMode ? "자재 수정하기" : "자재 나눔하기"}
               </h1>
               <p className="text-xl text-slate-600">
                 {isEditMode 

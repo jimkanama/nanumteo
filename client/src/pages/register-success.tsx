@@ -15,7 +15,7 @@ export default function RegisterSuccess() {
           <CardDescription className="text-lg">
             나눔터에 성공적으로 가입하셨습니다.
             <br />
-            이제 건설 폐자재 나눔에 참여하실 수 있습니다.
+            이제 건설 자재 나눔에 참여하실 수 있습니다.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -23,7 +23,7 @@ export default function RegisterSuccess() {
             <h3 className="font-semibold text-green-800 mb-2">다음 단계:</h3>
             <ul className="text-sm text-green-700 space-y-1">
               <li>• 로그인하여 개인 대시보드 확인</li>
-              <li>• 폐자재 등록 또는 찾기</li>
+              <li>• 자재 등록 또는 찾기</li>
               <li>• 탄소 포인트 적립 시작</li>
             </ul>
           </div>

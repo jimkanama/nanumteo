@@ -122,7 +122,7 @@ export default function SearchPage() {
           <section className="bg-white py-8 border-b">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-8">
-                <h1 className="text-3xl font-bold text-slate-800 mb-4">폐자재 찾기</h1>
+                <h1 className="text-3xl font-bold text-slate-800 mb-4">자재 찾기</h1>
                 <p className="text-xl text-slate-600">필요한 건설 자재를 가까운 거리에서 찾아보세요</p>
               </div>
 

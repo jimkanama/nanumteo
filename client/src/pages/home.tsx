@@ -274,7 +274,7 @@ export default function Home() {
                     포함 정보
                   </div>
                   <div className="text-sm font-medium">
-                    무게 • 수량 • 종류 • 상태
+                    규격 • 수량 • 종류 • 상태
                   </div>
                 </div>
               </div>

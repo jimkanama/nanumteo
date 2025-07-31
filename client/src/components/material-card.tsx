@@ -103,12 +103,12 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
         
         <div className="grid grid-cols-3 gap-3 text-sm mb-4">
           <div className="text-center">
-            <div className="text-slate-500">무게</div>
+            <div className="text-slate-500">규격</div>
             <div className="font-medium">{material.weight}kg</div>
           </div>
           <div className="text-center">
-            <div className="text-slate-500">부피</div>
-            <div className="font-medium">{material.volume}m³</div>
+            <div className="text-slate-500">수량</div>
+            <div className="font-medium">{material.volume}빠렛트</div>
           </div>
           <div className="text-center">
             <div className="text-slate-500">상태</div>
