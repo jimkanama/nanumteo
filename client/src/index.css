@@ -159,6 +159,40 @@
   .material-popup .leaflet-popup-tip {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
+
+  /* 팝업 가시성 보장 - 높은 z-index */
+  .high-z-index.leaflet-popup {
+    z-index: 10000 !important;
+  }
+  
+  .high-z-index .leaflet-popup-content-wrapper {
+    z-index: 10001 !important;
+    position: relative;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25) !important;
+    border-radius: 12px;
+  }
+  
+  .high-z-index .leaflet-popup-tip {
+    z-index: 10000 !important;
+  }
+
+  /* 커스텀 팝업 스타일 */
+  .custom-popup.leaflet-popup {
+    z-index: 10000 !important;
+  }
+  
+  .custom-popup .leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    border: none;
+    background: white;
+  }
+  
+  .custom-popup .leaflet-popup-tip {
+    background: white;
+    border: none;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+  }
   
   /* Animated Map Popup Styles */
   .animated-material-popup {

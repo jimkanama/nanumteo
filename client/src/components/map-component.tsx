@@ -247,6 +247,15 @@ function MapComponent({
         [material.id]: { distance: routeData.distance, cost }
       }));
 
+      // Update marker popup with new transport info after calculation
+      const existingMarker = markersMapRef.current.get(material.id);
+      if (existingMarker) {
+        // Force update by triggering marker update
+        setTimeout(() => {
+          updateMarkers();
+        }, 100);
+      }
+
       // Draw route line on map
       if (routeData.geometry && window.L && mapInstanceRef.current) {
         // Remove existing route line for this material
@@ -255,13 +264,13 @@ function MapComponent({
           mapInstanceRef.current.removeLayer(existingLine);
         }
 
-        // Add new route line
+        // Add new route line with solid thick red line
         const routeLine = window.L.geoJSON(routeData.geometry, {
           style: {
-            color: '#ef4444',
-            weight: 3,
-            opacity: 0.8,
-            dashArray: '10, 10'
+            color: '#dc2626',
+            weight: 4,
+            opacity: 0.9,
+            dashArray: null // Remove dashes for solid line
           }
         }).addTo(mapInstanceRef.current);
 
@@ -562,8 +571,14 @@ function MapComponent({
               ? material.customMaterialName 
               : material.name;
 
+            // Get transport cost info for this material
+            const transportInfo = transportCosts[material.id];
+            const transportButtonText = transportInfo 
+              ? `운반비: ${transportInfo.cost.toLocaleString()}원`
+              : '운반비 계산';
+
             const popupContent = `
-              <div style="min-width: 250px; font-family: system-ui;">
+              <div style="min-width: 280px; max-width: 350px; font-family: system-ui; position: relative; z-index: 9999;">
                 <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px;">
                   <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${displayName}</h3>
                   <div style="margin-top: 4px;">
@@ -585,31 +600,34 @@ function MapComponent({
                   <div style="margin-bottom: 4px;">
                     <span style="font-weight: 500;">등록일:</span> ${createdDate}
                   </div>
+                  ${transportInfo ? `<div style="margin-bottom: 4px; color: #16a34a; font-weight: 500;">
+                    거리: ${transportInfo.distance.toFixed(1)}km
+                  </div>` : ''}
                 </div>
                 <div style="margin-top: 12px; display: flex; gap: 8px;">
                   <button 
                     onclick="window.requestMaterial('${material.id}')"
-                    style="background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
-                    onmouseover="this.style.background='#2563eb'"
-                    onmouseout="this.style.background='#3b82f6'"
+                    style="background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"
+                    onmouseover="this.style.background='#2563eb'; this.style.transform='translateY(-1px)'"
+                    onmouseout="this.style.background='#3b82f6'; this.style.transform='translateY(0)'"
                   >
                     나눔 요청
                   </button>
                   <button 
                     onclick="window.calculateTransport('${material.id}')"
-                    style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
-                    onmouseover="this.style.background='#15803d'"
-                    onmouseout="this.style.background='#16a34a'"
+                    style="background: ${transportInfo ? '#059669' : '#16a34a'}; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"
+                    onmouseover="this.style.background='${transportInfo ? '#047857' : '#15803d'}'; this.style.transform='translateY(-1px)'"
+                    onmouseout="this.style.background='${transportInfo ? '#059669' : '#16a34a'}'; this.style.transform='translateY(0)'"
                   >
-                    ${transportCosts[material.id] ? `${transportCosts[material.id].distance.toFixed(1)}km / ${transportCosts[material.id].cost.toLocaleString()}원` : '운반비 계산'}
+                    ${transportButtonText}
                   </button>
                 </div>
               </div>
             `;
             
             marker.bindPopup(popupContent, {
-              maxWidth: 300,
-              className: 'custom-popup'
+              maxWidth: 350,
+              className: 'custom-popup high-z-index'
             });
 
             // Add marker to map and store it
