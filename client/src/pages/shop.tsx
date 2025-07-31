@@ -21,11 +21,16 @@ export default function Shop() {
     queryKey: ["/api/user/me"],
   });
 
-  const { data: shopItems = [], isLoading } = useQuery<ShopItem[]>({
+  const { data: shopItems = [], isLoading, error } = useQuery<ShopItem[]>({
     queryKey: ["/api/shop/items", selectedCategory],
-    queryFn: () => {
+    queryFn: async () => {
       const params = selectedCategory === "all" ? "" : `?category=${selectedCategory}`;
-      return fetch(`/api/shop/items${params}`).then(res => res.json());
+      const response = await fetch(`/api/shop/items${params}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch shop items');
+      }
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
     }
   });
 
@@ -76,9 +81,11 @@ export default function Shop() {
     return colorMap[category] || "bg-primary";
   };
 
+  // Ensure shopItems is always an array
+  const safeShopItems = Array.isArray(shopItems) ? shopItems : [];
   const filteredItems = selectedCategory === "all" 
-    ? shopItems 
-    : shopItems.filter(item => item.category === selectedCategory);
+    ? safeShopItems 
+    : safeShopItems.filter(item => item.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-slate-50">
