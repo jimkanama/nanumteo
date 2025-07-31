@@ -146,13 +146,17 @@ function MapComponent({
     setSelectedRadius(radiusValue);
     onRadiusChange?.(radiusValue);
     
-    const locationToUse = currentLocation || center;
+    const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
+    const locationToUse = currentLocation || center || defaultCenter;
     updateRadiusCircle(locationToUse, radiusValue);
   };
 
   // Initialize Leaflet map once
   useEffect(() => {
     if (!mapRef.current || !window.L || mapInstanceRef.current) return;
+
+    // Default center if not provided
+    const mapCenter = center || { lat: 37.5665, lng: 126.9780 }; // Seoul as default
 
     // Create map instance with all default controls disabled
     const mapInstance = window.L.map(mapRef.current, {
@@ -163,7 +167,7 @@ function MapComponent({
       touchZoom: true, // Keep touch zoom
       boxZoom: false, // Disable box zoom
       keyboard: false // Disable keyboard navigation
-    }).setView([center.lat, center.lng], 12);
+    }).setView([mapCenter.lat, mapCenter.lng], 12);
 
     // Add tile layer (OpenStreetMap) without attribution
     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -174,7 +178,7 @@ function MapComponent({
     mapInstanceRef.current = mapInstance;
 
     // Add initial radius circle with current selected radius
-    updateRadiusCircle(center, selectedRadius);
+    updateRadiusCircle(mapCenter, selectedRadius);
 
     return () => {
       if (mapInstanceRef.current) {
@@ -187,7 +191,8 @@ function MapComponent({
   // Update radius when prop changes or location changes
   useEffect(() => {
     setSelectedRadius(radius);
-    const locationToUse = currentLocation || center;
+    const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
+    const locationToUse = currentLocation || center || defaultCenter;
     updateRadiusCircle(locationToUse, selectedRadius);
   }, [radius, currentLocation, center, selectedRadius]);
 
@@ -421,7 +426,8 @@ function MapComponent({
     };
 
     // Get reference location (current location or center)
-    const referenceLocation = currentLocation || center;
+    const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
+    const referenceLocation = currentLocation || center || defaultCenter;
 
     // Add markers for materials with actual location data within radius
     materials.forEach((material) => {
@@ -528,7 +534,7 @@ function MapComponent({
               <span style="font-weight: 500;">수량:</span> ${material.quantity}${material.unit}
             </div>
             <div style="margin-bottom: 4px;">
-              <span style="font-weight: 500;">탄소 절약:</span> ${material.carbonSavings.toFixed(1)}kg CO₂
+              <span style="font-weight: 500;">탄소 절약:</span> ${typeof material.carbonSavings === 'number' ? material.carbonSavings.toFixed(1) : '0.0'}kg CO₂
             </div>
             <div style="margin-bottom: 4px;">
               <span style="font-weight: 500;">등록일:</span> ${createdDate}
