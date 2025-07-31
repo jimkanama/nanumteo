@@ -100,6 +100,16 @@ Preferred communication style: Simple, everyday language.
 - ✅ Enhanced CSS styling for improved popup appearance and user experience
 - ✅ TypeScript type safety for global functions and Leaflet integration
 
+### Integrated Dashboard System (Completed 2025-07-31)
+- ✅ Dashboard functionality integrated into My Page to eliminate duplicate information
+- ✅ Comprehensive 6-tab interface: Dashboard, Profile, Materials, Requests, Transports, Analytics
+- ✅ Centralized user statistics and activity overview in Dashboard tab
+- ✅ Quick stats cards showing carbon savings, materials, requests with visual icons
+- ✅ Recent activities section displaying latest materials and requests
+- ✅ Unified navigation: removed separate dashboard route, updated header menu to "마이페이지"
+- ✅ Platform-wide statistics integration for comparative analysis
+- ✅ Enhanced user experience with reduced navigation complexity
+
 ### Administrator Role System (Completed 2025-07-30)
 - ✅ Extended user type enum to include 'admin' role alongside 'donor' and 'beneficiary'
 - ✅ Comprehensive admin dashboard (/admin) with tabbed interface for different management areas

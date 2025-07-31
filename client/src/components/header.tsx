@@ -45,7 +45,7 @@ export default function Header() {
       { name: "자재 등록", href: "/upload", icon: Upload, requiresAuth: true },
       { name: "자재 찾기", href: "/search", icon: Search, requiresAuth: true },
       { name: "포인트샵", href: "/shop", icon: ShoppingBag, requiresAuth: true },
-      { name: "대시보드", href: "/dashboard", icon: BarChart3, requiresAuth: true },
+      { name: "마이페이지", href: "/my-page", icon: User, requiresAuth: true },
     ];
 
     // Add admin dashboard for admin users

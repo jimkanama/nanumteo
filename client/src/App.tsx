@@ -7,7 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Upload from "@/pages/upload";
 import Shop from "@/pages/shop";
-import Dashboard from "@/pages/dashboard";
+{/* Dashboard functionality moved to My Page */}
 import Checkout from "@/pages/checkout";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
@@ -24,7 +24,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/upload" component={Upload} />
       <Route path="/shop" component={Shop} />
-      <Route path="/dashboard" component={Dashboard} />
+{/* Dashboard functionality moved to My Page */}
       <Route path="/checkout/:transportId" component={Checkout} />
 
       <Route path="/search" component={Search} />
