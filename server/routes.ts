@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateRecyclingRecommendations, generateCustomRecyclingPlan, analyzeMaterialImage, type RecyclingRecommendation } from "./ai-service";
-import { userRegistrationSchema, userLoginSchema, insertMaterialSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
+import { userRegistrationSchema, userLoginSchema, insertMaterialSchema, insertMaterialRequestSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
 // 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
@@ -382,6 +382,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Material not found" });
       }
       res.json(material);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Material Request routes (매칭 시스템)
+  app.post("/api/materials/:id/request", requireAuth, async (req: any, res) => {
+    try {
+      const materialId = req.params.id;
+      
+      // 자재 확인
+      const material = await storage.getMaterial(materialId);
+      if (!material) {
+        return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
+      }
+
+      // 자신의 자재에 요청할 수 없음
+      if (material.userId === req.session.userId) {
+        return res.status(400).json({ message: "자신의 자료에는 요청할 수 없습니다." });
+      }
+
+      const requestData = insertMaterialRequestSchema.parse({
+        materialId,
+        requesterId: req.session.userId,
+        providerId: material.userId,
+        message: req.body.message,
+        requesterLocation: req.body.requesterLocation,
+        requestedQuantity: req.body.requestedQuantity || material.volume,
+      });
+
+      const materialRequest = await storage.createMaterialRequest(requestData);
+      res.json(materialRequest);
+    } catch (error: any) {
+      console.error("Material request creation error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // 받은 나눔 요청 목록 (자재 제공자용)
+  app.get("/api/requests/received", requireAuth, async (req: any, res) => {
+    try {
+      const requests = await storage.getMaterialRequests(req.session.userId, 'provider');
+      res.json(requests);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // 보낸 나눔 요청 목록 (자재 요청자용)
+  app.get("/api/requests/sent", requireAuth, async (req: any, res) => {
+    try {
+      const requests = await storage.getMaterialRequests(req.session.userId, 'requester');
+      res.json(requests);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // 나눔 요청 승인/거절
+  app.put("/api/requests/:id/status", requireAuth, async (req: any, res) => {
+    try {
+      const requestId = req.params.id;
+      const { status, notes } = req.body;
+
+      // 요청 확인 및 권한 검증
+      const materialRequest = await storage.getMaterialRequest(requestId);
+      if (!materialRequest) {
+        return res.status(404).json({ message: "요청을 찾을 수 없습니다." });
+      }
+
+      if (materialRequest.providerId !== req.session.userId) {
+        return res.status(403).json({ message: "권한이 없습니다." });
+      }
+
+      await storage.updateMaterialRequestStatus(requestId, status, notes);
+
+      // 요청이 승인되면 자재 상태 업데이트
+      if (status === 'approved') {
+        await storage.updateMaterialStatus(materialRequest.materialId, 'reserved');
+        
+        // 요청자에게 탄소 포인트 지급
+        const material = await storage.getMaterial(materialRequest.materialId);
+        if (material) {
+          await storage.createPointTransaction({
+            userId: materialRequest.requesterId,
+            type: "earned",
+            amount: material.points,
+            source: "material_share",
+            sourceId: material.id,
+            description: `나눔 받기: ${material.title}`,
+          });
+        }
+      }
+
+      res.json({ message: "요청이 처리되었습니다." });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

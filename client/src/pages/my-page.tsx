@@ -31,7 +31,10 @@ import {
   Star,
   Edit,
   Save,
-  Camera
+  Camera,
+  HandHeart,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 
 interface UserProfile {
@@ -86,6 +89,16 @@ export default function MyPage() {
     queryKey: ["/api/user/stats/monthly"],
   });
 
+  // 받은 나눔 요청 (자재 제공자용)
+  const { data: receivedRequests = [] } = useQuery<any[]>({
+    queryKey: ["/api/requests/received"],
+  });
+
+  // 보낸 나눔 요청 (자재 요청자용)
+  const { data: sentRequests = [] } = useQuery<any[]>({
+    queryKey: ["/api/requests/sent"],
+  });
+
   const updateProfileMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/user/profile", data),
     onSuccess: () => {
@@ -105,6 +118,26 @@ export default function MyPage() {
     },
   });
 
+  // 나눔 요청 상태 업데이트 뮤테이션
+  const updateRequestStatusMutation = useMutation({
+    mutationFn: ({ requestId, status, notes }: { requestId: string; status: string; notes?: string }) =>
+      apiRequest("PUT", `/api/requests/${requestId}/status`, { status, notes }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/requests/received"] });
+      toast({
+        title: "요청 처리 완료",
+        description: "나눔 요청이 성공적으로 처리되었습니다.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "처리 실패",
+        description: "요청 처리 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleEditToggle = () => {
     if (!isEditing && user) {
       setEditForm({
@@ -119,6 +152,10 @@ export default function MyPage() {
 
   const handleSave = () => {
     updateProfileMutation.mutate(editForm);
+  };
+
+  const handleRequestAction = (requestId: string, status: 'approved' | 'rejected', notes?: string) => {
+    updateRequestStatusMutation.mutate({ requestId, status, notes });
   };
 
   const getLevelColor = (level: string) => {
@@ -238,9 +275,10 @@ export default function MyPage() {
         />
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="profile">프로필</TabsTrigger>
             <TabsTrigger value="materials">내 자재</TabsTrigger>
+            <TabsTrigger value="requests">나눔 요청</TabsTrigger>
             <TabsTrigger value="transport">운반 내역</TabsTrigger>
             <TabsTrigger value="stats">통계</TabsTrigger>
           </TabsList>
@@ -372,6 +410,143 @@ export default function MyPage() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Material Requests Tab */}
+          <TabsContent value="requests">
+            <div className="space-y-6">
+              {/* 받은 나눔 요청 (자재 제공자용) */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <HandHeart className="w-5 h-5" />
+                    받은 나눔 요청 ({receivedRequests.length}건)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {receivedRequests.length > 0 ? (
+                    <div className="space-y-4">
+                      {receivedRequests.map((request: any) => (
+                        <div key={request.id} className="border rounded-lg p-4">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1">
+                              <h3 className="font-medium text-lg mb-1">요청자: {request.requesterName || "익명"}</h3>
+                              <p className="text-sm text-slate-600 mb-2">{request.message}</p>
+                              <div className="text-xs text-slate-500 space-y-1">
+                                <div>요청 수량: {request.requestedQuantity}개</div>
+                                <div>요청일: {new Date(request.createdAt).toLocaleDateString('ko-KR')}</div>
+                                {request.requesterLocation && (
+                                  <div>요청자 위치: {request.requesterLocation}</div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 ml-4">
+                              <Badge 
+                                variant={
+                                  request.status === 'pending' ? 'secondary' :
+                                  request.status === 'approved' ? 'default' : 
+                                  'destructive'
+                                }
+                              >
+                                {request.status === 'pending' ? '대기중' : 
+                                 request.status === 'approved' ? '승인됨' : '거절됨'}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          {request.status === 'pending' && (
+                            <div className="flex gap-2 pt-3 border-t">
+                              <Button 
+                                size="sm" 
+                                onClick={() => handleRequestAction(request.id, 'approved')}
+                                disabled={updateRequestStatusMutation.isPending}
+                                className="bg-green-600 hover:bg-green-700"
+                              >
+                                <CheckCircle className="w-4 h-4 mr-1" />
+                                승인
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="destructive"
+                                onClick={() => handleRequestAction(request.id, 'rejected')}
+                                disabled={updateRequestStatusMutation.isPending}
+                              >
+                                <XCircle className="w-4 h-4 mr-1" />
+                                거절
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <HandHeart className="w-12 h-12 mx-auto mb-4 text-slate-300" />
+                      <p>받은 나눔 요청이 없습니다</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* 보낸 나눔 요청 (자재 요청자용) */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Package className="w-5 h-5" />
+                    보낸 나눔 요청 ({sentRequests.length}건)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {sentRequests.length > 0 ? (
+                    <div className="space-y-4">
+                      {sentRequests.map((request: any) => (
+                        <div key={request.id} className="border rounded-lg p-4">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1">
+                              <h3 className="font-medium text-lg mb-1">자재: {request.materialTitle || "자재 정보 없음"}</h3>
+                              <p className="text-sm text-slate-600 mb-2">{request.message}</p>
+                              <div className="text-xs text-slate-500 space-y-1">
+                                <div>요청 수량: {request.requestedQuantity}개</div>
+                                <div>요청일: {new Date(request.createdAt).toLocaleDateString('ko-KR')}</div>
+                                <div>제공자: {request.providerName || "익명"}</div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 ml-4">
+                              <Badge 
+                                variant={
+                                  request.status === 'pending' ? 'secondary' :
+                                  request.status === 'approved' ? 'default' : 
+                                  'destructive'
+                                }
+                              >
+                                {request.status === 'pending' ? '대기중' : 
+                                 request.status === 'approved' ? '승인됨' : '거절됨'}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          {request.notes && (
+                            <div className="mt-3 pt-3 border-t">
+                              <p className="text-sm text-slate-600">
+                                <strong>메모:</strong> {request.notes}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <Package className="w-12 h-12 mx-auto mb-4 text-slate-300" />
+                      <p>보낸 나눔 요청이 없습니다</p>
+                      <Button asChild className="mt-4">
+                        <a href="/search">자재 찾아보기</a>
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Transport Tab */}

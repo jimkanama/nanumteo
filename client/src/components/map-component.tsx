@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Plus, Minus, Navigation, MapPin, Loader2, Locate, Calendar, Package, Info, HandHeart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/currency";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/use-auth";
 import type { Material } from "@shared/schema";
 
 // Leaflet 타입 선언
@@ -44,18 +46,48 @@ export default function MapComponent({
   const radiusCircleRef = useRef<any>(null);
   const currentLocationMarkerRef = useRef<any>(null);
   const { toast } = useToast();
+  const { user, isAuthenticated } = useAuth();
+
+  // Handle material request
+  const handleMaterialRequest = async (materialId: string) => {
+    if (!isAuthenticated) {
+      toast({
+        title: "로그인 필요",
+        description: "나눔 요청을 위해 먼저 로그인해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const material = materials.find(m => m.id === materialId);
+    if (!material) return;
+
+    try {
+      const requestData = {
+        message: `${material.title}에 대한 나눔을 요청드립니다.`,
+        requesterLocation: user?.location || null,
+        requestedQuantity: material.volume,
+      };
+
+      await apiRequest("POST", `/api/materials/${materialId}/request`, requestData);
+      
+      toast({
+        title: "나눔 요청 완료",
+        description: `${material.title}에 대한 나눔 요청이 전송되었습니다.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "요청 실패",
+        description: error.message || "나눔 요청 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Setup global functions for material request and detail view from popup
   useEffect(() => {
     window.requestMaterial = (materialId: string) => {
-      const material = materials.find(m => m.id === materialId);
-      if (material) {
-        onMaterialSelect?.(material);
-        toast({
-          title: "나눔 요청",
-          description: `${material.title}에 대한 나눔 요청을 처리합니다.`,
-        });
-      }
+      handleMaterialRequest(materialId);
     };
 
     window.showMaterialDetails = (materialId: string) => {
@@ -69,7 +101,7 @@ export default function MapComponent({
       delete window.requestMaterial;
       delete window.showMaterialDetails;
     };
-  }, [materials, onMaterialSelect, toast]);
+  }, [materials, handleMaterialRequest, toast]);
 
   const radiusOptions = [
     { value: 5, label: "5km 이내" },

@@ -4,6 +4,8 @@ import {
   type UserLogin,
   type Material,
   type InsertMaterial,
+  type MaterialRequest,
+  type InsertMaterialRequest,
   type TransportRequest,
   type InsertTransportRequest,
   type ShopItem,
@@ -12,6 +14,7 @@ import {
   type InsertReview,
   users, 
   materials, 
+  materialRequests,
   transportRequests, 
   shopItems, 
   pointTransactions, 
@@ -52,6 +55,13 @@ export interface IStorage {
   getMaterialsByUser(userId: string): Promise<Material[]>;
   createMaterial(material: InsertMaterial): Promise<Material>;
   updateMaterialStatus(id: string, status: string): Promise<void>;
+
+  // Material Request methods (매칭 시스템)
+  getMaterialRequests(userId: string, type: 'requester' | 'provider'): Promise<MaterialRequest[]>;
+  getMaterialRequest(id: string): Promise<MaterialRequest | undefined>;
+  createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest>;
+  updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<void>;
+  getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]>;
 
   // Transport methods
   getTransportRequest(id: string): Promise<TransportRequest | undefined>;
@@ -307,6 +317,42 @@ export class DatabaseStorage implements IStorage {
     await db.update(materials)
       .set({ status, updatedAt: new Date() })
       .where(eq(materials.id, id));
+  }
+
+  // Material Request methods (매칭 시스템)
+  async getMaterialRequests(userId: string, type: 'requester' | 'provider'): Promise<MaterialRequest[]> {
+    const condition = type === 'requester' 
+      ? eq(materialRequests.requesterId, userId)
+      : eq(materialRequests.providerId, userId);
+    
+    return await db.select().from(materialRequests)
+      .where(condition)
+      .orderBy(desc(materialRequests.createdAt));
+  }
+
+  async getMaterialRequest(id: string): Promise<MaterialRequest | undefined> {
+    const [request] = await db.select().from(materialRequests).where(eq(materialRequests.id, id));
+    return request;
+  }
+
+  async createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest> {
+    const [newRequest] = await db.insert(materialRequests).values(request).returning();
+    return newRequest;
+  }
+
+  async updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<void> {
+    const updateData: any = { status, updatedAt: new Date() };
+    if (notes) updateData.notes = notes;
+    
+    await db.update(materialRequests)
+      .set(updateData)
+      .where(eq(materialRequests.id, id));
+  }
+
+  async getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]> {
+    return await db.select().from(materialRequests)
+      .where(eq(materialRequests.materialId, materialId))
+      .orderBy(desc(materialRequests.createdAt));
   }
 
   // Transport methods

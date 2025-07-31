@@ -133,6 +133,22 @@ export const pointTransactions = pgTable("point_transactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Material requests table for matching system
+export const materialRequests = pgTable("material_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  materialId: varchar("material_id").references(() => materials.id).notNull(),
+  requesterId: varchar("requester_id").references(() => users.id).notNull(),
+  providerId: varchar("provider_id").references(() => users.id).notNull(),
+  message: text("message"), // Optional message from requester
+  status: text("status").default("pending"), // pending, approved, rejected, completed
+  requesterLocation: jsonb("requester_location").$type<{ lat: number; lng: number; address: string }>(),
+  requestedQuantity: decimal("requested_quantity", { precision: 10, scale: 2 }), // 요청 수량
+  agreedPickupDate: timestamp("agreed_pickup_date"),
+  notes: text("notes"), // Provider's notes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   materialId: varchar("material_id").references(() => materials.id).notNull(),
@@ -192,6 +208,13 @@ export const insertTransportRequestSchema = createInsertSchema(transportRequests
   updatedAt: true,
 });
 
+export const insertMaterialRequestSchema = createInsertSchema(materialRequests).omit({
+  id: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertReviewSchema = createInsertSchema(reviews).omit({
   id: true,
   createdAt: true,
@@ -204,6 +227,8 @@ export type UserLogin = z.infer<typeof userLoginSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
 export type Material = typeof materials.$inferSelect;
+export type InsertMaterialRequest = z.infer<typeof insertMaterialRequestSchema>;
+export type MaterialRequest = typeof materialRequests.$inferSelect;
 export type InsertTransportRequest = z.infer<typeof insertTransportRequestSchema>;
 export type TransportRequest = typeof transportRequests.$inferSelect;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
@@ -216,10 +241,18 @@ import { relations } from "drizzle-orm";
 
 export const usersRelations = relations(users, ({ many }) => ({
   materials: many(materials),
+  materialRequestsAsRequester: many(materialRequests, { relationName: "requester" }),
+  materialRequestsAsProvider: many(materialRequests, { relationName: "provider" }),
   transportRequestsAsRequester: many(transportRequests, { relationName: "requester" }),
   transportRequestsAsProvider: many(transportRequests, { relationName: "provider" }),
   pointTransactions: many(pointTransactions),
   reviews: many(reviews),
+}));
+
+export const materialRequestsRelations = relations(materialRequests, ({ one }) => ({
+  material: one(materials, { fields: [materialRequests.materialId], references: [materials.id] }),
+  requester: one(users, { fields: [materialRequests.requesterId], references: [users.id], relationName: "requester" }),
+  provider: one(users, { fields: [materialRequests.providerId], references: [users.id], relationName: "provider" }),
 }));
 
 export const materialsRelations = relations(materials, ({ one, many }) => ({
@@ -227,6 +260,7 @@ export const materialsRelations = relations(materials, ({ one, many }) => ({
     fields: [materials.userId],
     references: [users.id],
   }),
+  materialRequests: many(materialRequests),
   transportRequests: many(transportRequests),
   reviews: many(reviews),
 }));
