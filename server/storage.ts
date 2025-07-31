@@ -191,7 +191,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createUser(userData: UserRegistration): Promise<User> {
+  async createUser(userData: UserRegistration & { name?: string; username?: string }): Promise<User> {
     // Hash password
     const hashedPassword = await bcrypt.hash(userData.password, 12);
     
@@ -199,8 +199,8 @@ export class DatabaseStorage implements IStorage {
     const emailVerificationToken = crypto.randomBytes(32).toString('hex');
     
     const userToInsert = {
-      username: userData.username,
-      name: userData.name,
+      username: userData.username || userData.nickname,
+      name: userData.name || userData.nickname,
       email: userData.email,
       nickname: userData.nickname,
       password: hashedPassword,
@@ -250,7 +250,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMaterial(material: InsertMaterial): Promise<Material> {
-    const [newMaterial] = await db.insert(materials).values([material]).returning();
+    const [newMaterial] = await db.insert(materials).values(material).returning();
     return newMaterial;
   }
 
