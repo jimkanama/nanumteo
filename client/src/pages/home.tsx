@@ -196,11 +196,10 @@ export default function Home() {
                       </SelectTrigger>
                       <SelectContent className="z-50">
                         <SelectItem value="all">전체</SelectItem>
-                        <SelectItem value="목재">목재</SelectItem>
-                        <SelectItem value="철근/철골">철근/철골</SelectItem>
-                        <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
-                        <SelectItem value="타일/석재">타일/석재</SelectItem>
-                        <SelectItem value="보온재">보온재</SelectItem>
+                        <SelectItem value="토목자재">토목자재</SelectItem>
+                        <SelectItem value="건축자재">건축자재</SelectItem>
+                        <SelectItem value="인테리어자재">인테리어자재</SelectItem>
+                        <SelectItem value="조경자재">조경자재</SelectItem>
                         <SelectItem value="기타">기타</SelectItem>
                       </SelectContent>
                     </Select>

@@ -282,25 +282,90 @@ export default function SearchPage() {
                       <MapPin className="w-5 h-5 text-primary" />
                       지도 범례
                     </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                    <div className="space-y-3 text-sm">
                       <div className="flex items-center gap-3">
-                        <div className="w-5 h-5 bg-amber-700 border-2 border-white shadow-md rounded-sm"></div>
+                        <div className="relative w-6 h-6 flex items-center justify-center">
+                          <div style={{
+                            background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+                            width: '16px',
+                            height: '20px',
+                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                            border: '2px solid white',
+                            boxShadow: '0 2px 6px rgba(139, 92, 246, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '8px'
+                          }}>🏗️</div>
+                        </div>
                         <span className="font-medium">토목자재</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-0 h-0 border-l-[10px] border-r-[10px] border-b-[14px] border-l-transparent border-r-transparent border-b-slate-500"></div>
+                        <div className="relative w-6 h-6 flex items-center justify-center">
+                          <div style={{
+                            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                            width: '16px',
+                            height: '20px',
+                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                            border: '2px solid white',
+                            boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '8px'
+                          }}>🧱</div>
+                        </div>
                         <span className="font-medium">건축자재</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-5 h-4 bg-yellow-700 border-2 border-white shadow-md"></div>
+                        <div className="relative w-6 h-6 flex items-center justify-center">
+                          <div style={{
+                            background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                            width: '16px',
+                            height: '20px',
+                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                            border: '2px solid white',
+                            boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '8px'
+                          }}>🎨</div>
+                        </div>
                         <span className="font-medium">인테리어자재</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 bg-slate-600 transform rotate-45 border-2 border-white shadow-md"></div>
+                        <div className="relative w-6 h-6 flex items-center justify-center">
+                          <div style={{
+                            background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
+                            width: '16px',
+                            height: '20px',
+                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                            border: '2px solid white',
+                            boxShadow: '0 2px 6px rgba(59, 130, 246, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '8px'
+                          }}>🌿</div>
+                        </div>
                         <span className="font-medium">조경자재</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-5 h-5 bg-purple-600 rounded-full border-2 border-white shadow-md"></div>
+                        <div className="relative w-6 h-6 flex items-center justify-center">
+                          <div style={{
+                            background: 'linear-gradient(135deg, #9370DB 0%, #7C3AED 100%)',
+                            width: '16px',
+                            height: '20px',
+                            borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                            border: '2px solid white',
+                            boxShadow: '0 2px 6px rgba(147, 112, 219, 0.3)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '8px'
+                          }}>📦</div>
+                        </div>
                         <span className="font-medium">기타</span>
                       </div>
                     </div>

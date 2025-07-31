@@ -443,7 +443,22 @@ export default function MapComponent({
       return styles[category] || styles['기타'];
     };
 
-    // Add markers for materials with actual location data
+    // Calculate distance function
+    const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const R = 6371; // Earth's radius in kilometers
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    };
+
+    // Get reference location (current location or center)
+    const referenceLocation = currentLocation || center;
+
+    // Add markers for materials with actual location data within radius
     materials.forEach((material) => {
       // Skip materials without location data
       if (!material.location || !material.location.lat || !material.location.lng) {
@@ -451,6 +466,20 @@ export default function MapComponent({
       }
       
       const location = material.location;
+      
+      // Calculate distance from reference location
+      const distance = calculateDistance(
+        referenceLocation.lat,
+        referenceLocation.lng,
+        location.lat,
+        location.lng
+      );
+      
+      // Skip materials outside the selected radius
+      if (distance > selectedRadius) {
+        return;
+      }
+      
       const markerStyle = getMarkerStyle(material.category);
       
       // Create custom marker with beautiful pin design
@@ -686,29 +715,90 @@ export default function MapComponent({
       <div className="absolute bottom-4 right-4 z-[1000]">
         <div className="bg-white rounded-lg shadow-md p-3 max-w-xs">
           <div className="text-sm font-medium text-gray-700 mb-2">자재 유형</div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="space-y-2 text-xs">
             <div className="flex items-center space-x-2">
-              <div style={{background: '#8B4513', width: '12px', height: '12px', border: '1px solid white'}}></div>
-              <span>목재</span>
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div style={{
+                  background: 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
+                  width: '16px',
+                  height: '20px',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 6px rgba(139, 92, 246, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '8px'
+                }}>🏗️</div>
+              </div>
+              <span>토목자재</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div style={{width: '0', height: '0', borderLeft: '6px solid transparent', borderRight: '6px solid transparent', borderBottom: '10px solid #708090'}}></div>
-              <span>철근/철골</span>
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div style={{
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                  width: '16px',
+                  height: '20px',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '8px'
+                }}>🧱</div>
+              </div>
+              <span>건축자재</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div style={{background: '#CD853F', width: '12px', height: '8px', border: '1px solid white'}}></div>
-              <span>벽돌/블록</span>
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div style={{
+                  background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                  width: '16px',
+                  height: '20px',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '8px'
+                }}>🎨</div>
+              </div>
+              <span>인테리어자재</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div style={{background: '#2F4F4F', width: '10px', height: '10px', transform: 'rotate(45deg)', border: '1px solid white'}}></div>
-              <span>타일/석재</span>
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div style={{
+                  background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
+                  width: '16px',
+                  height: '20px',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 6px rgba(59, 130, 246, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '8px'
+                }}>🌿</div>
+              </div>
+              <span>조경자재</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div style={{background: '#FF6347', width: '12px', height: '12px', clipPath: 'polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%)', border: '1px solid white'}}></div>
-              <span>보온재</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div style={{background: '#9370DB', width: '12px', height: '12px', borderRadius: '50%', border: '1px solid white'}}></div>
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div style={{
+                  background: 'linear-gradient(135deg, #9370DB 0%, #7C3AED 100%)',
+                  width: '16px',
+                  height: '20px',
+                  borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+                  border: '2px solid white',
+                  boxShadow: '0 2px 6px rgba(147, 112, 219, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '8px'
+                }}>📦</div>
+              </div>
               <span>기타</span>
             </div>
           </div>
