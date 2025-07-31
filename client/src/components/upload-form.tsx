@@ -117,34 +117,46 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   // Load material data for editing
   const { data: editMaterial, isLoading: editLoading } = useQuery({
     queryKey: ["/api/materials", editMaterialId, "edit"],
+    queryFn: () => apiRequest("GET", `/api/materials/${editMaterialId}/edit`),
     enabled: !!editMaterialId,
   });
 
   // Initialize form with edit data
   useEffect(() => {
     if (editMaterial && !editLoading) {
+      console.log("Loading edit material data:", editMaterial); // Debug log
+      
       const customCat = !["토목자재", "건축자재", "인테리어자재", "조경자재"].includes(editMaterial.category);
       
-      form.reset({
+      const formData = {
         description: editMaterial.description || "",
         category: customCat ? "기타" : editMaterial.category,
         customCategory: customCat ? editMaterial.category : "",
         condition: editMaterial.condition,
-        weight: parseFloat(editMaterial.weight),
-        volume: parseFloat(editMaterial.volume),
+        weight: parseFloat(editMaterial.weight) || 0,
+        volume: parseFloat(editMaterial.volume) || 0,
         location: editMaterial.location || { lat: 37.5665, lng: 126.9780, address: "" },
         images: editMaterial.images || [],
-      });
+      };
+      
+      console.log("Setting form data:", formData); // Debug log
+      
+      form.reset(formData);
       
       setSelectedCategory(customCat ? "기타" : editMaterial.category);
       setSelectedCondition(editMaterial.condition);
       setUploadedImages(editMaterial.images || []);
       
       // Calculate carbon preview
-      const preview = calculateCarbonSavings(editMaterial.category, parseFloat(editMaterial.weight), editMaterial.condition);
+      const preview = calculateCarbonSavings(editMaterial.category, parseFloat(editMaterial.weight) || 0, editMaterial.condition);
       setCarbonPreview(preview);
+      
+      toast({
+        title: "자료 로딩 완료",
+        description: "기존 자료 정보를 불러왔습니다.",
+      });
     }
-  }, [editMaterial, editLoading, form]);
+  }, [editMaterial, editLoading, form, toast]);
 
   const createMaterialMutation = useMutation({
     mutationFn: (data: FormData) => {
@@ -582,28 +594,58 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                 </div>
               </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-primary text-white hover:bg-green-600 font-bold"
-                disabled={createMaterialMutation.isPending || editLoading}
-                onClick={() => {
-                  // Debug form errors
-                  const errors = form.formState.errors;
-                  if (Object.keys(errors).length > 0) {
-                    console.log("Form validation errors:", errors);
-                    toast({
-                      title: "입력 확인 필요",
-                      description: "필수 항목을 모두 입력해주세요.",
-                      variant: "destructive",
-                    });
-                  }
-                }}
-              >
-                {createMaterialMutation.isPending 
-                  ? (editMaterialId ? "수정 중..." : "등록 중...")
-                  : (editMaterialId ? "자재 수정하기" : "나눔 등록하기")
-                }
-              </Button>
+              {editMaterialId ? (
+                <div className="flex gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 font-bold"
+                    onClick={() => setLocation("/my-page")}
+                    disabled={createMaterialMutation.isPending}
+                  >
+                    취소
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1 bg-primary text-white hover:bg-green-600 font-bold"
+                    disabled={createMaterialMutation.isPending || editLoading}
+                    onClick={() => {
+                      // Debug form errors
+                      const errors = form.formState.errors;
+                      if (Object.keys(errors).length > 0) {
+                        console.log("Form validation errors:", errors);
+                        toast({
+                          title: "입력 확인 필요",
+                          description: "필수 항목을 모두 입력해주세요.",
+                          variant: "destructive",
+                        });
+                      }
+                    }}
+                  >
+                    {createMaterialMutation.isPending ? "수정 중..." : "수정 완료"}
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="submit"
+                  className="w-full bg-primary text-white hover:bg-green-600 font-bold"
+                  disabled={createMaterialMutation.isPending}
+                  onClick={() => {
+                    // Debug form errors
+                    const errors = form.formState.errors;
+                    if (Object.keys(errors).length > 0) {
+                      console.log("Form validation errors:", errors);
+                      toast({
+                        title: "입력 확인 필요",
+                        description: "필수 항목을 모두 입력해주세요.",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                >
+                  {createMaterialMutation.isPending ? "등록 중..." : "나눔 등록하기"}
+                </Button>
+              )}
               
               {/* Display form errors for debugging */}
               {Object.keys(form.formState.errors).length > 0 && (
