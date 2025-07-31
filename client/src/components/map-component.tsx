@@ -299,6 +299,32 @@ function MapComponent({
     // Use user's current location as center
     const locationToUse = userCurrentLocation || { lat: 37.5665, lng: 126.9780 };
     updateRadiusCircle(locationToUse, radiusValue);
+    
+    // Adjust map view to fit the radius
+    if (mapInstanceRef.current && locationToUse) {
+      adjustMapViewForRadius(locationToUse, radiusValue);
+    }
+  };
+
+  // Function to adjust map view to fit radius
+  const adjustMapViewForRadius = (center: Location, radiusKm: number) => {
+    if (!mapInstanceRef.current || !window.L) return;
+
+    // Calculate zoom level based on radius
+    let zoomLevel;
+    if (radiusKm <= 5) zoomLevel = 13;
+    else if (radiusKm <= 10) zoomLevel = 12;
+    else if (radiusKm <= 20) zoomLevel = 11;
+    else if (radiusKm <= 30) zoomLevel = 10;
+    else if (radiusKm <= 50) zoomLevel = 9;
+    else if (radiusKm <= 100) zoomLevel = 8;
+    else zoomLevel = 7; // for 200km
+
+    // Set view with smooth animation
+    mapInstanceRef.current.setView([center.lat, center.lng], zoomLevel, {
+      animate: true,
+      duration: 0.5
+    });
   };
 
   // Function to add or update current location marker
@@ -372,9 +398,9 @@ function MapComponent({
         setUserCurrentLocation(newLocation);
         
         if (mapInstanceRef.current) {
-          mapInstanceRef.current.setView([latitude, longitude], 15);
           updateRadiusCircle(newLocation, selectedRadius);
           addCurrentLocationMarker(latitude, longitude);
+          adjustMapViewForRadius(newLocation, selectedRadius);
         }
         toast({
           title: "위치 확인 완료",
@@ -714,13 +740,14 @@ function MapComponent({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1">1km</SelectItem>
-              <SelectItem value="3">3km</SelectItem>
+            <SelectContent className="z-[10002]">
               <SelectItem value="5">5km</SelectItem>
               <SelectItem value="10">10km</SelectItem>
               <SelectItem value="20">20km</SelectItem>
+              <SelectItem value="30">30km</SelectItem>
               <SelectItem value="50">50km</SelectItem>
+              <SelectItem value="100">100km</SelectItem>
+              <SelectItem value="200">200km</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -760,7 +787,7 @@ function MapComponent({
         />
         
         {/* Map Legend */}
-        <Card className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm">
+        <Card className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm z-[9999] shadow-lg">
           <CardContent className="p-3">
             <h4 className="font-medium text-sm mb-2">자재 유형</h4>
             <div className="space-y-1.5 text-xs">

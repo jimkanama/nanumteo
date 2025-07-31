@@ -193,6 +193,16 @@
     border: none;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
   }
+
+  /* Select dropdown z-index */
+  .z-\[10002\] {
+    z-index: 10002 !important;
+  }
+
+  /* Map controls z-index */
+  .z-\[9999\] {
+    z-index: 9999 !important;
+  }
   
   /* Animated Map Popup Styles */
   .animated-material-popup {
