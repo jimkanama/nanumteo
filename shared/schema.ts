@@ -3,8 +3,8 @@ import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb, pg
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User type enum for donor, beneficiary, and admin
-export const userTypeEnum = pgEnum('user_type', ['donor', 'beneficiary', 'admin']);
+// User type enum for regular users and admin
+export const userTypeEnum = pgEnum('user_type', ['user', 'admin']);
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -16,7 +16,7 @@ export const users = pgTable("users", {
   phone: text("phone").notNull(),
   address: text("address").notNull(),
   location: jsonb("location").$type<{ lat: number; lng: number }>(),
-  userType: userTypeEnum("user_type").notNull(), // donor or beneficiary
+  userType: userTypeEnum("user_type").notNull(), // user or admin
   carbonPoints: integer("carbon_points").default(0),
   totalCarbonSaved: decimal("total_carbon_saved", { precision: 10, scale: 2 }).default("0"),
   level: text("level").default("bronze"), // bronze, silver, gold, platinum
@@ -30,7 +30,7 @@ export const materials = pgTable("materials", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
   description: text("description"),
-  category: text("category").notNull(), // 목재, 철근/철골, 벽돌/블록, 타일/석재, 보온재, 기타
+  category: text("category").notNull(), // 토목자재, 건축자재, 인테리어자재, 조경자재, 기타
   condition: text("condition").notNull(), // new, used, repair_needed
   weight: decimal("weight", { precision: 10, scale: 2 }).notNull(), // kg
   volume: decimal("volume", { precision: 10, scale: 2 }).notNull(), // m³

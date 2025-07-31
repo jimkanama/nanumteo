@@ -78,11 +78,10 @@ export default function SearchPage() {
                       </SelectTrigger>
                       <SelectContent className="z-50">
                         <SelectItem value="all">전체</SelectItem>
-                        <SelectItem value="목재">목재</SelectItem>
-                        <SelectItem value="철근/철골">철근/철골</SelectItem>
-                        <SelectItem value="벽돌/블록">벽돌/블록</SelectItem>
-                        <SelectItem value="타일/석재">타일/석재</SelectItem>
-                        <SelectItem value="보온재">보온재</SelectItem>
+                        <SelectItem value="토목자재">토목자재</SelectItem>
+                        <SelectItem value="건축자재">건축자재</SelectItem>
+                        <SelectItem value="인테리어자재">인테리어자재</SelectItem>
+                        <SelectItem value="조경자재">조경자재</SelectItem>
                         <SelectItem value="기타">기타</SelectItem>
                       </SelectContent>
                     </Select>
@@ -251,23 +250,19 @@ export default function SearchPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
                       <div className="flex items-center gap-3">
                         <div className="w-5 h-5 bg-amber-700 border-2 border-white shadow-md rounded-sm"></div>
-                        <span className="font-medium">목재</span>
+                        <span className="font-medium">토목자재</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="w-0 h-0 border-l-[10px] border-r-[10px] border-b-[14px] border-l-transparent border-r-transparent border-b-slate-500"></div>
-                        <span className="font-medium">철근/철골</span>
+                        <span className="font-medium">건축자재</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="w-5 h-4 bg-yellow-700 border-2 border-white shadow-md"></div>
-                        <span className="font-medium">벽돌/블록</span>
+                        <span className="font-medium">인테리어자재</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="w-4 h-4 bg-slate-600 transform rotate-45 border-2 border-white shadow-md"></div>
-                        <span className="font-medium">타일/석재</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-5 h-5 bg-red-500 border-2 border-white shadow-md" style={{clipPath: 'polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%)'}}></div>
-                        <span className="font-medium">보온재</span>
+                        <span className="font-medium">조경자재</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="w-5 h-5 bg-purple-600 rounded-full border-2 border-white shadow-md"></div>

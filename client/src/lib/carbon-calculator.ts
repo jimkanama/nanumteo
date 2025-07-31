@@ -10,12 +10,11 @@ export function calculateCarbonSavings(
 ): CarbonCalculation {
   // Carbon emission factors per kg of material (in kg CO²/kg)
   const emissionFactors: Record<string, number> = {
-    "목재": 0.35,
-    "철근/철골": 2.1,
-    "벽돌/블록": 0.24,
-    "타일/석재": 0.15,
-    "보온재": 1.8,
-    "기타": 0.5,
+    "토목자재": 1.5, // kg CO2 per kg - concrete, aggregates, soil materials
+    "건축자재": 2.1, // kg CO2 per kg - steel, timber, masonry materials
+    "인테리어자재": 0.8, // kg CO2 per kg - tiles, flooring, paints
+    "조경자재": 0.4, // kg CO2 per kg - soil, plants, decorative stones
+    "기타": 0.5, // Average emission factor
   };
 
   // Condition multipliers
@@ -31,7 +30,7 @@ export function calculateCarbonSavings(
   const carbonSavings = weight * baseFactor * conditionMultiplier;
   
   // Points calculation: 1 point per kg of CO² saved, with bonus for certain materials
-  const pointsMultiplier = category === "철근/철골" ? 1.5 : category === "목재" ? 1.2 : 1.0;
+  const pointsMultiplier = category === "건축자재" ? 1.5 : category === "토목자재" ? 1.2 : 1.0;
   const points = Math.round(carbonSavings * pointsMultiplier);
 
   return {

@@ -19,11 +19,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { AIAnalysis } from "@/components/ai-analysis";
 
 const materialCategories = [
-  { value: "목재", label: "목재" },
-  { value: "철근/철골", label: "철근/철골" },
-  { value: "벽돌/블록", label: "벽돌/블록" },
-  { value: "타일/석재", label: "타일/석재" },
-  { value: "보온재", label: "보온재" },
+  { value: "토목자재", label: "토목자재" },
+  { value: "건축자재", label: "건축자재" },
+  { value: "인테리어자재", label: "인테리어자재" },
+  { value: "조경자재", label: "조경자재" },
   { value: "기타", label: "기타" },
 ];
 
@@ -31,6 +30,7 @@ const formSchema = insertMaterialSchema.extend({
   weight: z.coerce.number().min(1, "무게를 입력해주세요"),
   volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
   images: z.array(z.string()).optional(),
+  customCategory: z.string().optional(),
 }).omit({
   title: true, // Remove title requirement
   carbonSavings: true,
@@ -46,6 +46,7 @@ export default function UploadForm() {
   const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
   const [selectedCondition, setSelectedCondition] = useState("used");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -66,6 +67,7 @@ export default function UploadForm() {
         address: "",
       },
       images: [],
+      customCategory: "",
     },
   });
 
@@ -173,9 +175,15 @@ export default function UploadForm() {
       data.condition
     );
 
+    // Use custom category if "기타" is selected and customCategory is provided
+    const finalCategory = data.category === "기타" && data.customCategory 
+      ? data.customCategory 
+      : data.category;
+    
     const materialData = {
       ...data,
-      title: `${data.category} 자재`, // Auto-generate title based on category
+      category: finalCategory, // Use final category (either selected or custom)
+      title: `${finalCategory} 자재`, // Auto-generate title based on category
       images: uploadedImages,
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
@@ -184,6 +192,9 @@ export default function UploadForm() {
       volume: data.volume.toString(), // Convert to string for decimal field
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
+    
+    // Remove customCategory from submission data as it's not part of the database schema
+    delete (materialData as any).customCategory;
 
     console.log("Submitting material data:", materialData); // Debug log
     createMaterialMutation.mutate(materialData);
@@ -264,7 +275,10 @@ export default function UploadForm() {
 
               <div>
                 <Label htmlFor="category">자재 종류 *</Label>
-                <Select onValueChange={(value) => form.setValue("category", value)}>
+                <Select onValueChange={(value) => {
+                  form.setValue("category", value);
+                  setSelectedCategory(value);
+                }}>
                   <SelectTrigger>
                     <SelectValue placeholder="선택해주세요" />
                   </SelectTrigger>
@@ -280,6 +294,21 @@ export default function UploadForm() {
                   <p className="text-sm text-red-500">{form.formState.errors.category.message}</p>
                 )}
               </div>
+              
+              {/* Custom category input when "기타" is selected */}
+              {selectedCategory === "기타" && (
+                <div>
+                  <Label htmlFor="customCategory">구체적인 자재명 *</Label>
+                  <Input
+                    id="customCategory"
+                    placeholder="구체적인 자재명을 입력해주세요 (예: 도배지, 페인트, 전선 등)"
+                    {...form.register("customCategory")}
+                  />
+                  {form.formState.errors.customCategory && (
+                    <p className="text-sm text-red-500">{form.formState.errors.customCategory.message}</p>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>

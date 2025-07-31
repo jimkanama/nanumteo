@@ -240,30 +240,25 @@ export default function MapComponent({
     // Get marker style based on material category
     const getMarkerStyle = (category: string) => {
       const styles: Record<string, { color: string; shape: string; html: string }> = {
-        '목재': { 
+        '토목자재': { 
           color: '#8B4513', 
           shape: 'square',
           html: '<div style="background: #8B4513; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
         },
-        '철근/철골': { 
+        '건축자재': { 
           color: '#708090', 
           shape: 'triangle',
           html: '<div style="width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #708090; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
         },
-        '벽돌/블록': { 
+        '인테리어자재': { 
           color: '#CD853F', 
           shape: 'rectangle',
           html: '<div style="background: #CD853F; width: 18px; height: 14px; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
         },
-        '타일/석재': { 
+        '조경자재': { 
           color: '#2F4F4F', 
           shape: 'diamond',
           html: '<div style="background: #2F4F4F; width: 16px; height: 16px; transform: rotate(45deg); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
-        },
-        '보온재': { 
-          color: '#FF6347', 
-          shape: 'hexagon',
-          html: '<div style="background: #FF6347; width: 20px; height: 20px; clip-path: polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%); border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>'
         },
         '기타': { 
           color: '#9370DB', 

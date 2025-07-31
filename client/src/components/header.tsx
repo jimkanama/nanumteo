@@ -29,7 +29,7 @@ export default function Header() {
     name: string;
     email: string;
     nickname: string;
-    userType: "donor" | "beneficiary" | "admin";
+    userType: "user" | "admin";
     carbonPoints: number;
     totalCarbonSaved: number;
     level: string;
@@ -37,7 +37,7 @@ export default function Header() {
     queryKey: ["/api/user/me"],
   });
 
-  // Role-based navigation
+  // Unified navigation for all users
   const getNavigation = () => {
     const baseNavigation = [
       { name: "홈", href: "/", icon: Home },
@@ -48,28 +48,20 @@ export default function Header() {
 
     if (!user) return baseNavigation;
 
-    // Add role-specific navigation
-    if (user.userType === "donor") {
-      return [
-        ...baseNavigation.slice(0, 1), // Keep 홈
-        { name: "자재 등록", href: "/upload", icon: Upload },
-        ...baseNavigation.slice(1), // Rest of navigation
-      ];
-    } else if (user.userType === "beneficiary") {
-      return [
-        ...baseNavigation.slice(0, 1), // Keep 홈
-        { name: "폐자재 찾기", href: "/search", icon: Search },
-        ...baseNavigation.slice(1), // Rest of navigation
-      ];
-    } else if (user.userType === "admin") {
-      return [
-        ...baseNavigation.slice(0, 1), // Keep 홈
-        { name: "관리자 대시보드", href: "/admin", icon: Settings },
-        ...baseNavigation.slice(1), // Rest of navigation
-      ];
+    // All users can see both upload and search functionality
+    const unifiedNavigation = [
+      ...baseNavigation.slice(0, 1), // Keep 홈
+      { name: "폐자재 등록", href: "/upload", icon: Upload },
+      { name: "폐자재 찾기", href: "/search", icon: Search },
+      ...baseNavigation.slice(1), // Rest of navigation
+    ];
+
+    // Add admin dashboard for admin users
+    if (user.userType === "admin") {
+      unifiedNavigation.splice(3, 0, { name: "관리자 대시보드", href: "/admin", icon: Settings });
     }
 
-    return baseNavigation;
+    return unifiedNavigation;
   };
 
   const navigation = getNavigation();
