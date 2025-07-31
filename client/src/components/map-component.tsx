@@ -228,15 +228,6 @@ export default function MapComponent({
     });
     markersRef.current = [];
 
-    // Create sample locations for demo (since we don't have real coordinates)
-    const sampleLocations = [
-      { lat: 37.5665, lng: 126.9780 }, // 서울시청
-      { lat: 37.5563, lng: 126.9723 }, // 남산
-      { lat: 37.5797, lng: 126.9770 }, // 경복궁
-      { lat: 37.5507, lng: 126.9882 }, // 한강공원
-      { lat: 37.5219, lng: 126.9245 }, // 여의도
-    ];
-
     // Get marker style based on material category
     const getMarkerStyle = (category: string) => {
       const styles: Record<string, { color: string; shape: string; html: string }> = {
@@ -269,9 +260,14 @@ export default function MapComponent({
       return styles[category] || styles['기타'];
     };
 
-    // Add markers for materials
-    materials.slice(0, 5).forEach((material, index) => {
-      const location = material.location || sampleLocations[index] || sampleLocations[0];
+    // Add markers for materials with actual location data
+    materials.forEach((material) => {
+      // Skip materials without location data
+      if (!material.location || !material.location.lat || !material.location.lng) {
+        return;
+      }
+      
+      const location = material.location;
       const markerStyle = getMarkerStyle(material.category);
       
       // Create custom marker with different shapes based on material type
@@ -307,8 +303,8 @@ export default function MapComponent({
               <span style="font-weight: 600; color: #111827;">${material.weight}kg</span>
             </div>
             <div style="color: #6B7280;">
-              <strong style="color: #374151;">부피:</strong><br/>
-              <span style="font-weight: 600; color: #111827;">${material.volume}m³</span>
+              <strong style="color: #374151;">수량:</strong><br/>
+              <span style="font-weight: 600; color: #111827;">${material.volume}개</span>
             </div>
             <div style="color: #6B7280;">
               <strong style="color: #374151;">포인트:</strong><br/>
