@@ -91,6 +91,16 @@ Preferred communication style: Simple, everyday language.
 - ✅ Homepage features section adapts content based on user role (search vs upload workflow)
 - ✅ Mobile floating action button changes icon and destination based on user role
 
+### Enhanced UI/UX and Map Visualization (Completed 2025-07-31)
+- ✅ All button text improved with bold font-weight for better readability in both active and inactive states
+- ✅ Interactive map visualization for beneficiaries to view donor materials with location-based markers
+- ✅ Category-specific marker designs: different shapes and colors for each material type (목재, 철근/철골, 벽돌/블록, 타일/석재, 보온재, 기타)
+- ✅ Detailed material information popups on marker click with comprehensive data display
+- ✅ Material request functionality directly from map popups with toast notifications
+- ✅ Map legend with visual guide for all marker types and usage instructions
+- ✅ Enhanced CSS styling for improved popup appearance and user experience
+- ✅ TypeScript type safety for global functions and Leaflet integration
+
 ### Administrator Role System (Completed 2025-07-30)
 - ✅ Extended user type enum to include 'admin' role alongside 'donor' and 'beneficiary'
 - ✅ Comprehensive admin dashboard (/admin) with tabbed interface for different management areas

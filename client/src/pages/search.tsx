@@ -231,13 +231,57 @@ export default function SearchPage() {
             </div>
 
             {viewMode === "map" ? (
-              <div className="relative z-10">
-                <MapComponent
-                  materials={materials}
-                  radius={searchFilters.radius}
-                  onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
-                  onMaterialSelect={(material) => console.log("Selected material:", material)}
-                />
+              <div className="space-y-6">
+                <div className="relative z-10">
+                  <MapComponent
+                    materials={materials}
+                    radius={searchFilters.radius}
+                    onRadiusChange={(radius) => setSearchFilters(prev => ({ ...prev, radius }))}
+                    onMaterialSelect={(material) => console.log("Selected material:", material)}
+                  />
+                </div>
+                
+                {/* Map Legend */}
+                <Card className="bg-white shadow-lg">
+                  <CardContent className="p-6">
+                    <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-primary" />
+                      지도 범례
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                      <div className="flex items-center gap-3">
+                        <div className="w-5 h-5 bg-amber-700 border-2 border-white shadow-md rounded-sm"></div>
+                        <span className="font-medium">목재</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-0 h-0 border-l-[10px] border-r-[10px] border-b-[14px] border-l-transparent border-r-transparent border-b-slate-500"></div>
+                        <span className="font-medium">철근/철골</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-5 h-4 bg-yellow-700 border-2 border-white shadow-md"></div>
+                        <span className="font-medium">벽돌/블록</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-4 h-4 bg-slate-600 transform rotate-45 border-2 border-white shadow-md"></div>
+                        <span className="font-medium">타일/석재</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-5 h-5 bg-red-500 border-2 border-white shadow-md" style={{clipPath: 'polygon(30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%, 0% 50%)'}}></div>
+                        <span className="font-medium">보온재</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-5 h-5 bg-purple-600 rounded-full border-2 border-white shadow-md"></div>
+                        <span className="font-medium">기타</span>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-4 pt-4 border-t border-slate-200">
+                      <p className="text-xs text-slate-600 flex items-center gap-1">
+                        💡 <span>마커를 클릭하면 폐자재의 상세 정보를 확인할 수 있습니다</span>
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             ) : (
               <>

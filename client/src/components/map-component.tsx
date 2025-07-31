@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Minus, Navigation, MapPin, Loader2, Locate } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Plus, Minus, Navigation, MapPin, Loader2, Locate, Calendar, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrency } from "@/lib/currency";
 import type { Material } from "@shared/schema";
 
 // Leaflet 타입 선언
 declare global {
   interface Window {
     L: any;
+    requestMaterial?: (materialId: string) => void;
   }
 }
 
@@ -38,6 +41,24 @@ export default function MapComponent({
   const radiusCircleRef = useRef<any>(null);
   const currentLocationMarkerRef = useRef<any>(null);
   const { toast } = useToast();
+
+  // Setup global function for material request from popup
+  useEffect(() => {
+    window.requestMaterial = (materialId: string) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        onMaterialSelect?.(material);
+        toast({
+          title: "나눔 요청",
+          description: `${material.title}에 대한 나눔 요청을 처리합니다.`,
+        });
+      }
+    };
+    
+    return () => {
+      delete window.requestMaterial;
+    };
+  }, [materials, onMaterialSelect, toast]);
 
   const radiusOptions = [
     { value: 5, label: "5km 이내" },
@@ -218,7 +239,7 @@ export default function MapComponent({
 
     // Get marker style based on material category
     const getMarkerStyle = (category: string) => {
-      const styles = {
+      const styles: Record<string, { color: string; shape: string; html: string }> = {
         '목재': { 
           color: '#8B4513', 
           shape: 'square',
@@ -270,19 +291,77 @@ export default function MapComponent({
         icon: customIcon
       }).addTo(mapInstanceRef.current);
 
-      // Add popup with material info
+      // Add popup with detailed material info
+      const conditionText = material.condition === 'new' ? '새 제품' : material.condition === 'used' ? '사용감 있음' : '폐자재';
+      const conditionColor = material.condition === 'new' ? '#10B981' : material.condition === 'used' ? '#F59E0B' : '#EF4444';
+      const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 없음';
+      
       const popupContent = `
-        <div style="min-width: 200px;">
-          <h4 style="margin: 0 0 8px 0; font-weight: bold;">${material.title || '폐자재'}</h4>
-          <p style="margin: 0 0 8px 0; font-size: 14px; color: #666;">${material.description || '건설 폐자재'}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span>${material.weight || 100}kg • ${material.volume || 1}m³</span>
-            <span style="color: #16a34a; font-weight: bold;">+${material.points || 10}P</span>
+        <div style="min-width: 280px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div style="border-bottom: 1px solid #E5E7EB; padding-bottom: 12px; margin-bottom: 12px;">
+            <h3 style="margin: 0 0 8px 0; font-weight: 700; color: #111827; font-size: 16px;">${material.title}</h3>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+              <span style="background: ${conditionColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600;">${conditionText}</span>
+              <span style="background: #F3F4F6; color: #374151; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">${material.category}</span>
+            </div>
           </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 14px;">
+            <div style="color: #6B7280;">
+              <strong style="color: #374151;">무게:</strong><br/>
+              <span style="font-weight: 600; color: #111827;">${material.weight}kg</span>
+            </div>
+            <div style="color: #6B7280;">
+              <strong style="color: #374151;">부피:</strong><br/>
+              <span style="font-weight: 600; color: #111827;">${material.volume}m³</span>
+            </div>
+            <div style="color: #6B7280;">
+              <strong style="color: #374151;">포인트:</strong><br/>
+              <span style="font-weight: 600; color: #10B981;">${material.points}P</span>
+            </div>
+            <div style="color: #6B7280;">
+              <strong style="color: #374151;">등록일:</strong><br/>
+              <span style="font-weight: 500; color: #111827;">${createdDate}</span>
+            </div>
+          </div>
+          
+          <div style="background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <span style="color: #059669; font-size: 14px;">🌱</span>
+              <strong style="color: #059669; font-size: 14px;">환경 효과</strong>
+            </div>
+            <p style="margin: 0; color: #047857; font-weight: 600; font-size: 13px;">탄소 절약: ${material.carbonSavings}kg CO₂</p>
+          </div>
+          
+          ${material.description ? `<p style="margin: 0 0 12px 0; color: #6B7280; font-size: 14px; line-height: 1.4;">${material.description}</p>` : ''}
+          
+          <button 
+            onclick="window.requestMaterial && window.requestMaterial('${material.id}')" 
+            style="
+              background: linear-gradient(135deg, #10B981 0%, #059669 100%); 
+              color: white; 
+              border: none; 
+              padding: 10px 16px; 
+              border-radius: 8px; 
+              cursor: pointer; 
+              font-weight: 700; 
+              font-size: 14px;
+              width: 100%;
+              transition: all 0.2s;
+              box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+            "
+            onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(16, 185, 129, 0.3)';"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(16, 185, 129, 0.2)';"
+          >
+            📋 나눔 요청하기
+          </button>
         </div>
       `;
-
-      marker.bindPopup(popupContent);
+      
+      marker.bindPopup(popupContent, {
+        maxWidth: 300,
+        className: 'material-popup'
+      });
 
       marker.on('click', () => {
         setSelectedMaterial(material);
