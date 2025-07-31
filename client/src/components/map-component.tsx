@@ -39,11 +39,9 @@ interface Material {
 
 interface MapComponentProps {
   materials: Material[];
-  center: Location;
-  currentLocation?: Location | null;
-  isLoadingLocation?: boolean;
   radius: number;
   onRadiusChange?: (radius: number) => void;
+  onMaterialSelect?: (material: Material) => void;
 }
 
 // Global declarations for Leaflet
@@ -51,16 +49,15 @@ declare global {
   interface Window {
     L: any;
     requestMaterial: (materialId: string) => void;
+    calculateTransport: (materialId: string) => void;
   }
 }
 
 function MapComponent({ 
   materials, 
-  center,
-  currentLocation, 
-  isLoadingLocation = false,
   radius = 5,
-  onRadiusChange
+  onRadiusChange,
+  onMaterialSelect
 }: MapComponentProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -69,6 +66,7 @@ function MapComponent({
   const currentLocationMarkerRef = useRef<any>(null);
   const [selectedRadius, setSelectedRadius] = useState(radius);
   const [userCurrentLocation, setUserCurrentLocation] = useState<Location | null>(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [requestDialogOpen, setRequestDialogOpen] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
   const [requestForm, setRequestForm] = useState({
@@ -76,6 +74,8 @@ function MapComponent({
     requesterLocation: '',
     requestedQuantity: 1
   });
+  const [transportCosts, setTransportCosts] = useState<{[key: string]: {distance: number, cost: number}}>({});
+  const [routeLines, setRouteLines] = useState<Map<string, any>>(new Map());
 
   const { user } = useAuth();
 
@@ -174,14 +174,121 @@ function MapComponent({
     }).addTo(mapInstanceRef.current);
   };
 
+  // Calculate transport cost based on distance
+  const calculateTransportCost = (distanceKm: number) => {
+    const baseRate = 5000; // 기본 요금 5,000원
+    const perKmRate = 1000; // km당 1,000원
+    return baseRate + (distanceKm * perKmRate);
+  };
+
+  // Calculate route distance using OpenStreetMap Routing API
+  const calculateRouteDistance = async (start: Location, end: Location) => {
+    try {
+      const response = await fetch(
+        `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`
+      );
+      
+      if (!response.ok) {
+        throw new Error('Routing API failed');
+      }
+      
+      const data = await response.json();
+      
+      if (data.routes && data.routes.length > 0) {
+        const route = data.routes[0];
+        const distanceKm = route.distance / 1000; // Convert meters to km
+        const geometry = route.geometry;
+        
+        return {
+          distance: distanceKm,
+          geometry: geometry,
+          duration: route.duration
+        };
+      }
+      
+      throw new Error('No route found');
+    } catch (error) {
+      console.error('Route calculation failed:', error);
+      // Fallback to straight-line distance
+      const R = 6371;
+      const dLat = (end.lat - start.lat) * Math.PI / 180;
+      const dLng = (end.lng - start.lng) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(start.lat * Math.PI / 180) * Math.cos(end.lat * Math.PI / 180) *
+                Math.sin(dLng/2) * Math.sin(dLng/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const distance = R * c;
+      
+      return {
+        distance: distance * 1.3, // Add 30% for road routing approximation
+        geometry: null,
+        duration: null
+      };
+    }
+  };
+
+  // Handle transport cost calculation
+  const handleCalculateTransport = async (material: Material) => {
+    if (!userCurrentLocation || !material.location) {
+      toast({
+        title: "위치 정보 부족",
+        description: "현재 위치와 자재 위치 정보가 필요합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const routeData = await calculateRouteDistance(userCurrentLocation, material.location);
+      const cost = calculateTransportCost(routeData.distance);
+      
+      setTransportCosts(prev => ({
+        ...prev,
+        [material.id]: { distance: routeData.distance, cost }
+      }));
+
+      // Draw route line on map
+      if (routeData.geometry && window.L && mapInstanceRef.current) {
+        // Remove existing route line for this material
+        const existingLine = routeLines.get(material.id);
+        if (existingLine) {
+          mapInstanceRef.current.removeLayer(existingLine);
+        }
+
+        // Add new route line
+        const routeLine = window.L.geoJSON(routeData.geometry, {
+          style: {
+            color: '#ef4444',
+            weight: 3,
+            opacity: 0.8,
+            dashArray: '10, 10'
+          }
+        }).addTo(mapInstanceRef.current);
+
+        setRouteLines(prev => new Map(prev.set(material.id, routeLine)));
+      }
+
+      toast({
+        title: "운반비 계산 완료",
+        description: `거리: ${routeData.distance.toFixed(1)}km, 예상 운반비: ${cost.toLocaleString()}원`,
+      });
+    } catch (error) {
+      toast({
+        title: "운반비 계산 실패",
+        description: "운반비 계산 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Handle radius change
   const handleRadiusChange = (newRadius: string) => {
     const radiusValue = parseInt(newRadius);
     setSelectedRadius(radiusValue);
     onRadiusChange?.(radiusValue);
     
-    // Use user's current location if available, otherwise fallback to props
-    const locationToUse = userCurrentLocation || currentLocation || center || { lat: 37.5665, lng: 126.9780 };
+    // Use user's current location as center
+    const locationToUse = userCurrentLocation || { lat: 37.5665, lng: 126.9780 };
     updateRadiusCircle(locationToUse, radiusValue);
   };
 
@@ -296,8 +403,8 @@ function MapComponent({
   useEffect(() => {
     if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // Default center if not provided
-    const mapCenter = center || { lat: 37.5665, lng: 126.9780 }; // Seoul as default
+    // Default center (Seoul)
+    const mapCenter = { lat: 37.5665, lng: 126.9780 };
 
     // Create map instance with all default controls disabled
     const mapInstance = window.L.map(mapRef.current, {
@@ -320,6 +427,11 @@ function MapComponent({
 
     // Add initial radius circle with current selected radius
     updateRadiusCircle(mapCenter, selectedRadius);
+
+    // Get user location after map is initialized
+    setTimeout(() => {
+      getCurrentLocation();
+    }, 500);
 
     return () => {
       // Clean up markers
@@ -347,9 +459,9 @@ function MapComponent({
   useEffect(() => {
     setSelectedRadius(radius);
     const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
-    const locationToUse = userCurrentLocation || currentLocation || center || defaultCenter;
+    const locationToUse = userCurrentLocation || defaultCenter;
     updateRadiusCircle(locationToUse, selectedRadius);
-  }, [radius, userCurrentLocation, currentLocation, center, selectedRadius]);
+  }, [radius, userCurrentLocation, selectedRadius]);
 
   // Anti-flickering marker state
   const lastUpdateKeyRef = useRef<string>('');
@@ -373,7 +485,7 @@ function MapComponent({
 
     // Get reference location (user's current location takes priority)
     const defaultCenter = { lat: 37.5665, lng: 126.9780 }; // Seoul as default
-    const referenceLocation = userCurrentLocation || currentLocation || center || defaultCenter;
+    const referenceLocation = userCurrentLocation || defaultCenter;
 
     // Get materials within radius
     const visibleMaterials = materials.filter((material) => {
@@ -417,7 +529,7 @@ function MapComponent({
         const currentMarkerIds = new Set(markersMapRef.current.keys());
 
         // Remove markers that are no longer visible
-        for (const materialId of currentMarkerIds) {
+        currentMarkerIds.forEach(materialId => {
           if (!visibleMaterialIds.has(materialId)) {
             const marker = markersMapRef.current.get(materialId);
             if (marker && mapInstanceRef.current) {
@@ -425,7 +537,7 @@ function MapComponent({
             }
             markersMapRef.current.delete(materialId);
           }
-        }
+        });
 
         // Add new markers only for materials that don't already have markers
         for (const material of visibleMaterials) {
@@ -474,14 +586,22 @@ function MapComponent({
                     <span style="font-weight: 500;">등록일:</span> ${createdDate}
                   </div>
                 </div>
-                <div style="margin-top: 12px; text-align: center;">
+                <div style="margin-top: 12px; display: flex; gap: 8px;">
                   <button 
                     onclick="window.requestMaterial('${material.id}')"
-                    style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%;"
+                    style="background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
                     onmouseover="this.style.background='#2563eb'"
                     onmouseout="this.style.background='#3b82f6'"
                   >
-                    나눔 요청하기
+                    나눔 요청
+                  </button>
+                  <button 
+                    onclick="window.calculateTransport('${material.id}')"
+                    style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
+                    onmouseover="this.style.background='#15803d'"
+                    onmouseout="this.style.background='#16a34a'"
+                  >
+                    ${transportCosts[material.id] ? `${transportCosts[material.id].distance.toFixed(1)}km / ${transportCosts[material.id].cost.toLocaleString()}원` : '운반비 계산'}
                   </button>
                 </div>
               </div>
@@ -507,7 +627,7 @@ function MapComponent({
       }
     }, 10); // Small delay to batch DOM operations
 
-    // Global function for requesting materials from popup
+    // Global functions for popup interactions
     window.requestMaterial = (materialId: string) => {
       const material = materials.find(m => m.id === materialId);
       if (material && user) {
@@ -520,13 +640,24 @@ function MapComponent({
       } else if (!user) {
         toast({
           title: "로그인 필요",
-          description: "나눔 요청을 하려면 로그인이 필요합니다.",
+          description: "나눔 요청을 하려면 로그인이 필요합니다. 회원가입을 통해 가입해보세요!",
           variant: "destructive",
         });
+        // Redirect to login/register after 2 seconds
+        setTimeout(() => {
+          window.location.href = '/auth';
+        }, 2000);
       }
     };
 
-  }, [materials, selectedRadius, userCurrentLocation, currentLocation, center, user]);
+    window.calculateTransport = (materialId: string) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        handleCalculateTransport(material);
+      }
+    };
+
+  }, [materials, selectedRadius, userCurrentLocation, user]);
 
   // Use effect with debouncing for marker updates
   useEffect(() => {
@@ -593,10 +724,8 @@ function MapComponent({
           <Target className="h-4 w-4" />
           {userCurrentLocation ? (
             <span>내 위치 기준</span>
-          ) : currentLocation ? (
-            <span>현재 위치 기준</span>
           ) : (
-            <span>기본 위치 기준</span>
+            <span>기본 위치 기준 (서울)</span>
           )}
           {isLoadingLocation && (
             <Loader2 className="h-4 w-4 animate-spin" />

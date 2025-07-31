@@ -211,7 +211,7 @@ export default function SearchPage() {
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-3">자재 상태</label>
                       <div className="flex flex-wrap gap-4">
-                        {["새제품", "사용감있음", "폐자재"].map((condition) => (
+                        {["새제품", "사용감있음", "오래된자재"].map((condition) => (
                           <div key={condition} className="flex items-center space-x-2">
                             <Checkbox
                               id={`condition-${condition}`}
@@ -308,10 +308,10 @@ export default function SearchPage() {
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-bold text-slate-800 flex items-center gap-2">
                         <Search className="w-5 h-5 text-primary" />
-                        반경 {searchFilters.radius}km 내 폐자재 ({materials.length}개)
+                        반경 {searchFilters.radius}km 내 자재 ({materials.length}개)
                       </h3>
                       <div className="text-sm text-slate-600">
-                        서울 시청 기준
+                        현재 위치 기준
                       </div>
                     </div>
                     
