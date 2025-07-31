@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
-import { MapPin, Loader2, Mail, Check, ArrowLeft } from "lucide-react";
+import { MapPin, Loader2, Mail, Check, ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -21,7 +21,26 @@ export default function Register() {
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { toast } = useToast();
+
+  // 비밀번호 유효성 검사 함수
+  const validatePassword = (password: string) => {
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasNumber = /\d/.test(password);
+    const hasMinLength = password.length >= 8;
+    
+    return {
+      hasLetter,
+      hasNumber,
+      hasMinLength,
+      isValid: hasLetter && hasNumber && hasMinLength
+    };
+  };
+
+  const passwordValue = form.watch("password") || "";
+  const passwordValidation = validatePassword(passwordValue);
 
   const form = useForm<UserRegistration>({
     resolver: zodResolver(userRegistrationSchema),
@@ -440,14 +459,57 @@ export default function Register() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      비밀번호 <span className="text-red-500">*</span>
+                      비밀번호 <span className={passwordValidation.isValid ? "text-green-500" : "text-red-500"}>*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="비밀번호를 입력하세요" type="password" {...field} />
+                      <div className="relative">
+                        <Input 
+                          placeholder="비밀번호를 입력하세요" 
+                          type={showPassword ? "text" : "password"}
+                          className="pr-10"
+                          {...field} 
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4 text-gray-500" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-gray-500" />
+                          )}
+                        </Button>
+                      </div>
                     </FormControl>
-                    <p className="text-sm text-gray-600 mt-1">
-                      대문자, 소문자, 숫자 포함 8자리 이상
-                    </p>
+                    <div className="text-sm mt-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className={passwordValidation.hasMinLength ? "text-green-500" : "text-red-500"}>
+                          {passwordValidation.hasMinLength ? "✓" : "✗"}
+                        </span>
+                        <span className={passwordValidation.hasMinLength ? "text-green-600" : "text-gray-600"}>
+                          8자리 이상
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={passwordValidation.hasLetter ? "text-green-500" : "text-red-500"}>
+                          {passwordValidation.hasLetter ? "✓" : "✗"}
+                        </span>
+                        <span className={passwordValidation.hasLetter ? "text-green-600" : "text-gray-600"}>
+                          영문 포함
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={passwordValidation.hasNumber ? "text-green-500" : "text-red-500"}>
+                          {passwordValidation.hasNumber ? "✓" : "✗"}
+                        </span>
+                        <span className={passwordValidation.hasNumber ? "text-green-600" : "text-gray-600"}>
+                          숫자 포함
+                        </span>
+                      </div>
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -462,7 +524,27 @@ export default function Register() {
                       비밀번호 확인 <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="비밀번호를 다시 입력하세요" type="password" {...field} />
+                      <div className="relative">
+                        <Input 
+                          placeholder="비밀번호를 다시 입력하세요" 
+                          type={showConfirmPassword ? "text" : "password"}
+                          className="pr-10"
+                          {...field} 
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff className="h-4 w-4 text-gray-500" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-gray-500" />
+                          )}
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
