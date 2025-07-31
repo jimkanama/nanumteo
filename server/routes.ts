@@ -51,11 +51,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Add default values for name and username
+      // Add default values for name, username, and userType
       const userDataWithDefaults = {
         ...validatedData,
         name: validatedData.nickname, // Use nickname as name
         username: username, // Use generated unique username
+        userType: "user" as const, // Default to 'user' type for all new registrations
       };
       
       const user = await storage.createUser(userDataWithDefaults);

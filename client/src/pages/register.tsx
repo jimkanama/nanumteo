@@ -32,7 +32,6 @@ export default function Register() {
       confirmPassword: "",
       phone: "",
       address: "",
-      userType: "beneficiary",
     },
   });
 
@@ -265,57 +264,6 @@ export default function Register() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="userType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      회원 유형 <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <div className="grid grid-cols-2 gap-4">
-                        <Button
-                          type="button"
-                          variant={field.value === "donor" ? "default" : "outline"}
-                          onClick={() => field.onChange("donor")}
-                          className="h-16 flex flex-col gap-1"
-                        >
-                          <span className="font-semibold">기부자</span>
-                          <span className="text-sm opacity-80">자재 제공</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={field.value === "beneficiary" ? "default" : "outline"}
-                          onClick={() => field.onChange("beneficiary")}
-                          className="h-16 flex flex-col gap-1"
-                        >
-                          <span className="font-semibold">수혜자</span>
-                          <span className="text-sm opacity-80">자재 요청</span>
-                        </Button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      이름 <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input placeholder="홍길동" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               <FormField
                 control={form.control}
                 name="email"

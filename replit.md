@@ -43,17 +43,17 @@ Preferred communication style: Simple, everyday language.
 6. **Recycling Recommendations**: AI-generated personalized recycling suggestions with environmental and economic impact analysis
 
 ### Material Categories
-- 목재 (Wood)
-- 철근/철골 (Steel/Rebar)
-- 벽돌/블록 (Brick/Block)
-- 타일/석재 (Tile/Stone)
-- 보온재 (Insulation)
-- 기타 (Others)
+- 토목자재 (Civil Engineering Materials)
+- 건축자재 (Building Materials)
+- 인테리어자재 (Interior Materials)
+- 조경자재 (Landscaping Materials)
+- 기타 (Others) - with custom input field for specific material names
 
 ### Authentication System
-- Currently uses mock authentication with hardcoded user (real user ID from database)
-- Designed to support real authentication system integration  
 - Session-based authentication with PostgreSQL session store
+- Unified user registration system (no user type selection required)
+- All new users default to 'user' type with full platform access
+- Admin users maintain separate access to administrative features
 
 ### Database Integration (Completed 2025-07-30)
 - ✅ PostgreSQL database fully integrated with Neon serverless
@@ -73,23 +73,21 @@ Preferred communication style: Simple, everyday language.
 - ✅ Dedicated AI recycling guide page (/recycling-guide)
 - ✅ Integration with existing material analysis workflow
 
-### Role-Based User Interface (Completed 2025-07-30, Updated 2025-07-31)
-- ✅ User authentication UI with profile dropdown in header
-- ✅ Role-based navigation system (donor vs beneficiary)
-- ✅ Comprehensive user profile page (/my-page) with different views for each role
-- ✅ Dedicated search page (/search) for beneficiaries to find materials
-- ✅ Role-specific menu items: donors see "자재 등록", beneficiaries see "폐자재 찾기"
-- ✅ User profile management with editable information
-- ✅ Activity tracking and statistics display
-- ✅ Material and transport history for users
-- ✅ All currency displays updated to Korean Won (원) format throughout the application
-- ✅ Enhanced currency formatting: amounts ≥100,000,000 display as "X억원" format, smaller amounts as "X,XXX원"
-- ✅ Created shared currency utility function (`/lib/currency.ts`) for consistent formatting across all components
-- ✅ Beneficiary-optimized homepage: removed "폐자재 등록하기" button, added "나눔 요청" focus
-- ✅ Role-specific empty state messages and call-to-action buttons
-- ✅ MaterialCard component shows "나눔 요청" button for beneficiaries vs "신청하기" for donors
-- ✅ Homepage features section adapts content based on user role (search vs upload workflow)
-- ✅ Mobile floating action button changes icon and destination based on user role
+### Unified User System (Completed 2025-07-31)
+- ✅ Unified user types: removed donor/beneficiary distinction, all users are now 'user' type
+- ✅ Simplified navigation: all users can access both "폐자재 등록" and "폐자재 찾기" functionality
+- ✅ Removed user type selection from registration form
+- ✅ Updated database schema to use unified user_type enum (user, admin only)
+- ✅ Migrated existing users from donor/beneficiary to unified 'user' type
+- ✅ Material category restructuring: changed from construction-specific to broader categories
+  - 토목자재 (Civil Engineering Materials)
+  - 건축자재 (Building Materials)  
+  - 인테리어자재 (Interior Materials)
+  - 조경자재 (Landscaping Materials)
+  - 기타 (Others) with custom input field
+- ✅ Updated carbon emission factors for new material categories
+- ✅ Refreshed map visualization with new category-specific markers
+- ✅ Enhanced "기타" category with custom material name input field
 
 ### Enhanced UI/UX and Map Visualization (Completed 2025-07-31)
 - ✅ All button text improved with bold font-weight for better readability in both active and inactive states
