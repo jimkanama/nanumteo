@@ -32,7 +32,9 @@ import {
   UserCheck,
   UserX,
   BarChart3,
-  Activity
+  Activity,
+  Calendar,
+  MapPin
 } from "lucide-react";
 import type { User, ShopItem } from "@shared/schema";
 
@@ -718,24 +720,99 @@ export default function AdminDashboard() {
                   </Card>
                 </div>
 
-                {/* Recent Activities */}
+                {/* Recent Materials - Card Layout */}
                 {userStats?.[selectedUser.id]?.recentMaterials && userStats[selectedUser.id].recentMaterials.length > 0 && (
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg">최근 등록한 자재</CardTitle>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Package className="h-5 w-5" />
+                        최근 등록한 자재
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-2">
-                        {userStats[selectedUser.id].recentMaterials.slice(0, 5).map((material: any) => (
-                          <div key={material.id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                            <span className="font-medium">{material.name}</span>
-                            <div className="text-sm text-gray-500">
-                              <span className="mr-2">{material.category}</span>
-                              <span>{new Date(material.createdAt).toLocaleDateString('ko-KR')}</span>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {userStats[selectedUser.id].recentMaterials.slice(0, 6).map((material: any) => (
+                          <div key={material.id} className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            {/* Material Header */}
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="flex-1">
+                                <h4 className="font-semibold text-gray-900 text-sm truncate" title={material.name}>
+                                  {material.name || material.title}
+                                </h4>
+                                <div className="flex items-center gap-1 mt-1">
+                                  <Badge variant="secondary" className="text-xs px-2 py-0.5">
+                                    {material.category}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="ml-2">
+                                {material.status === 'available' ? (
+                                  <div className="w-2 h-2 bg-green-500 rounded-full" title="사용 가능"></div>
+                                ) : material.status === 'shared' ? (
+                                  <div className="w-2 h-2 bg-blue-500 rounded-full" title="나눔 완료"></div>
+                                ) : (
+                                  <div className="w-2 h-2 bg-gray-400 rounded-full" title="상태 불명"></div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Material Details */}
+                            <div className="space-y-2 text-xs text-gray-600">
+                              {material.condition && (
+                                <div className="flex items-center justify-between">
+                                  <span>상태:</span>
+                                  <span className="font-medium">{material.condition}</span>
+                                </div>
+                              )}
+                              {material.volume && (
+                                <div className="flex items-center justify-between">
+                                  <span>수량:</span>
+                                  <span className="font-medium">{material.volume}개</span>
+                                </div>
+                              )}
+                              {material.weight && (
+                                <div className="flex items-center justify-between">
+                                  <span>무게:</span>
+                                  <span className="font-medium">{material.weight}kg</span>
+                                </div>
+                              )}
+                              {material.points && (
+                                <div className="flex items-center justify-between">
+                                  <span>포인트:</span>
+                                  <span className="font-medium text-green-600">{material.points}P</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Material Footer */}
+                            <div className="mt-3 pt-3 border-t border-gray-100">
+                              <div className="flex items-center justify-between text-xs">
+                                <div className="flex items-center gap-1 text-gray-500">
+                                  <Calendar className="h-3 w-3" />
+                                  <span>{new Date(material.createdAt).toLocaleDateString('ko-KR')}</span>
+                                </div>
+                                {material.location && (
+                                  <div className="flex items-center gap-1 text-gray-500">
+                                    <MapPin className="h-3 w-3" />
+                                    <span className="truncate max-w-16" title={material.location.address}>
+                                      {material.location.address?.split(' ').slice(-1)[0] || '위치'}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         ))}
                       </div>
+                      
+                      {/* Show more materials if available */}
+                      {userStats[selectedUser.id].recentMaterials.length > 6 && (
+                        <div className="mt-4 text-center">
+                          <p className="text-sm text-gray-500">
+                            총 {userStats[selectedUser.id].recentMaterials.length}개의 자재 중 최근 6개만 표시됩니다.
+                          </p>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )}
