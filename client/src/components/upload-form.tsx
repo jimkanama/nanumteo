@@ -480,7 +480,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="weight">규격 (kg) *</Label>
+                  <Label htmlFor="weight">규격 (m) *</Label>
                   <Input
                     id="weight"
                     type="number"
