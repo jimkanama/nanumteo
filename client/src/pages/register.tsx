@@ -261,6 +261,9 @@ export default function Register() {
   }, [watchedValues[2], debouncedCheckPhone]);
 
   const onSubmit = (data: UserRegistration) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
+    
     if (!isEmailVerified) {
       toast({
         title: "이메일 인증 필요",
@@ -298,6 +301,7 @@ export default function Register() {
       return;
     }
 
+    console.log("All validations passed, calling registerMutation.mutate");
     registerMutation.mutate(data);
   };
 
