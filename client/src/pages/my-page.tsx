@@ -136,7 +136,7 @@ export default function MyPage() {
   });
 
   const handleEditMaterial = (materialId: string) => {
-    window.location.href = `/edit-material?id=${materialId}`;
+    setLocation(`/edit-material?id=${materialId}`);
   };
 
   const handleDeleteMaterial = (materialId: string) => {
