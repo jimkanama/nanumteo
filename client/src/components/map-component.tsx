@@ -704,12 +704,12 @@ function MapComponent({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="z-[9999]">
-              <SelectItem value="1">1km</SelectItem>
-              <SelectItem value="3">3km</SelectItem>
               <SelectItem value="5">5km</SelectItem>
               <SelectItem value="10">10km</SelectItem>
-              <SelectItem value="20">20km</SelectItem>
+              <SelectItem value="30">30km</SelectItem>
               <SelectItem value="50">50km</SelectItem>
+              <SelectItem value="100">100km</SelectItem>
+              <SelectItem value="200">200km</SelectItem>
             </SelectContent>
           </Select>
         </div>
