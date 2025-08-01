@@ -9,9 +9,12 @@ import UploadForm from "@/components/upload-form";
 export default function EditMaterial() {
   const [location, setLocation] = useLocation();
   
-  // Extract material ID from URL query parameters
+  // Extract material ID from URL query parameters using window.location
   console.log("Edit Material - Current location:", location);
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  console.log("Edit Material - Window location:", window.location.href);
+  console.log("Edit Material - Window search:", window.location.search);
+  
+  const urlParams = new URLSearchParams(window.location.search);
   const materialId = urlParams.get('id');
   console.log("Edit Material - Extracted materialId:", materialId);
   
