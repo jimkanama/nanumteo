@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
-import { MapPin, Loader2, Mail, Check, ArrowLeft, AlertCircle } from "lucide-react";
+import { MapPin, Loader2, Mail, Check, ArrowLeft, CheckCircle, XCircle } from "lucide-react";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -20,7 +20,15 @@ export default function Register() {
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifyingCode, setIsVerifyingCode] = useState(false);
-  const [checkingField, setCheckingField] = useState<string | null>(null);
+  const [duplicateStatus, setDuplicateStatus] = useState<{
+    email: 'checking' | 'available' | 'taken' | null;
+    nickname: 'checking' | 'available' | 'taken' | null;
+    phone: 'checking' | 'available' | 'taken' | null;
+  }>({
+    email: null,
+    nickname: null,
+    phone: null
+  });
   const { toast } = useToast();
 
   const form = useForm<UserRegistration>({
@@ -191,46 +199,66 @@ export default function Register() {
     }
   };
 
-  const checkDuplicate = async (field: "email" | "nickname" | "phone") => {
-    const value = form.getValues(field);
+  // 자동 중복확인 함수 (debounced)
+  const checkDuplicate = useCallback(async (field: "email" | "nickname" | "phone", value: string) => {
     if (!value?.trim()) {
-      toast({
-        title: "입력 오류",
-        description: `${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}을(를) 입력해주세요.`,
-        variant: "destructive",
-      });
+      setDuplicateStatus(prev => ({ ...prev, [field]: null }));
       return;
     }
 
-    setCheckingField(field);
+    setDuplicateStatus(prev => ({ ...prev, [field]: 'checking' }));
+    
     try {
       const response = await apiRequest("POST", `/api/auth/check-${field}`, { 
         [field]: value 
       });
       const data = await response.json();
       
-      if (data.isAvailable) {
-        toast({
-          title: "사용 가능",
-          description: `사용 가능한 ${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}입니다.`,
-        });
-      } else {
-        toast({
-          title: "중복됨",
-          description: `이미 사용 중인 ${field === "email" ? "이메일" : field === "nickname" ? "닉네임" : "전화번호"}입니다.`,
-          variant: "destructive",
-        });
-      }
+      setDuplicateStatus(prev => ({ 
+        ...prev, 
+        [field]: data.isAvailable ? 'available' : 'taken' 
+      }));
     } catch (error: any) {
-      toast({
-        title: "확인 실패",
-        description: error.message || "중복 확인 중 오류가 발생했습니다.",
-        variant: "destructive",
-      });
-    } finally {
-      setCheckingField(null);
+      setDuplicateStatus(prev => ({ ...prev, [field]: null }));
+      console.error(`${field} 중복 확인 오류:`, error);
     }
+  }, []);
+
+  // Debounce function
+  const debounce = (func: Function, wait: number) => {
+    let timeout: NodeJS.Timeout;
+    return function executedFunction(...args: any[]) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
   };
+
+  // Debounced 중복확인 함수들
+  const debouncedCheckEmail = useCallback(debounce(checkDuplicate, 1000), [checkDuplicate]);
+  const debouncedCheckNickname = useCallback(debounce(checkDuplicate, 1000), [checkDuplicate]);
+  const debouncedCheckPhone = useCallback(debounce(checkDuplicate, 1000), [checkDuplicate]);
+
+  // 입력값 변경 감지
+  const watchedValues = form.watch(['email', 'nickname', 'phone']);
+  
+  useEffect(() => {
+    const [email, nickname, phone] = watchedValues;
+    if (email) debouncedCheckEmail('email', email);
+  }, [watchedValues[0], debouncedCheckEmail]);
+
+  useEffect(() => {
+    const [email, nickname, phone] = watchedValues;
+    if (nickname) debouncedCheckNickname('nickname', nickname);
+  }, [watchedValues[1], debouncedCheckNickname]);
+
+  useEffect(() => {
+    const [email, nickname, phone] = watchedValues;
+    if (phone) debouncedCheckPhone('phone', phone);
+  }, [watchedValues[2], debouncedCheckPhone]);
 
   const onSubmit = (data: UserRegistration) => {
     if (!isEmailVerified) {
@@ -241,6 +269,35 @@ export default function Register() {
       });
       return;
     }
+
+    // 중복확인 검증
+    if (duplicateStatus.email === 'taken') {
+      toast({
+        title: "이메일 중복",
+        description: "이미 사용 중인 이메일입니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (duplicateStatus.nickname === 'taken') {
+      toast({
+        title: "닉네임 중복",
+        description: "이미 사용 중인 닉네임입니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (duplicateStatus.phone === 'taken') {
+      toast({
+        title: "전화번호 중복",
+        description: "이미 사용 중인 전화번호입니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     registerMutation.mutate(data);
   };
 
@@ -273,28 +330,28 @@ export default function Register() {
                       이메일 <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
+                      <div className="relative">
                         <Input 
                           placeholder="example@email.com" 
                           type="email" 
                           {...field}
-                          className={isEmailVerified ? "border-green-500" : ""}
+                          className={`pr-10 ${
+                            isEmailVerified ? "border-green-500" : 
+                            duplicateStatus.email === 'available' ? "border-green-500" :
+                            duplicateStatus.email === 'taken' ? "border-red-500" : ""
+                          }`}
                         />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => checkDuplicate("email")}
-                          disabled={checkingField === "email"}
-                          className="whitespace-nowrap"
-                        >
-                          {checkingField === "email" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <AlertCircle className="h-4 w-4 mr-1" />
-                          )}
-                          중복확인
-                        </Button>
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                          {duplicateStatus.email === 'checking' ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                          ) : duplicateStatus.email === 'available' ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : duplicateStatus.email === 'taken' ? (
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-2">
                         <Button
                           type="button"
                           variant="outline"
@@ -349,23 +406,24 @@ export default function Register() {
                       닉네임 <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input placeholder="나눔이" {...field} />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => checkDuplicate("nickname")}
-                          disabled={checkingField === "nickname"}
-                          className="whitespace-nowrap"
-                        >
-                          {checkingField === "nickname" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <AlertCircle className="h-4 w-4 mr-1" />
-                          )}
-                          중복확인
-                        </Button>
+                      <div className="relative">
+                        <Input 
+                          placeholder="나눔이" 
+                          {...field}
+                          className={`pr-10 ${
+                            duplicateStatus.nickname === 'available' ? "border-green-500" :
+                            duplicateStatus.nickname === 'taken' ? "border-red-500" : ""
+                          }`}
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                          {duplicateStatus.nickname === 'checking' ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                          ) : duplicateStatus.nickname === 'available' ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : duplicateStatus.nickname === 'taken' ? (
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          ) : null}
+                        </div>
                       </div>
                     </FormControl>
                     <FormMessage />
@@ -382,23 +440,24 @@ export default function Register() {
                       전화번호 <span className="text-red-500">*</span>
                     </FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input placeholder="010-1234-5678" {...field} />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => checkDuplicate("phone")}
-                          disabled={checkingField === "phone"}
-                          className="whitespace-nowrap"
-                        >
-                          {checkingField === "phone" ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <AlertCircle className="h-4 w-4 mr-1" />
-                          )}
-                          중복확인
-                        </Button>
+                      <div className="relative">
+                        <Input 
+                          placeholder="010-1234-5678" 
+                          {...field}
+                          className={`pr-10 ${
+                            duplicateStatus.phone === 'available' ? "border-green-500" :
+                            duplicateStatus.phone === 'taken' ? "border-red-500" : ""
+                          }`}
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                          {duplicateStatus.phone === 'checking' ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                          ) : duplicateStatus.phone === 'available' ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : duplicateStatus.phone === 'taken' ? (
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          ) : null}
+                        </div>
                       </div>
                     </FormControl>
                     <FormMessage />
