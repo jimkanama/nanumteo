@@ -58,6 +58,7 @@ declare global {
     L: any;
     requestMaterial: (materialId: string) => void;
     calculateTransport: (materialId: string) => void;
+    viewMaterialImage: (imageUrl: string, materialName: string) => void;
   }
 }
 
@@ -92,6 +93,9 @@ function MapComponent({
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [transportCosts, setTransportCosts] = useState<{[key: string]: {distance: number, cost: number}}>({});
   const [routeLines, setRouteLines] = useState<Map<string, any>>(new Map());
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [selectedImageMaterial, setSelectedImageMaterial] = useState<string>('');
 
   // Handle material request from marker popup
   const handleMaterialRequest = useCallback((material: Material) => {
@@ -589,7 +593,12 @@ function MapComponent({
             // Get the first image if available
             const imageUrl = (material.images && material.images.length > 0) ? material.images[0] : null;
             const imageHtml = imageUrl ? 
-              `<img src="${imageUrl}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; margin-left: 8px; border: 2px solid #e5e7eb;">` : 
+              `<img src="${imageUrl}" 
+                    onclick="window.viewMaterialImage('${imageUrl}', '${materialName}')"
+                    style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; margin-left: 8px; border: 2px solid #e5e7eb; cursor: pointer; transition: all 0.2s ease;"
+                    onmouseover="this.style.transform='scale(1.05)'; this.style.borderColor='#3b82f6';"
+                    onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#e5e7eb';"
+                    title="클릭하여 큰 이미지 보기">` : 
               '';
 
             const popupContent = `
@@ -686,6 +695,12 @@ function MapComponent({
       if (material) {
         handleCalculateTransport(material);
       }
+    };
+
+    window.viewMaterialImage = (imageUrl: string, materialName: string) => {
+      setSelectedImageUrl(imageUrl);
+      setSelectedImageMaterial(materialName);
+      setImageModalOpen(true);
     };
 
   }, [materials, selectedRadius, userCurrentLocation, user]);
@@ -805,6 +820,27 @@ function MapComponent({
           }}
         />
       )}
+
+      {/* Image Modal */}
+      <Dialog open={imageModalOpen} onOpenChange={setImageModalOpen}>
+        <DialogContent className="max-w-4xl w-full">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold">
+              {selectedImageMaterial} 이미지
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex justify-center items-center p-4">
+            {selectedImageUrl && (
+              <img 
+                src={selectedImageUrl}
+                alt={selectedImageMaterial}
+                className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg"
+                style={{ minHeight: '200px' }}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
