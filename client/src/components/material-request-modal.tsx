@@ -47,6 +47,18 @@ interface MaterialRequestModalProps {
   };
 }
 
+// 자재 상태 한국어 변환 함수
+const getConditionLabel = (condition: string) => {
+  const conditionMap: { [key: string]: string } = {
+    'new': '새제품',
+    'like-new': '거의 새것',
+    'good': '양호',
+    'fair': '보통',
+    'poor': '불량'
+  };
+  return conditionMap[condition] || condition;
+};
+
 export default function MaterialRequestModal({ isOpen, onClose, material }: MaterialRequestModalProps) {
   const { toast } = useToast();
   const { user } = useAuth();
@@ -247,7 +259,7 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
                     <Info className="w-3 h-3" />
                     자재종류: {material.category}
                   </div>
-                  <div>상태: {material.condition}</div>
+                  <div>자재상태: {getConditionLabel(material.condition)}</div>
                   <div className="flex items-center gap-1">
                     <Package className="w-3 h-3" />
                     보유 수량: {material.volume}개
