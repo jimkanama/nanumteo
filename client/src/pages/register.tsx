@@ -263,6 +263,7 @@ export default function Register() {
   const onSubmit = (data: UserRegistration) => {
     console.log("Form submitted with data:", data);
     console.log("Form errors:", form.formState.errors);
+    console.log("Form is valid:", form.formState.isValid);
     
     if (!isEmailVerified) {
       toast({
