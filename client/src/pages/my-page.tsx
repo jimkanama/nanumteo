@@ -138,7 +138,8 @@ export default function MyPage() {
   const handleEditMaterial = (materialId: string) => {
     console.log("HandleEditMaterial - materialId:", materialId);
     console.log("HandleEditMaterial - navigating to:", `/edit-material?id=${materialId}`);
-    setLocation(`/edit-material?id=${materialId}`);
+    // Use window.location.href to preserve query parameters
+    window.location.href = `/edit-material?id=${materialId}`;
   };
 
   const handleDeleteMaterial = (materialId: string) => {
