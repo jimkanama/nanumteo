@@ -118,11 +118,11 @@ function MapComponent({
   // Get marker style based on material category
   const getMarkerStyle = (category: string) => {
     const styles = {
-      '토목자재': { color: '#fbbf24', bgColor: 'amber-400', icon: '🏗️' },
-      '건축자재': { color: '#60a5fa', bgColor: 'blue-400', icon: '🧱' },
-      '인테리어자재': { color: '#4ade80', bgColor: 'green-400', icon: '🎨' },
-      '조경자재': { color: '#a78bfa', bgColor: 'purple-400', icon: '🌿' },
-      '기타': { color: '#94a3b8', bgColor: 'slate-400', icon: '📦' }
+      '토목자재': { color: '#fbbf24', bgColor: 'amber-400' },
+      '건축자재': { color: '#60a5fa', bgColor: 'blue-400' },
+      '인테리어자재': { color: '#4ade80', bgColor: 'green-400' },
+      '조경자재': { color: '#a78bfa', bgColor: 'purple-400' },
+      '기타': { color: '#94a3b8', bgColor: 'slate-400' }
     };
 
     const style = styles[category as keyof typeof styles] || styles['기타'];
@@ -146,16 +146,7 @@ function MapComponent({
             transform: rotate(-45deg);
             border: 3px solid white;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
           ">
-            <!-- Icon -->
-            <span style="
-              font-size: 12px;
-              transform: rotate(45deg);
-              line-height: 1;
-            ">${style.icon}</span>
           </div>
         </div>
       `,
