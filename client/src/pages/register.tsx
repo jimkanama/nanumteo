@@ -353,6 +353,12 @@ export default function Register() {
                           </div>
                         </div>
                       </FormControl>
+                      {duplicateStatus.email === 'available' && (
+                        <p className="text-sm text-green-600">사용 가능합니다</p>
+                      )}
+                      {duplicateStatus.email === 'taken' && (
+                        <p className="text-sm text-red-600">이미 사용중입니다</p>
+                      )}
                       <div className="flex gap-2">
                         <Button
                           type="button"
@@ -428,6 +434,12 @@ export default function Register() {
                         </div>
                       </div>
                     </FormControl>
+                    {duplicateStatus.nickname === 'available' && (
+                      <p className="text-sm text-green-600">사용 가능합니다</p>
+                    )}
+                    {duplicateStatus.nickname === 'taken' && (
+                      <p className="text-sm text-red-600">이미 사용중입니다</p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -462,6 +474,12 @@ export default function Register() {
                         </div>
                       </div>
                     </FormControl>
+                    {duplicateStatus.phone === 'available' && (
+                      <p className="text-sm text-green-600">사용 가능합니다</p>
+                    )}
+                    {duplicateStatus.phone === 'taken' && (
+                      <p className="text-sm text-red-600">이미 사용중입니다</p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
