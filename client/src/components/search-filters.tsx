@@ -78,7 +78,9 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
   });
 
   const handleFilterChange = (key: string, value: any) => {
-    const newFilters = { ...filters, [key]: value };
+    // Convert "all" values back to empty strings for the API
+    const processedValue = value === "all" ? "" : value;
+    const newFilters = { ...filters, [key]: processedValue };
     setFilters(newFilters);
     onFiltersChange(newFilters);
   };
@@ -134,12 +136,12 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
             <Tag className="w-4 h-4" />
             카테고리
           </Label>
-          <Select value={filters.category} onValueChange={(value) => handleFilterChange("category", value)}>
+          <Select value={filters.category || "all"} onValueChange={(value) => handleFilterChange("category", value)}>
             <SelectTrigger>
               <SelectValue placeholder="모든 카테고리" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">모든 카테고리</SelectItem>
+              <SelectItem value="all">모든 카테고리</SelectItem>
               {MATERIAL_CATEGORIES.map((category) => (
                 <SelectItem key={category.value} value={category.value}>
                   {category.label}
@@ -155,12 +157,12 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
             <Sliders className="w-4 h-4" />
             상태
           </Label>
-          <Select value={filters.condition} onValueChange={(value) => handleFilterChange("condition", value)}>
+          <Select value={filters.condition || "all"} onValueChange={(value) => handleFilterChange("condition", value)}>
             <SelectTrigger>
               <SelectValue placeholder="모든 상태" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">모든 상태</SelectItem>
+              <SelectItem value="all">모든 상태</SelectItem>
               {MATERIAL_CONDITIONS.map((condition) => (
                 <SelectItem key={condition.value} value={condition.value}>
                   {condition.label}
@@ -271,12 +273,12 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
             <Calendar className="w-4 h-4" />
             등록 기간
           </Label>
-          <Select value={filters.dateRange} onValueChange={(value) => handleFilterChange("dateRange", value)}>
+          <Select value={filters.dateRange || "all"} onValueChange={(value) => handleFilterChange("dateRange", value)}>
             <SelectTrigger>
               <SelectValue placeholder="전체 기간" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">전체 기간</SelectItem>
+              <SelectItem value="all">전체 기간</SelectItem>
               {DATE_RANGES.map((range) => (
                 <SelectItem key={range.value} value={range.value}>
                   {range.label}
