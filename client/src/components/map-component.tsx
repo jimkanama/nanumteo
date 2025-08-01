@@ -61,6 +61,18 @@ declare global {
   }
 }
 
+// 자재 상태 한국어 변환 함수
+const getConditionLabel = (condition: string) => {
+  const conditionMap: { [key: string]: string } = {
+    'new': '새제품',
+    'like-new': '거의 새것',
+    'good': '양호',
+    'fair': '보통',
+    'poor': '불량'
+  };
+  return conditionMap[condition] || condition;
+};
+
 function MapComponent({ 
   materials, 
   radius = 5,
@@ -551,7 +563,7 @@ function MapComponent({
             const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 미상';
             const displayName = material.category === '기타' && material.customMaterialName 
               ? material.customMaterialName 
-              : material.name;
+              : (material.title || material.name);
 
             const popupContent = `
               <div style="min-width: 250px; font-family: system-ui;">
@@ -565,10 +577,10 @@ function MapComponent({
                 </div>
                 <div style="space-y: 4px; font-size: 14px; color: #374151;">
                   <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">상태:</span> ${material.condition}
+                    <span style="font-weight: 500;">자재상태:</span> ${getConditionLabel(material.condition)}
                   </div>
                   <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">수량:</span> ${material.quantity}${material.unit}
+                    <span style="font-weight: 500;">수량:</span> ${material.volume || material.quantity}개
                   </div>
                   <div style="margin-bottom: 4px;">
                     <span style="font-weight: 500;">탄소 절약:</span> ${typeof material.carbonSavings === 'number' ? material.carbonSavings.toFixed(1) : '0.0'}kg CO₂
