@@ -705,10 +705,15 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               </div>
 
               <div>
-                <Label htmlFor="location">현장 위치</Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="location">현장 위치</Label>
+                  <p className="text-sm text-slate-500">
+                    입력란에 주소를 직접 입력하거나 마커를 눌러 현재 위치를 바로 등록할 수 있습니다.
+                  </p>
+                </div>
                 <div className="flex space-x-2">
                   <Input
-                    placeholder="주소를 입력하거나 지도에서 선택"
+                    placeholder="예: 서울시 강남구 테헤란로 123"
                     value={form.watch("location.address")}
                     onChange={(e) =>
                       form.setValue("location", {
