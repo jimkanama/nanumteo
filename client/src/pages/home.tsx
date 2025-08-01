@@ -174,71 +174,79 @@ export default function Home() {
                 </div>
               </div>
               
-              {/* Decorative Element */}
+              {/* Decorative Element - Floating 3D Icons */}
               <div className="relative lg:block hidden">
-                <div className="relative w-full h-96">
-                  {/* Floating Cards */}
-                  <div className="absolute top-8 right-8 w-52 h-36 bg-white/10 backdrop-blur-sm rounded-xl p-5 shadow-xl transform rotate-6 hover:rotate-3 transition-transform duration-300 group">
-                    {/* 3D H-Beam Icon */}
-                    <div className="relative w-12 h-12 mb-3 group-hover:scale-110 transition-transform duration-300">
-                      <div className="absolute inset-0 bg-gradient-to-br from-amber-300 to-amber-500 rounded-lg shadow-lg transform rotate-12"></div>
-                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-amber-400 to-amber-600 rounded-lg shadow-lg transform rotate-6"></div>
-                      <div className="absolute top-2 left-2 w-full h-full bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg shadow-xl"></div>
+                <div className="relative w-full h-96 overflow-hidden">
+                  {/* 3D H-Beam Icon - Floating Animation */}
+                  <div className="absolute animate-float-1 w-16 h-16 top-12 right-16 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
+                      <div className="absolute inset-0 bg-gradient-to-br from-amber-300 to-amber-500 rounded-lg shadow-xl transform rotate-12"></div>
+                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-amber-400 to-amber-600 rounded-lg shadow-xl transform rotate-6"></div>
+                      <div className="absolute top-2 left-2 w-full h-full bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg shadow-2xl"></div>
                       {/* H-beam detail */}
-                      <div className="absolute top-4 left-4 w-4 h-4 bg-amber-200 rounded-sm shadow-sm"></div>
+                      <div className="absolute top-6 left-6 w-4 h-4 bg-amber-200 rounded-sm shadow-sm"></div>
                     </div>
-                    <div className="text-white font-semibold text-base mb-1">토목자재</div>
-                    <div className="text-white/80 text-sm">H빔, 각파이프, 철근</div>
                   </div>
                   
-                  <div className="absolute top-24 right-24 w-52 h-36 bg-white/10 backdrop-blur-sm rounded-xl p-5 shadow-xl transform -rotate-3 hover:rotate-0 transition-transform duration-300 group">
-                    {/* 3D Brick Stack Icon */}
-                    <div className="relative w-12 h-12 mb-3 group-hover:scale-110 transition-transform duration-300">
+                  {/* 3D Brick Stack Icon - Floating Animation */}
+                  <div className="absolute animate-float-2 w-16 h-16 top-32 right-32 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
                       {/* Brick layers */}
-                      <div className="absolute bottom-0 left-0 w-10 h-3 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-lg"></div>
-                      <div className="absolute bottom-2 left-1 w-10 h-3 bg-gradient-to-r from-blue-500 to-blue-700 rounded-sm shadow-lg"></div>
-                      <div className="absolute bottom-4 left-0 w-10 h-3 bg-gradient-to-r from-blue-300 to-blue-500 rounded-sm shadow-lg"></div>
-                      <div className="absolute bottom-6 left-1 w-10 h-3 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-lg"></div>
+                      <div className="absolute bottom-0 left-1 w-14 h-4 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-xl"></div>
+                      <div className="absolute bottom-3 left-2 w-14 h-4 bg-gradient-to-r from-blue-500 to-blue-700 rounded-sm shadow-xl"></div>
+                      <div className="absolute bottom-6 left-1 w-14 h-4 bg-gradient-to-r from-blue-300 to-blue-500 rounded-sm shadow-xl"></div>
+                      <div className="absolute bottom-9 left-2 w-14 h-4 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-xl"></div>
                       {/* Mortar lines */}
-                      <div className="absolute bottom-1 left-0 w-10 h-0.5 bg-blue-100 opacity-50"></div>
-                      <div className="absolute bottom-3 left-0 w-10 h-0.5 bg-blue-100 opacity-50"></div>
-                      <div className="absolute bottom-5 left-0 w-10 h-0.5 bg-blue-100 opacity-50"></div>
+                      <div className="absolute bottom-2 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
+                      <div className="absolute bottom-5 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
+                      <div className="absolute bottom-8 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
                     </div>
-                    <div className="text-white font-semibold text-base mb-1">건축자재</div>
-                    <div className="text-white/80 text-sm">벽돌, 시멘트, 타일</div>
                   </div>
                   
-                  <div className="absolute bottom-16 right-4 w-52 h-36 bg-white/10 backdrop-blur-sm rounded-xl p-5 shadow-xl transform rotate-12 hover:rotate-6 transition-transform duration-300 group">
-                    {/* 3D Floor Tile Icon */}
-                    <div className="relative w-12 h-12 mb-3 group-hover:scale-110 transition-transform duration-300">
+                  {/* 3D Floor Tile Icon - Floating Animation */}
+                  <div className="absolute animate-float-3 w-16 h-16 bottom-20 right-8 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
                       {/* Tile grid */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-green-300 to-green-500 rounded-lg shadow-lg transform rotate-6"></div>
-                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-lg"></div>
+                      <div className="absolute inset-0 bg-gradient-to-br from-green-300 to-green-500 rounded-lg shadow-xl transform rotate-6"></div>
+                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-2xl"></div>
                       {/* Grid lines */}
-                      <div className="absolute top-2 left-2 w-8 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-4 left-2 w-8 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-6 left-2 w-8 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-2 left-2 w-0.5 h-8 bg-green-200"></div>
-                      <div className="absolute top-2 left-4 w-0.5 h-8 bg-green-200"></div>
-                      <div className="absolute top-2 left-6 w-0.5 h-8 bg-green-200"></div>
+                      <div className="absolute top-3 left-3 w-10 h-0.5 bg-green-200"></div>
+                      <div className="absolute top-6 left-3 w-10 h-0.5 bg-green-200"></div>
+                      <div className="absolute top-9 left-3 w-10 h-0.5 bg-green-200"></div>
+                      <div className="absolute top-3 left-3 w-0.5 h-10 bg-green-200"></div>
+                      <div className="absolute top-3 left-6 w-0.5 h-10 bg-green-200"></div>
+                      <div className="absolute top-3 left-9 w-0.5 h-10 bg-green-200"></div>
                     </div>
-                    <div className="text-white font-semibold text-base mb-1">인테리어자재</div>
-                    <div className="text-white/80 text-sm">바닥재, 벽지, 몰딩</div>
                   </div>
                   
-                  {/* Additional floating card for visual balance */}
-                  <div className="absolute top-40 right-40 w-52 h-36 bg-white/10 backdrop-blur-sm rounded-xl p-5 shadow-xl transform -rotate-6 hover:-rotate-3 transition-transform duration-300 group">
-                    {/* 3D Tree/Landscape Icon */}
-                    <div className="relative w-12 h-12 mb-3 group-hover:scale-110 transition-transform duration-300">
+                  {/* 3D Tree/Landscape Icon - Floating Animation */}
+                  <div className="absolute animate-float-4 w-16 h-16 top-48 right-48 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
                       {/* Tree trunk */}
-                      <div className="absolute bottom-0 left-4 w-4 h-6 bg-gradient-to-b from-amber-600 to-amber-800 rounded-sm shadow-lg"></div>
+                      <div className="absolute bottom-0 left-6 w-4 h-8 bg-gradient-to-b from-amber-600 to-amber-800 rounded-sm shadow-xl"></div>
                       {/* Tree crown layers */}
-                      <div className="absolute bottom-4 left-2 w-8 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-lg"></div>
-                      <div className="absolute bottom-5 left-1 w-10 h-7 bg-gradient-to-br from-purple-300 to-purple-500 rounded-full shadow-lg"></div>
-                      <div className="absolute bottom-6 left-2 w-8 h-6 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full shadow-lg"></div>
+                      <div className="absolute bottom-6 left-4 w-8 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-xl"></div>
+                      <div className="absolute bottom-7 left-3 w-10 h-7 bg-gradient-to-br from-purple-300 to-purple-500 rounded-full shadow-xl"></div>
+                      <div className="absolute bottom-8 left-4 w-8 h-6 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full shadow-xl"></div>
                     </div>
-                    <div className="text-white font-semibold text-base mb-1">조경자재</div>
-                    <div className="text-white/80 text-sm">석재, 목재, 조경석</div>
+                  </div>
+                  
+                  {/* Additional floating icons for more visual interest */}
+                  <div className="absolute animate-float-5 w-12 h-12 top-8 right-64 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
+                      {/* 3D Gear/Tool Icon */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-xl"></div>
+                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-slate-400 to-slate-600 rounded-full shadow-2xl"></div>
+                      <div className="absolute top-4 left-4 w-4 h-4 bg-slate-200 rounded-full shadow-sm"></div>
+                    </div>
+                  </div>
+                  
+                  <div className="absolute animate-float-6 w-12 h-12 bottom-32 right-56 transform hover:scale-125 transition-transform duration-300">
+                    <div className="relative w-full h-full">
+                      {/* 3D Cube Icon */}
+                      <div className="absolute inset-1 bg-gradient-to-br from-orange-300 to-orange-500 rounded shadow-xl transform rotate-45"></div>
+                      <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-orange-400 to-orange-600 rounded shadow-2xl transform rotate-45"></div>
+                    </div>
                   </div>
                 </div>
               </div>
