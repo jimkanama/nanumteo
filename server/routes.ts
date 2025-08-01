@@ -1228,6 +1228,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update request status
       const updatedRequest = await storage.updateMaterialRequestStatus(requestId, status, notes);
+      
+      // If request is approved, update material status to "shared"
+      if (status === "approved") {
+        await storage.updateMaterialStatus(materialRequest.materialId, "shared");
+      }
+      
       res.json(updatedRequest);
     } catch (error: any) {
       console.error("Update request status error:", error);

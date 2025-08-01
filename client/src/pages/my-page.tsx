@@ -123,6 +123,8 @@ export default function MyPage() {
       apiRequest("PUT", `/api/requests/${requestId}/status`, { status, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/requests/received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/materials"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/materials"] });
       toast({
         title: "요청 처리 완료",
         description: "나눔 요청이 성공적으로 처리되었습니다.",

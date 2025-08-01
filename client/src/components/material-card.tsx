@@ -68,15 +68,28 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
           <img
             src={material.images[0]}
             alt={material.title}
-            className="w-full h-48 object-cover"
+            className={`w-full h-48 object-cover ${
+              material.status === 'shared' ? 'blur-sm filter grayscale' : ''
+            }`}
           />
         ) : (
-          <div className="w-full h-48 bg-slate-100 flex items-center justify-center">
+          <div className={`w-full h-48 bg-slate-100 flex items-center justify-center ${
+            material.status === 'shared' ? 'blur-sm filter grayscale' : ''
+          }`}>
             <div className="text-slate-400 text-center">
               <svg className="w-12 h-12 mx-auto mb-2" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
               </svg>
               <p className="text-sm">이미지 없음</p>
+            </div>
+          </div>
+        )}
+        
+        {/* 나눔완료 오버레이 */}
+        {material.status === 'shared' && (
+          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+            <div className="bg-green-600 text-white px-6 py-3 rounded-lg font-bold text-lg shadow-lg border-2 border-green-400">
+              ✓ 나눔완료
             </div>
           </div>
         )}
@@ -155,6 +168,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               onClick={() => onEdit?.(material.id)}
               variant="outline"
               className="flex-1 font-bold"
+              disabled={material.status === 'shared'}
             >
               <Edit className="w-4 h-4 mr-2" />
               수정하기
@@ -163,6 +177,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               onClick={() => onDelete?.(material.id)}
               variant="destructive"
               className="flex-1 font-bold"
+              disabled={material.status === 'shared'}
             >
               <Trash2 className="w-4 h-4 mr-2" />
               삭제하기
@@ -181,6 +196,8 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
                   <Gift className="w-4 h-4 mr-2" />
                   신청하기
                 </>
+              ) : material.status === "shared" ? (
+                "나눔완료"
               ) : (
                 "예약됨"
               )}
@@ -190,6 +207,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               size="icon"
               onClick={handleFavorite}
               className={isFavorited ? "text-red-500 border-red-200" : ""}
+              disabled={material.status === 'shared'}
             >
               <Heart className={`w-4 h-4 ${isFavorited ? "fill-current" : ""}`} />
             </Button>
