@@ -253,7 +253,7 @@ export default function SearchPage() {
                       >
                         <MapPin className="w-4 h-4" />
                       </Button>
-                      <span className="text-sm text-slate-500">지도보기</span>
+                      <span className="text-sm text-slate-500">지도</span>
                     </div>
                   </div>
                 </div>
