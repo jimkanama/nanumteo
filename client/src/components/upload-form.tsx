@@ -28,6 +28,9 @@ const materialCategories = [
 ];
 
 const formSchema = insertMaterialSchema.extend({
+  specifications: z.string().min(1, "규격을 입력해주세요"),
+  quantity: z.coerce.number().min(1, "수량을 입력해주세요"),
+  estimatedWeight: z.coerce.number().min(0.1, "예상무게를 입력해주세요"),
   weight: z.coerce.number().min(1, "무게를 입력해주세요"),
   volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
   images: z.array(z.string()).optional(),
@@ -67,6 +70,9 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       description: "",
       category: "",
       condition: "used",
+      specifications: "",
+      quantity: 0,
+      estimatedWeight: 0,
       weight: 0,
       volume: 0,
       location: {
@@ -83,12 +89,12 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const updateCarbonPreview = useCallback(() => {
     const formValues = form.getValues();
     const category = formValues.category;
-    const weight = parseFloat(formValues.weight?.toString() || "0");
+    const estimatedWeight = parseFloat(formValues.estimatedWeight?.toString() || "0");
     const condition = formValues.condition || "used";
     
-    if (category && weight > 0) {
+    if (category && estimatedWeight > 0) {
       const finalCategory = category === "기타" ? formValues.customCategory || "기타" : category;
-      const preview = calculateCarbonSavings(finalCategory, weight, condition);
+      const preview = calculateCarbonSavings(finalCategory, estimatedWeight, condition);
       setCarbonPreview(preview);
     } else {
       setCarbonPreview({ carbonSavings: 0, points: 0 });
@@ -173,8 +179,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         category: customCat ? "기타" : editMaterial.category,
         customCategory: customCat ? editMaterial.category : "",
         condition: editMaterial.condition,
-        weight: parseFloat(editMaterial.weight) || 0,
-        volume: parseFloat(editMaterial.volume) || 0,
+        specifications: editMaterial.specifications || "",
+        quantity: parseInt(editMaterial.quantity?.toString()) || 1,
+        estimatedWeight: parseFloat(editMaterial.estimatedWeight?.toString()) || parseFloat(editMaterial.weight?.toString()) || 0,
+        weight: parseFloat(editMaterial.weight) || 0, // Keep for backward compatibility
+        volume: parseFloat(editMaterial.volume) || 0, // Keep for backward compatibility
         location: editMaterial.location || { lat: 37.5665, lng: 126.9780, address: "" },
         images: editMaterial.images || [],
       };
@@ -188,7 +197,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       setUploadedImages(editMaterial.images || []);
       
       // Calculate carbon preview
-      const preview = calculateCarbonSavings(editMaterial.category, parseFloat(editMaterial.weight) || 0, editMaterial.condition);
+      const weightForCalculation = parseFloat(editMaterial.estimatedWeight?.toString()) || parseFloat(editMaterial.weight?.toString()) || 0;
+      const preview = calculateCarbonSavings(editMaterial.category, weightForCalculation, editMaterial.condition);
       setCarbonPreview(preview);
       
       toast({
@@ -265,20 +275,31 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     const newFiles = Array.from(files);
     const totalFiles = imageFiles.length + newFiles.length;
 
-    if (totalFiles > 5) {
+    if (totalFiles > 3) {
       toast({
         title: "파일 개수 초과",
-        description: "최대 5개의 이미지만 업로드할 수 있습니다.",
+        description: "최대 3장까지 등록 가능합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check total file size (10MB limit)
+    const totalSize = [...imageFiles, ...newFiles].reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > 10 * 1024 * 1024) {
+      toast({
+        title: "파일 크기 초과",
+        description: "총 파일 크기가 10MB를 초과할 수 없습니다.",
         variant: "destructive",
       });
       return;
     }
 
     for (const file of newFiles) {
-      if (file.size > 10 * 1024 * 1024) {
+      if (file.size > 5 * 1024 * 1024) {
         toast({
           title: "파일 크기 초과",
-          description: "각 파일은 10MB 이하여야 합니다.",
+          description: "각 파일은 5MB 이하여야 합니다.",
           variant: "destructive",
         });
         continue;
@@ -374,8 +395,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
       userId: user.id, // Add current user ID
-      weight: Number(data.weight), // Convert to number for database
-      volume: Number(data.volume), // Convert to number for database
+      specifications: data.specifications || "",
+      quantity: Number(data.quantity) || 1,
+      estimatedWeight: Number(data.estimatedWeight) || 0,
+      weight: Number(data.estimatedWeight) || 0, // Use estimatedWeight for carbon calculation
+      volume: Number(data.quantity) || 1, // Use quantity for volume compatibility
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     
@@ -401,7 +425,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               >
                 <Camera className="w-12 h-12 text-slate-400 mx-auto mb-4" />
                 <p className="text-slate-600 mb-2">사진 촬영하기</p>
-                <p className="text-sm text-slate-500">현장에서 바로 촬영</p>
+                <p className="text-sm text-slate-500">최대 3장까지 등록 가능</p>
               </div>
 
               <div className="text-center text-slate-500">또는</div>
@@ -413,7 +437,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               >
                 <Upload className="w-12 h-12 text-slate-400 mx-auto mb-4" />
                 <p className="text-slate-600 mb-2">파일 업로드</p>
-                <p className="text-sm text-slate-500">JPG, PNG 파일 (최대 10MB)</p>
+                <p className="text-sm text-slate-500">최대 3장까지 등록 가능 (총 10MB를 초과할 수 없습니다)</p>
               </div>
 
               <input
@@ -501,38 +525,57 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                 </div>
               )}
 
+              <div>
+                <Label htmlFor="specifications">규격 *</Label>
+                <Input
+                  id="specifications"
+                  placeholder="예: 가로2m*세로1m*높이0.5m, 대형, 소형 등"
+                  {...form.register("specifications", {
+                    onChange: () => {
+                      setTimeout(updateCarbonPreview, 100);
+                    }
+                  })}
+                />
+                {form.formState.errors.specifications && (
+                  <p className="text-sm text-red-500">{form.formState.errors.specifications.message}</p>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="weight">규격 (m) *</Label>
+                  <Label htmlFor="quantity">수량 (개) *</Label>
                   <Input
-                    id="weight"
+                    id="quantity"
                     type="number"
-                    placeholder="예: 100"
-                    {...form.register("weight", {
+                    step="1"
+                    min="1"
+                    placeholder="예: 10"
+                    {...form.register("quantity", {
                       onChange: () => {
                         setTimeout(updateCarbonPreview, 100);
                       }
                     })}
                   />
-                  {form.formState.errors.weight && (
-                    <p className="text-sm text-red-500">{form.formState.errors.weight.message}</p>
+                  {form.formState.errors.quantity && (
+                    <p className="text-sm text-red-500">{form.formState.errors.quantity.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="volume">수량 (빠렛트) *</Label>
+                  <Label htmlFor="estimatedWeight">예상무게 (kg) *</Label>
                   <Input
-                    id="volume"
+                    id="estimatedWeight"
                     type="number"
-                    step="1"
-                    placeholder="예: 10"
-                    {...form.register("volume", {
+                    step="0.1"
+                    min="0.1"
+                    placeholder="예: 100"
+                    {...form.register("estimatedWeight", {
                       onChange: () => {
                         setTimeout(updateCarbonPreview, 100);
                       }
                     })}
                   />
-                  {form.formState.errors.volume && (
-                    <p className="text-sm text-red-500">{form.formState.errors.volume.message}</p>
+                  {form.formState.errors.estimatedWeight && (
+                    <p className="text-sm text-red-500">{form.formState.errors.estimatedWeight.message}</p>
                   )}
                 </div>
               </div>
@@ -576,7 +619,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               </div>
 
               <div>
-                <Label htmlFor="description">상세 설명</Label>
+                <Label htmlFor="description">추가 설명</Label>
                 <Textarea
                   id="description"
                   rows={3}
@@ -586,7 +629,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               </div>
 
               <div>
-                <Label htmlFor="location">나눔 위치</Label>
+                <Label htmlFor="location">현장 위치</Label>
                 <div className="flex space-x-2">
                   <Input
                     placeholder="주소를 입력하거나 지도에서 선택"
