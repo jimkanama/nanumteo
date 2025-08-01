@@ -136,6 +136,8 @@ export default function MyPage() {
   });
 
   const handleEditMaterial = (materialId: string) => {
+    console.log("HandleEditMaterial - materialId:", materialId);
+    console.log("HandleEditMaterial - navigating to:", `/edit-material?id=${materialId}`);
     setLocation(`/edit-material?id=${materialId}`);
   };
 

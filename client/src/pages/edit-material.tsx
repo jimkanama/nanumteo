@@ -10,8 +10,10 @@ export default function EditMaterial() {
   const [location, setLocation] = useLocation();
   
   // Extract material ID from URL query parameters
+  console.log("Edit Material - Current location:", location);
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const materialId = urlParams.get('id');
+  console.log("Edit Material - Extracted materialId:", materialId);
   
   if (!materialId) {
     return (
