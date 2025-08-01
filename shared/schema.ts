@@ -38,7 +38,7 @@ export const materials = pgTable("materials", {
   location: jsonb("location").$type<{ lat: number; lng: number; address: string }>().notNull(),
   carbonSavings: decimal("carbon_savings", { precision: 10, scale: 2 }).notNull(),
   points: integer("points").notNull(),
-  status: text("status").default("available"), // available, reserved, completed
+  status: text("status").default("available"), // available, reserved, completed, shared
   userId: varchar("user_id").references(() => users.id).notNull(),
   aiAnalysis: jsonb("ai_analysis").$type<{
     materialType: string;

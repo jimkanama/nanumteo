@@ -1200,7 +1200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update request status (approve/reject)
-  app.patch("/api/material-requests/:id", requireAuth, async (req: any, res) => {
+  app.put("/api/requests/:id/status", requireAuth, async (req: any, res) => {
     try {
       const requestId = req.params.id;
       const { status, notes } = req.body;
@@ -1231,7 +1231,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If request is approved, update material status to "shared"
       if (status === "approved") {
+        console.log(`Updating material ${materialRequest.materialId} status to "shared"`);
         await storage.updateMaterialStatus(materialRequest.materialId, "shared");
+        console.log(`Material ${materialRequest.materialId} status updated successfully`);
       }
       
       res.json(updatedRequest);
