@@ -156,7 +156,7 @@ function MapComponent({
     };
   };
 
-  // Update radius circle
+  // Update radius circle and fit map to show entire circle
   const updateRadiusCircle = (location: Location, radiusKm: number) => {
     if (!mapInstanceRef.current || !window.L) return;
 
@@ -173,6 +173,19 @@ function MapComponent({
       fillColor: '#3b82f6',
       fillOpacity: 0.1
     }).addTo(mapInstanceRef.current);
+
+    // Fit map to show the entire circle with some padding
+    try {
+      const circleBounds = radiusCircleRef.current.getBounds();
+      mapInstanceRef.current.fitBounds(circleBounds, {
+        padding: [20, 20], // Add 20px padding around the circle
+        maxZoom: 15 // Limit maximum zoom level to prevent over-zooming
+      });
+    } catch (error) {
+      // Fallback: center the map on the location with appropriate zoom
+      const zoomLevel = radiusKm <= 1 ? 14 : radiusKm <= 5 ? 12 : radiusKm <= 10 ? 11 : 10;
+      mapInstanceRef.current.setView([location.lat, location.lng], zoomLevel);
+    }
   };
 
   // Calculate transport cost based on distance
@@ -372,8 +385,9 @@ function MapComponent({
         setUserCurrentLocation(newLocation);
         
         if (mapInstanceRef.current) {
-          mapInstanceRef.current.setView([latitude, longitude], 15);
+          // Update radius circle first (which will auto-fit the view)
           updateRadiusCircle(newLocation, selectedRadius);
+          // Then add current location marker
           addCurrentLocationMarker(latitude, longitude);
         }
         toast({
