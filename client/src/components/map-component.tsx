@@ -779,7 +779,9 @@ function MapComponent({
           </Select>
         </div>
 
-
+        <div className="text-sm text-slate-500">
+          * 현재 위치 기준
+        </div>
 
       </div>
 
