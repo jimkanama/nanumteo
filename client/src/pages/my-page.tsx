@@ -669,34 +669,7 @@ export default function MyPage() {
 
               {/* Analytics Tab */}
               <TabsContent value="analytics">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* 플랫폼 전체 통계 */}
-                  {globalStats && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <BarChart3 className="w-5 h-5" />
-                          플랫폼 통계
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">전체 자재</span>
-                            <span className="font-semibold">{globalStats.totalMaterials}개</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">총 탄소 절감량</span>
-                            <span className="font-semibold">{parseFloat(globalStats.carbonReduced).toLocaleString()}kg</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">총 포인트 적립</span>
-                            <span className="font-semibold">{globalStats.totalPoints?.toLocaleString() || 0}P</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                <div className="grid grid-cols-1 gap-6">
 
                   {/* 개인 성과 */}
                   <Card>
