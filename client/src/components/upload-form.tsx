@@ -155,10 +155,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
   // Load material data for editing
   const { data: editMaterial, isLoading: editLoading, error: editError } = useQuery<any>({
-    queryKey: ["/api/materials", editMaterialId, "edit"],
+    queryKey: ["/api/materials", editMaterialId],
     queryFn: async () => {
       console.log("Fetching material for edit:", editMaterialId);
-      const result = await apiRequest("GET", `/api/materials/${editMaterialId}/edit`);
+      const result = await apiRequest("GET", `/api/materials/${editMaterialId}`);
       console.log("Edit material fetched:", result);
       return result;
     },
