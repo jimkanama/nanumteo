@@ -57,6 +57,12 @@ interface UserStats {
   }[];
 }
 
+interface GlobalStats {
+  totalMaterials: string;
+  carbonReduced: string;
+  totalPoints: number;
+}
+
 export default function MyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -74,32 +80,23 @@ export default function MyPage() {
     queryKey: ["/api/user/me"],
   });
 
+  const { data: globalStats } = useQuery<GlobalStats>({
+    queryKey: ["/api/stats"],
+  });
+
   const { data: userMaterials = [] } = useQuery<Material[]>({
     queryKey: ["/api/user/materials"],
   });
 
-  const { data: userTransports = [] } = useQuery<any[]>({
-    queryKey: ["/api/user/transports"],
-  });
-
-  const { data: userStats } = useQuery<UserStats>({
-    queryKey: ["/api/user/stats/monthly"],
-  });
-
-  // 전체 플랫폼 통계
-  const { data: platformStats } = useQuery({
-    queryKey: ["/api/stats"],
-  });
-
-  // 받은 나눔 요청 (자재 제공자용)
   const { data: receivedRequests = [] } = useQuery<any[]>({
     queryKey: ["/api/requests/received"],
   });
 
-  // 보낸 나눔 요청 (자재 요청자용)
   const { data: sentRequests = [] } = useQuery<any[]>({
     queryKey: ["/api/requests/sent"],
   });
+
+
 
   const updateProfileMutation = useMutation({
     mutationFn: (data: any) => apiRequest("PUT", "/api/user/profile", data),
@@ -202,8 +199,10 @@ export default function MyPage() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ko-KR', {
+  const formatDate = (dateInput: string | Date | null | undefined) => {
+    if (!dateInput) return "날짜 없음";
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+    return date.toLocaleDateString('ko-KR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -251,8 +250,8 @@ export default function MyPage() {
                     </h2>
                     <p className="text-slate-600 mt-1">나눔 활동 현황과 실적을 한눈에 확인하세요</p>
                   </div>
-                  <Badge className={`${getLevelColor(user.level)} text-lg px-4 py-2`}>
-                    {getLevelName(user.level)} 등급
+                  <Badge className={`${getLevelColor(user.level || "bronze")} text-lg px-4 py-2`}>
+                    {getLevelName(user.level || "bronze")} 등급
                   </Badge>
                 </div>
 
@@ -349,7 +348,7 @@ export default function MyPage() {
                             <div className="text-sm text-slate-600">{material.category}</div>
                           </div>
                           <div className="text-sm text-slate-500">
-                            {formatDate(material.createdAt || "")}
+                            {formatDate(material.createdAt)}
                           </div>
                         </div>
                       ))}
@@ -486,7 +485,7 @@ export default function MyPage() {
                     <div className="flex items-center justify-between text-sm text-slate-600">
                       <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4" />
-                        가입일: {formatDate(user.createdAt || "")}
+                        가입일: {formatDate(user.createdAt)}
                       </div>
                     </div>
                     {isEditing && (
@@ -662,34 +661,14 @@ export default function MyPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Clock className="w-5 h-5" />
-                      운반 내역 ({userTransports.length}건)
+                      운반 내역
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {userTransports.length > 0 ? (
-                      <div className="space-y-4">
-                        {userTransports.map((transport) => (
-                          <div key={transport.id} className="border rounded-lg p-4">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <h3 className="font-medium text-lg mb-1">{transport.materialName}</h3>
-                                <div className="text-sm text-slate-600 space-y-1">
-                                  <div>운반 거리: {transport.distance}km</div>
-                                  <div>운반비: {formatCurrency(transport.cost)}</div>
-                                  <div>운반일: {formatDate(transport.createdAt)}</div>
-                                </div>
-                              </div>
-                              <Badge variant="outline">{transport.status}</Badge>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-slate-500">
-                        <Clock className="w-12 h-12 mx-auto mb-4 text-slate-300" />
-                        <p>운반 내역이 없습니다</p>
-                      </div>
-                    )}
+                    <div className="text-center py-8 text-slate-500">
+                      <Clock className="w-12 h-12 mx-auto mb-4 text-slate-300" />
+                      <p>운반 내역이 없습니다</p>
+                    </div>
                   </CardContent>
                 </Card>
               </TabsContent>
@@ -698,7 +677,7 @@ export default function MyPage() {
               <TabsContent value="analytics">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* 플랫폼 전체 통계 */}
-                  {platformStats && (
+                  {globalStats && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -710,15 +689,15 @@ export default function MyPage() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
                             <span className="text-slate-600">전체 자재</span>
-                            <span className="font-semibold">{platformStats.totalMaterials}개</span>
+                            <span className="font-semibold">{globalStats.totalMaterials}개</span>
                           </div>
                           <div className="flex items-center justify-between">
                             <span className="text-slate-600">총 탄소 절감량</span>
-                            <span className="font-semibold">{parseFloat(platformStats.carbonReduced).toLocaleString()}kg</span>
+                            <span className="font-semibold">{parseFloat(globalStats.carbonReduced).toLocaleString()}kg</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-slate-600">총 절약 비용</span>
-                            <span className="font-semibold">{formatCurrency(parseFloat(platformStats.totalSavings))}</span>
+                            <span className="text-slate-600">총 포인트 적립</span>
+                            <span className="font-semibold">{globalStats.totalPoints?.toLocaleString() || 0}P</span>
                           </div>
                         </div>
                       </CardContent>
