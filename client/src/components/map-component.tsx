@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2, MapPin } from 'lucide-react';
+import { Loader2, MapPin, Plus, Minus, Locate } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -99,6 +99,28 @@ function MapComponent({
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
   const [selectedImageMaterial, setSelectedImageMaterial] = useState<string>('');
+
+  // 지도 확대/축소/내위치 버튼 함수들
+  const handleZoomIn = () => {
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.zoomIn();
+    }
+  };
+
+  const handleZoomOut = () => {
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.zoomOut();
+    }
+  };
+
+  const handleGoToMyLocation = () => {
+    if (userCurrentLocation && mapInstanceRef.current) {
+      mapInstanceRef.current.setView([userCurrentLocation.lat, userCurrentLocation.lng], 15);
+    } else {
+      // 내 위치를 아직 못 찾았다면 위치 요청
+      getCurrentLocation();
+    }
+  };
 
   // Handle material request from marker popup
   const handleMaterialRequest = useCallback((material: Material) => {
@@ -769,7 +791,38 @@ function MapComponent({
           style={{ minHeight: '400px' }}
         />
         
-
+        {/* 지도 컨트롤 버튼들 */}
+        <div className="absolute top-4 right-4 flex flex-col gap-2 z-[1000]">
+          {/* 확대 버튼 */}
+          <Button
+            onClick={handleZoomIn}
+            size="sm"
+            className="w-10 h-10 rounded-full bg-white hover:bg-gray-50 text-gray-700 shadow-md border border-gray-200 p-0 flex items-center justify-center"
+            variant="outline"
+          >
+            <Plus className="w-4 h-4" />
+          </Button>
+          
+          {/* 축소 버튼 */}
+          <Button
+            onClick={handleZoomOut}
+            size="sm"
+            className="w-10 h-10 rounded-full bg-white hover:bg-gray-50 text-gray-700 shadow-md border border-gray-200 p-0 flex items-center justify-center"
+            variant="outline"
+          >
+            <Minus className="w-4 h-4" />
+          </Button>
+          
+          {/* 내 위치 버튼 */}
+          <Button
+            onClick={handleGoToMyLocation}
+            size="sm"
+            className="w-10 h-10 rounded-full bg-white hover:bg-blue-50 text-blue-600 shadow-md border border-gray-200 p-0 flex items-center justify-center"
+            variant="outline"
+          >
+            <Locate className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Material Request Modal */}
