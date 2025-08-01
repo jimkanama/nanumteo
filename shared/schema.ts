@@ -35,9 +35,9 @@ export const materials = pgTable("materials", {
   condition: text("condition").notNull(), // new, used, repair_needed
   specifications: text("specifications"), // 규격 (예: 가로*세로*높이, 사이즈 등)
   quantity: integer("quantity").notNull(), // 수량 (개)
-  estimatedWeight: decimal("estimated_weight", { precision: 10, scale: 2 }).notNull(), // 예상무게 (kg)
-  weight: decimal("weight", { precision: 10, scale: 2 }).notNull(), // kg (기존 호환성 유지)
-  volume: decimal("volume", { precision: 10, scale: 2 }).notNull(), // 수량(개) (기존 호환성 유지)
+  estimatedWeight: varchar("estimated_weight").notNull(), // 예상무게 (kg) - 문자열로 저장
+  weight: varchar("weight").notNull(), // kg (기존 호환성 유지) - 문자열로 저장
+  volume: varchar("volume").notNull(), // 수량(개) (기존 호환성 유지) - 문자열로 저장
   images: jsonb("images").$type<string[]>().default([]),
   location: jsonb("location").$type<{ lat: number; lng: number; address: string }>().notNull(),
   carbonSavings: decimal("carbon_savings", { precision: 10, scale: 2 }).notNull(),

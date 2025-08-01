@@ -103,7 +103,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     }
   }, [form]);
 
-  // Image compression function
+  // Enhanced image compression function
   const compressImage = (file: File): Promise<string> => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
@@ -111,8 +111,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       const img = new Image();
       
       img.onload = () => {
-        // Calculate new dimensions (max 800px)
-        const maxSize = 800;
+        // Calculate new dimensions (max 600px for better compression)
+        const maxSize = 600;
         let { width, height } = img;
         
         if (width > height) {
@@ -130,9 +130,22 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         canvas.width = width;
         canvas.height = height;
         
-        // Draw and compress
+        // Draw with white background and compress
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7); // 70% quality
+        
+        // Progressive compression for optimal size
+        let quality = 0.8;
+        let compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        
+        // Reduce quality if file is still too large (target: under 400KB per image)
+        while (compressedDataUrl.length > 400000 && quality > 0.3) {
+          quality -= 0.1;
+          compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        
+        console.log(`Image compressed: ${(file.size / 1024).toFixed(1)}KB → ${(compressedDataUrl.length * 0.75 / 1024).toFixed(1)}KB`);
         resolve(compressedDataUrl);
       };
       
@@ -249,16 +262,16 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     },
   });
 
-  const watchedValues = form.watch(["category", "weight", "condition"]);
+  const watchedValues = form.watch(["category", "estimatedWeight", "condition"]);
 
   // Update carbon preview when form values change
-  useState(() => {
-    const [category, weight, condition] = watchedValues;
-    if (category && weight > 0 && condition) {
-      const preview = calculateCarbonSavings(category, weight, condition);
+  useEffect(() => {
+    const [category, estimatedWeight, condition] = watchedValues;
+    if (category && estimatedWeight && Number(estimatedWeight) > 0 && condition) {
+      const preview = calculateCarbonSavings(category, Number(estimatedWeight), condition);
       setCarbonPreview(preview);
     }
-  });
+  }, [watchedValues]);
 
   const performAIAnalysis = async (file: File) => {
     try {
@@ -404,9 +417,9 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       userId: user.id, // Add current user ID
       specifications: data.specifications || "",
       quantity: Number(data.quantity) || 1,
-      estimatedWeight: Number(data.estimatedWeight) || 0,
-      weight: Number(data.estimatedWeight) || 0, // Use estimatedWeight for carbon calculation
-      volume: Number(data.quantity) || 1, // Use quantity for volume compatibility
+      estimatedWeight: (Number(data.estimatedWeight) || 0).toString(), // Convert to string
+      weight: (Number(data.estimatedWeight) || 0).toString(), // Convert to string
+      volume: (Number(data.quantity) || 1).toString(), // Convert to string
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     
@@ -414,7 +427,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     delete (materialData as any).customCategory;
 
     console.log("Submitting material data:", materialData); // Debug log
-    createMaterialMutation.mutate(materialData);
+    createMaterialMutation.mutate(materialData as any);
   };
 
   return (
