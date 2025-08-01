@@ -414,13 +414,16 @@ export class DatabaseStorage implements IStorage {
     return newRequest;
   }
 
-  async updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<void> {
+  async updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<MaterialRequest> {
     const updateData: any = { status, updatedAt: new Date() };
     if (notes) updateData.notes = notes;
     
-    await db.update(materialRequests)
+    const [updatedRequest] = await db.update(materialRequests)
       .set(updateData)
-      .where(eq(materialRequests.id, id));
+      .where(eq(materialRequests.id, id))
+      .returning();
+      
+    return updatedRequest;
   }
 
   async getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]> {
