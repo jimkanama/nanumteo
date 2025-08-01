@@ -33,12 +33,11 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
-      "목재": "bg-primary",
-      "철근/철골": "bg-gray-600",
-      "벽돌/블록": "bg-orange-500",
-      "타일/석재": "bg-blue-500",
-      "보온재": "bg-purple-500",
-      "기타": "bg-slate-500",
+      "토목자재": "bg-amber-400",
+      "건축자재": "bg-blue-400", 
+      "인테리어자재": "bg-green-400",
+      "조경자재": "bg-purple-400",
+      "기타": "bg-slate-400",
     };
     return colors[category] || colors["기타"];
   };

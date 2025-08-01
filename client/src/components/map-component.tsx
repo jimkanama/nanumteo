@@ -118,11 +118,11 @@ function MapComponent({
   // Get marker style based on material category
   const getMarkerStyle = (category: string) => {
     const styles = {
-      '토목자재': { color: '#8b5cf6', bgColor: 'purple-500', icon: '🏗️' },
-      '건축자재': { color: '#f59e0b', bgColor: 'amber-500', icon: '🧱' },
-      '인테리어자재': { color: '#059669', bgColor: 'emerald-500', icon: '🎨' },
-      '조경자재': { color: '#3b82f6', bgColor: 'blue-500', icon: '🌿' },
-      '기타': { color: '#7c3aed', bgColor: 'purple-600', icon: '📦' }
+      '토목자재': { color: '#fbbf24', bgColor: 'amber-400', icon: '🏗️' },
+      '건축자재': { color: '#60a5fa', bgColor: 'blue-400', icon: '🧱' },
+      '인테리어자재': { color: '#4ade80', bgColor: 'green-400', icon: '🎨' },
+      '조경자재': { color: '#a78bfa', bgColor: 'purple-400', icon: '🌿' },
+      '기타': { color: '#94a3b8', bgColor: 'slate-400', icon: '📦' }
     };
 
     const style = styles[category as keyof typeof styles] || styles['기타'];
