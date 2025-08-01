@@ -45,18 +45,20 @@ interface UploadFormProps {
 }
 
 export default function UploadForm({ editMaterialId }: UploadFormProps) {
-  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
-
-  const [selectedCondition, setSelectedCondition] = useState("used");
-  const [selectedCategory, setSelectedCategory] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  
+  // Component state
+  const [carbonPreview, setCarbonPreview] = useState({ carbonSavings: 0, points: 0 });
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCondition, setSelectedCondition] = useState("used");
+  const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
 
   // Image compression function
   const compressImage = (file: File): Promise<string> => {
@@ -115,7 +117,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   });
 
   // Load material data for editing
-  const { data: editMaterial, isLoading: editLoading, error: editError } = useQuery({
+  const { data: editMaterial, isLoading: editLoading, error: editError } = useQuery<any>({
     queryKey: ["/api/materials", editMaterialId, "edit"],
     queryFn: async () => {
       console.log("Fetching material for edit:", editMaterialId);
@@ -356,8 +358,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
       userId: user.id, // Add current user ID
-      weight: data.weight.toString(), // Keep as string for database
-      volume: data.volume.toString(), // Keep as string for database
+      weight: Number(data.weight), // Convert to number for database
+      volume: Number(data.volume), // Convert to number for database
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     

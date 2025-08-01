@@ -12,6 +12,7 @@ import { toast } from '@/hooks/use-toast';
 import { useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/use-auth';
+import MaterialRequestModal from './material-request-modal';
 
 // Types
 interface Location {
@@ -74,45 +75,27 @@ function MapComponent({
   const [selectedRadius, setSelectedRadius] = useState(radius);
   const [userCurrentLocation, setUserCurrentLocation] = useState<Location | null>(null);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
-  const [requestDialogOpen, setRequestDialogOpen] = useState(false);
+  const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
-  const [requestForm, setRequestForm] = useState({
-    message: '',
-    requesterLocation: '',
-    requestedQuantity: 1
-  });
   const [transportCosts, setTransportCosts] = useState<{[key: string]: {distance: number, cost: number}}>({});
   const [routeLines, setRouteLines] = useState<Map<string, any>>(new Map());
 
   const { user } = useAuth();
 
-  const requestMaterial = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await fetch('/api/materials/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw new Error('Failed to request material');
-      return response.json();
-    },
-    onSuccess: () => {
+  // Handle material request from marker popup
+  const handleMaterialRequest = useCallback((material: Material) => {
+    if (!user) {
       toast({
-        title: "요청 완료",
-        description: "나눔 요청이 성공적으로 전송되었습니다.",
-      });
-      setRequestDialogOpen(false);
-      setRequestForm({ message: '', requesterLocation: '', requestedQuantity: 1 });
-      queryClient.invalidateQueries({ queryKey: ['/api/materials'] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "요청 실패",
-        description: error.message || "나눔 요청 중 오류가 발생했습니다.",
+        title: "로그인 필요",
+        description: "나눔 요청을 위해 로그인이 필요합니다.",
         variant: "destructive",
       });
-    },
-  });
+      return;
+    }
+    
+    setSelectedMaterial(material);
+    setRequestModalOpen(true);
+  }, [user, toast]);
 
   // Get marker style based on material category
   const getMarkerStyle = (category: string) => {
@@ -756,101 +739,25 @@ function MapComponent({
         </Card>
       </div>
 
-      {/* Material Request Dialog */}
-      <Dialog open={requestDialogOpen} onOpenChange={setRequestDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>나눔 요청하기</DialogTitle>
-          </DialogHeader>
-          {selectedMaterial && (
-            <div className="space-y-4">
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-sm">{selectedMaterial.title || selectedMaterial.name}</h4>
-                <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="secondary">{selectedMaterial.category}</Badge>
-                  <span className="text-sm text-gray-600">{selectedMaterial.condition}</span>
-                </div>
-                <p className="text-sm text-gray-600 mt-1">
-                  무게: {selectedMaterial.weight} / 부피: {selectedMaterial.volume}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="requested-quantity">요청 수량</Label>
-                <Input
-                  id="requested-quantity"
-                  type="number"
-                  min="1"
-                  max={selectedMaterial.quantity || 100}
-                  value={requestForm.requestedQuantity}
-                  onChange={(e) => setRequestForm(prev => ({
-                    ...prev,
-                    requestedQuantity: parseInt(e.target.value) || 1
-                  }))}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="requester-location">수령 위치</Label>
-                <Input
-                  id="requester-location"
-                  placeholder="수령 가능한 위치를 입력해주세요"
-                  value={requestForm.requesterLocation}
-                  onChange={(e) => setRequestForm(prev => ({
-                    ...prev,
-                    requesterLocation: e.target.value
-                  }))}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="request-message">요청 메시지</Label>
-                <Textarea
-                  id="request-message"
-                  placeholder="나눔 요청 사유나 메시지를 입력해주세요"
-                  rows={3}
-                  value={requestForm.message}
-                  onChange={(e) => setRequestForm(prev => ({
-                    ...prev,
-                    message: e.target.value
-                  }))}
-                />
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setRequestDialogOpen(false)}
-                  className="flex-1"
-                >
-                  취소
-                </Button>
-                <Button
-                  onClick={() => {
-                    requestMaterial.mutate({
-                      materialId: selectedMaterial.id,
-                      requestedQuantity: requestForm.requestedQuantity,
-                      requesterLocation: requestForm.requesterLocation,
-                      message: requestForm.message
-                    });
-                  }}
-                  disabled={requestMaterial.isPending || !requestForm.requesterLocation.trim()}
-                  className="flex-1"
-                >
-                  {requestMaterial.isPending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      요청 중...
-                    </>
-                  ) : (
-                    '나눔 요청'
-                  )}
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Material Request Modal */}
+      {selectedMaterial && (
+        <MaterialRequestModal
+          isOpen={requestModalOpen}
+          onClose={() => {
+            setRequestModalOpen(false);
+            setSelectedMaterial(null);
+          }}
+          material={{
+            id: selectedMaterial.id,
+            title: selectedMaterial.title || selectedMaterial.name || "",
+            category: selectedMaterial.category,
+            volume: selectedMaterial.volume || selectedMaterial.quantity?.toString() || "1",
+            location: selectedMaterial.location || { address: "", lat: 0, lng: 0 },
+            userId: selectedMaterial.userId || "",
+            condition: selectedMaterial.condition || "양호"
+          }}
+        />
+      )}
     </div>
   );
 }

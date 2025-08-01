@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateRecyclingRecommendations, generateCustomRecyclingPlan, analyzeMaterialImage, type RecyclingRecommendation } from "./ai-service";
+import { calculateTransportCost } from "./storage";
 import { userRegistrationSchema, userLoginSchema, insertMaterialSchema, insertMaterialRequestSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
@@ -469,7 +470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if there are new image files (in FormData case)
       if (req.files && req.files.newImages) {
         const newImageFiles = Array.isArray(req.files.newImages) ? req.files.newImages : [req.files.newImages];
-        const newImageUrls = newImageFiles.map((_, index) => 
+        const newImageUrls = newImageFiles.map((_: any, index: number) => 
           `https://via.placeholder.com/400x300?text=Material+Image+${Date.now()}+${index}`
         );
         updatedImages = [...updatedImages, ...newImageUrls];
@@ -1122,6 +1123,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting shop item:", error);
       res.status(500).json({ message: "Failed to delete shop item" });
+    }
+  });
+
+  // Material Request Routes - 나눔 요청 시스템
+  app.post("/api/material-requests", requireAuth, async (req: any, res) => {
+    try {
+      const requestData = insertMaterialRequestSchema.parse({
+        ...req.body,
+        requesterId: req.session.userId,
+        status: "pending",
+      });
+      
+      // Check if material exists and is available
+      const material = await storage.getMaterial(requestData.materialId);
+      if (!material) {
+        return res.status(404).json({ message: "자재를 찾을 수 없습니다." });
+      }
+      
+      if (material.status !== "available") {
+        return res.status(400).json({ message: "현재 나눔 불가능한 자재입니다." });
+      }
+      
+      // Check if requested quantity is available
+      const availableQuantity = parseFloat(material.volume);
+      const requestedQuantity = parseFloat(requestData.requestedQuantity.toString());
+      
+      if (requestedQuantity > availableQuantity) {
+        return res.status(400).json({ 
+          message: `요청 수량이 보유 수량을 초과합니다. (보유: ${availableQuantity}개, 요청: ${requestedQuantity}개)` 
+        });
+      }
+      
+      // Prevent self-request
+      if (material.userId === req.session.userId) {
+        return res.status(400).json({ message: "본인이 등록한 자재는 요청할 수 없습니다." });
+      }
+      
+      const materialRequest = await storage.createMaterialRequest(requestData);
+      res.status(201).json(materialRequest);
+    } catch (error: any) {
+      console.error("Material request error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).toString() });
+      }
+      res.status(500).json({ message: error.message || "나눔 요청 중 오류가 발생했습니다." });
+    }
+  });
+
+  // Get user's requests (both made and received)
+  app.get("/api/material-requests", requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const type = req.query.type; // 'sent' or 'received'
+      
+      if (type === "sent") {
+        const sentRequests = await storage.getMaterialRequestsByRequester(userId);
+        res.json(sentRequests);
+      } else if (type === "received") {
+        const receivedRequests = await storage.getMaterialRequestsByProvider(userId);
+        res.json(receivedRequests);
+      } else {
+        // Get all requests for the user
+        const [sentRequests, receivedRequests] = await Promise.all([
+          storage.getMaterialRequestsByRequester(userId),
+          storage.getMaterialRequestsByProvider(userId)
+        ]);
+        res.json({ sent: sentRequests, received: receivedRequests });
+      }
+    } catch (error: any) {
+      console.error("Get material requests error:", error);
+      res.status(500).json({ message: "요청 목록을 가져오는 중 오류가 발생했습니다." });
+    }
+  });
+
+  // Update request status (approve/reject)
+  app.patch("/api/material-requests/:id", requireAuth, async (req: any, res) => {
+    try {
+      const requestId = req.params.id;
+      const { status, notes } = req.body;
+      const userId = req.session.userId;
+      
+      // Validate status
+      if (!["approved", "rejected", "completed"].includes(status)) {
+        return res.status(400).json({ message: "유효하지 않은 상태입니다." });
+      }
+      
+      // Get the request to verify ownership
+      const materialRequest = await storage.getMaterialRequest(requestId);
+      if (!materialRequest) {
+        return res.status(404).json({ message: "요청을 찾을 수 없습니다." });
+      }
+      
+      // Only provider can approve/reject, only requester can mark as completed
+      if (status === "completed" && materialRequest.requesterId !== userId) {
+        return res.status(403).json({ message: "요청자만 완료 처리할 수 있습니다." });
+      }
+      
+      if (["approved", "rejected"].includes(status) && materialRequest.providerId !== userId) {
+        return res.status(403).json({ message: "자재 제공자만 승인/거절할 수 있습니다." });
+      }
+      
+      // Update request status
+      const updatedRequest = await storage.updateMaterialRequestStatus(requestId, status, notes);
+      res.json(updatedRequest);
+    } catch (error: any) {
+      console.error("Update request status error:", error);
+      res.status(500).json({ message: error.message || "요청 상태 업데이트 중 오류가 발생했습니다." });
+    }
+  });
+
+  // Transport cost calculation
+  app.post("/api/transport/calculate-cost", async (req, res) => {
+    try {
+      const { pickup, delivery, vehicleType = "medium" } = req.body;
+      
+      if (!pickup || !delivery) {
+        return res.status(400).json({ message: "픽업 및 배송 위치가 필요합니다." });
+      }
+      
+      const calculation = await calculateTransportCost(pickup, delivery, vehicleType);
+      res.json(calculation);
+    } catch (error: any) {
+      console.error("Transport cost calculation error:", error);
+      res.status(500).json({ message: "운반비 계산 중 오류가 발생했습니다." });
     }
   });
 

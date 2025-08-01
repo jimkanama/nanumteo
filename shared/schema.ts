@@ -144,6 +144,7 @@ export const materialRequests = pgTable("material_requests", {
   requesterLocation: jsonb("requester_location").$type<{ lat: number; lng: number; address: string }>(),
   requestedQuantity: decimal("requested_quantity", { precision: 10, scale: 2 }), // 요청 수량
   agreedPickupDate: timestamp("agreed_pickup_date"),
+  contactInfo: text("contact_info"), // 연락처 정보
   notes: text("notes"), // Provider's notes
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

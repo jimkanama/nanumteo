@@ -54,15 +54,15 @@ export interface IStorage {
   getMaterial(id: string): Promise<Material | undefined>;
   getMaterialsByUser(userId: string): Promise<Material[]>;
   createMaterial(material: InsertMaterial): Promise<Material>;
-  updateMaterial(id: string, updates: Partial<Material>): Promise<Material | undefined>;
-  updateMaterialStatus(id: string, status: string): Promise<void>;
+  updateMaterial(id: string, updates: Partial<InsertMaterial>): Promise<Material | undefined>;
   deleteMaterial(id: string): Promise<boolean>;
 
-  // Material Request methods (매칭 시스템)
-  getMaterialRequests(userId: string, type: 'requester' | 'provider'): Promise<MaterialRequest[]>;
-  getMaterialRequest(id: string): Promise<MaterialRequest | undefined>;
+  // Material Request methods
   createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest>;
-  updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<void>;
+  getMaterialRequest(id: string): Promise<MaterialRequest | undefined>;
+  getMaterialRequestsByRequester(requesterId: string): Promise<MaterialRequest[]>;
+  getMaterialRequestsByProvider(providerId: string): Promise<MaterialRequest[]>;
+  updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<MaterialRequest | undefined>;
   getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]>;
 
   // Transport methods
@@ -547,6 +547,110 @@ export class DatabaseStorage implements IStorage {
       savedCost: (materialStats?.totalCarbon || 0) * 15000, // 톤당 1.5만원 가정
     };
   }
+
+  // Material Request methods implementation
+  async createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest> {
+    const [materialRequest] = await db
+      .insert(materialRequests)
+      .values(request)
+      .returning();
+    return materialRequest;
+  }
+
+  async getMaterialRequest(id: string): Promise<MaterialRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(materialRequests)
+      .where(eq(materialRequests.id, id));
+    return request;
+  }
+
+  async getMaterialRequestsByRequester(requesterId: string): Promise<MaterialRequest[]> {
+    return db
+      .select()
+      .from(materialRequests)
+      .where(eq(materialRequests.requesterId, requesterId))
+      .orderBy(desc(materialRequests.createdAt));
+  }
+
+  async getMaterialRequestsByProvider(providerId: string): Promise<MaterialRequest[]> {
+    return db
+      .select()
+      .from(materialRequests)
+      .where(eq(materialRequests.providerId, providerId))
+      .orderBy(desc(materialRequests.createdAt));
+  }
+
+  async updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<MaterialRequest | undefined> {
+    const updateData: any = { status };
+    if (notes) updateData.notes = notes;
+    
+    const [updatedRequest] = await db
+      .update(materialRequests)
+      .set(updateData)
+      .where(eq(materialRequests.id, id))
+      .returning();
+    return updatedRequest;
+  }
+
+  async getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]> {
+    return db
+      .select()
+      .from(materialRequests)
+      .where(eq(materialRequests.materialId, materialId))
+      .orderBy(desc(materialRequests.createdAt));
+  }
+}
+
+// Transport cost calculation utility
+export function calculateTransportCost(
+  pickup: { lat: number; lng: number; address: string },
+  delivery: { lat: number; lng: number; address: string },
+  vehicleType: string = "medium"
+): Promise<{ distance: number; cost: number; estimatedTime: string }> {
+  return new Promise((resolve) => {
+    // Calculate distance using Haversine formula
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (delivery.lat - pickup.lat) * Math.PI / 180;
+    const dLng = (delivery.lng - pickup.lng) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(pickup.lat * Math.PI / 180) * Math.cos(delivery.lat * Math.PI / 180) * 
+      Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c; // Distance in km
+
+    // Cost calculation based on vehicle type and distance
+    const basePrices = {
+      small: 5000,   // 5,000원 기본요금
+      medium: 8000,  // 8,000원 기본요금
+      large: 12000   // 12,000원 기본요금
+    };
+
+    const kmPrices = {
+      small: 800,    // km당 800원
+      medium: 1200,  // km당 1,200원
+      large: 1800    // km당 1,800원
+    };
+
+    const basePrice = basePrices[vehicleType as keyof typeof basePrices] || basePrices.medium;
+    const kmPrice = kmPrices[vehicleType as keyof typeof kmPrices] || kmPrices.medium;
+    
+    const totalCost = basePrice + (distance * kmPrice);
+    
+    // Estimated time calculation (assuming 40km/h average speed in city)
+    const estimatedHours = distance / 40;
+    const estimatedMinutes = Math.ceil(estimatedHours * 60);
+    const estimatedTime = estimatedMinutes < 60 
+      ? `${estimatedMinutes}분`
+      : `${Math.floor(estimatedMinutes / 60)}시간 ${estimatedMinutes % 60}분`;
+
+    resolve({
+      distance: Math.round(distance * 10) / 10, // Round to 1 decimal place
+      cost: Math.round(totalCost),
+      estimatedTime
+    });
+  });
 }
 
 export const storage = new DatabaseStorage();
