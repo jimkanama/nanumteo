@@ -128,36 +128,12 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Category Filter with Visual Icons */}
-        <div className="space-y-3">
+        {/* Category Filter */}
+        <div className="space-y-2">
           <Label className="flex items-center gap-2">
             <Tag className="w-4 h-4" />
-            자재 유형
+            카테고리
           </Label>
-          
-          {/* Visual Category Grid */}
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            {MATERIAL_CATEGORIES.map((category) => (
-              <div
-                key={category.value}
-                onClick={() => handleFilterChange("category", 
-                  filters.category === category.value ? "" : category.value
-                )}
-                className={`p-3 rounded-lg border cursor-pointer transition-all hover:shadow-sm ${
-                  filters.category === category.value
-                    ? 'border-blue-500 bg-blue-50 text-blue-700'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <div className={`w-3 h-3 rounded-full ${getCategoryColor(category.value)}`}></div>
-                  <span className="text-sm font-medium">{category.label}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          {/* Traditional Select as backup */}
           <Select value={filters.category} onValueChange={(value) => handleFilterChange("category", value)}>
             <SelectTrigger>
               <SelectValue placeholder="모든 카테고리" />
@@ -210,7 +186,7 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
           
           {/* Radius Slider */}
           {filters.location && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-1">
                   <span className="text-sm text-slate-600">검색 반경</span>
@@ -229,6 +205,31 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
               <div className="flex justify-between text-xs text-slate-500">
                 <span>1km</span>
                 <span>100km</span>
+              </div>
+              
+              {/* Visual Material Type Categories */}
+              <div className="mt-4">
+                <div className="text-xs text-slate-600 mb-2">반경 내 자재 유형</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {MATERIAL_CATEGORIES.map((category) => (
+                    <div
+                      key={category.value}
+                      onClick={() => handleFilterChange("category", 
+                        filters.category === category.value ? "" : category.value
+                      )}
+                      className={`p-2 rounded-lg border cursor-pointer transition-all hover:shadow-sm ${
+                        filters.category === category.value
+                          ? 'border-blue-500 bg-blue-50 text-blue-700'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className={`w-3 h-3 rounded-full ${getCategoryColor(category.value)}`}></div>
+                        <span className="text-xs font-medium">{category.label}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}
