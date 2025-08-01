@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application for sharing construction waste materials, promoting circular economy and environmental sustainability. The platform allows users to upload, share, and request construction materials while earning carbon credits and points. It features a React frontend with TypeScript, Express.js backend, PostgreSQL database with Drizzle ORM, and Stripe payment integration.
+This is a full-stack web application for sharing construction waste materials, promoting circular economy and environmental sustainability. **나눔터** is a location-based marketplace where users can both register and request construction materials through an interactive map interface. The core business model involves automatic distance-based transport cost calculation between material locations and requester locations, with requesters paying for transport services. The platform emphasizes simplicity and visual clarity through map-centric design, allowing users to discover materials and coordinate exchanges at a glance.
 
 ## User Preferences
 
@@ -34,13 +34,21 @@ Preferred communication style: Simple, everyday language.
 
 ## Key Components
 
+### Core Business Flow
+1. **Material Registration**: Users photograph and register construction waste materials with location data
+2. **Map-Based Discovery**: Other users browse available materials through interactive map interface
+3. **Distance Calculation**: Platform automatically calculates transport distance between material and requester locations
+4. **Transport Cost Pricing**: System determines fair transport costs based on distance and vehicle requirements
+5. **Payment Processing**: Material requesters pay transport costs through integrated payment system
+6. **Coordination & Fulfillment**: Platform facilitates pickup/delivery coordination between parties
+
 ### Core Entities
-1. **Users**: Authentication, carbon points, and user levels (bronze/silver/gold/platinum)
-2. **Materials**: Construction waste items with categories, conditions, and carbon savings calculations
-3. **Transport Requests**: Delivery coordination between users with payment integration
-4. **Shop Items**: Point redemption system for eco-friendly rewards
-5. **Reviews**: User feedback system for materials and transactions
-6. **Recycling Recommendations**: AI-generated personalized recycling suggestions with environmental and economic impact analysis
+1. **Users**: Unified user system - all users can both register and request materials
+2. **Materials**: Construction waste items with precise location data, categories, and specifications
+3. **Transport Requests**: Distance-based delivery coordination with automatic cost calculation
+4. **Payment Integration**: Transport cost processing with Korean payment systems
+5. **Location Services**: Real-time geolocation and distance calculation for accurate pricing
+6. **Carbon Credits**: Environmental impact tracking and point rewards system
 
 ### Material Categories
 - 토목자재 (Civil Engineering Materials)
