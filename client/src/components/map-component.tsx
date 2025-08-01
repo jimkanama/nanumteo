@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Loader2, MapPin, Target } from 'lucide-react';
+import { Loader2, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -714,30 +714,8 @@ function MapComponent({
           </Select>
         </div>
 
-        {/* Current Location Button */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={getCurrentLocation}
-            className="text-sm font-bold"
-          >
-            <Target className="h-4 w-4 mr-1" />
-            현재 위치
-          </Button>
-        </div>
-        
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Target className="h-4 w-4" />
-          {userCurrentLocation ? (
-            <span>내 위치 기준</span>
-          ) : (
-            <span>기본 위치 기준 (서울)</span>
-          )}
-          {isLoadingLocation && (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          )}
-        </div>
+
+
       </div>
 
       {/* Map Container */}
