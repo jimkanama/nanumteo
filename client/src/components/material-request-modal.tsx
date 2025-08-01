@@ -245,7 +245,7 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
                 <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
                   <div className="flex items-center gap-1">
                     <Info className="w-3 h-3" />
-                    카테고리: {material.category}
+                    자재종류: {material.category}
                   </div>
                   <div>상태: {material.condition}</div>
                   <div className="flex items-center gap-1">
