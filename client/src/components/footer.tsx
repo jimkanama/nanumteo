@@ -53,7 +53,6 @@ export default function Footer() {
             <h4 className="font-semibold mb-4">회사 정보</h4>
             <ul className="space-y-2 text-slate-300">
               <li><a href="#" className="hover:text-primary">회사소개</a></li>
-              <li><a href="#" className="hover:text-primary">채용정보</a></li>
               <li><a href="#" className="hover:text-primary">개인정보처리방침</a></li>
               <li><a href="#" className="hover:text-primary">이용약관</a></li>
             </ul>
@@ -61,7 +60,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-slate-700 mt-8 pt-8 text-center text-slate-400">
-          <p>&copy; 2024 나눔터. All rights reserved.</p>
+          <p>&copy; 2025 나눔터. All rights reserved.</p>
         </div>
       </div>
     </footer>
