@@ -421,12 +421,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/materials/:id", async (req, res) => {
     try {
+      console.log("Getting material by ID:", req.params.id); // Debug log
       const material = await storage.getMaterial(req.params.id);
+      console.log("Material retrieved:", material); // Debug log
       if (!material) {
         return res.status(404).json({ message: "Material not found" });
       }
       res.json(material);
     } catch (error: any) {
+      console.error("Error getting material:", error); // Debug log
       res.status(500).json({ message: error.message });
     }
   });
