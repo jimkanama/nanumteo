@@ -1224,7 +1224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if requested quantity is available
       const availableQuantity = parseFloat(material.volume);
-      const requestedQuantity = parseFloat(requestData.requestedQuantity.toString());
+      const requestedQuantity = requestData.requestedQuantity ? parseFloat(requestData.requestedQuantity.toString()) : 0;
       
       if (requestedQuantity > availableQuantity) {
         return res.status(400).json({ 

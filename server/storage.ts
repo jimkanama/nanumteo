@@ -215,7 +215,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createUser(userData: UserRegistration & { name?: string; username?: string }): Promise<User> {
+  async createUser(userData: UserRegistration & { name?: string; username?: string; userType?: "user" | "admin" }): Promise<User> {
     // Hash password
     const hashedPassword = await bcrypt.hash(userData.password, 12);
     
@@ -229,9 +229,9 @@ export class DatabaseStorage implements IStorage {
       nickname: userData.nickname,
       password: hashedPassword,
       phone: userData.phone,
-      address: userData.address,
+      address: userData.address || "",
       location: userData.location,
-      userType: userData.userType,
+      userType: userData.userType || "user",
       emailVerificationToken,
     };
 
@@ -318,31 +318,31 @@ export class DatabaseStorage implements IStorage {
     }
     
     // Build query with combined where conditions
-    let query = db.select().from(materials);
+    let baseQuery = db.select().from(materials);
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      baseQuery = baseQuery.where(and(...conditions));
     }
     
     // Apply sorting
     switch (filters?.sortBy) {
       case 'oldest':
-        query = query.orderBy(asc(materials.createdAt));
+        baseQuery = baseQuery.orderBy(asc(materials.createdAt));
         break;
       case 'points':
-        query = query.orderBy(desc(materials.points));
+        baseQuery = baseQuery.orderBy(desc(materials.points));
         break;
       case 'weight':
-        query = query.orderBy(desc(materials.weight));
+        baseQuery = baseQuery.orderBy(desc(materials.weight));
         break;
       case 'quantity':
-        query = query.orderBy(desc(sql`CAST(${materials.volume} AS INTEGER)`));
+        baseQuery = baseQuery.orderBy(desc(sql`CAST(${materials.volume} AS INTEGER)`));
         break;
       case 'latest':
       default:
-        query = query.orderBy(desc(materials.createdAt));
+        baseQuery = baseQuery.orderBy(desc(materials.createdAt));
     }
     
-    const result = await query;
+    const result = await baseQuery;
     console.log(`getMaterials: applied filters`, filters, `returned ${result.length} materials`);
     return result;
   }
@@ -556,65 +556,20 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  // Material Request methods implementation
-  async createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest> {
-    const [materialRequest] = await db
-      .insert(materialRequests)
-      .values(request)
-      .returning();
-    return materialRequest;
-  }
-
-  async getMaterialRequest(id: string): Promise<MaterialRequest | undefined> {
-    const [request] = await db
-      .select()
-      .from(materialRequests)
-      .where(eq(materialRequests.id, id));
-    return request;
-  }
-
-  async getMaterialRequestsByRequester(requesterId: string): Promise<MaterialRequest[]> {
-    return db
-      .select()
-      .from(materialRequests)
-      .where(eq(materialRequests.requesterId, requesterId))
-      .orderBy(desc(materialRequests.createdAt));
-  }
-
-  async getMaterialRequestsByProvider(providerId: string): Promise<MaterialRequest[]> {
-    return db
-      .select()
-      .from(materialRequests)
-      .where(eq(materialRequests.providerId, providerId))
-      .orderBy(desc(materialRequests.createdAt));
-  }
-
-  async updateMaterialRequestStatus(id: string, status: string, notes?: string): Promise<MaterialRequest | undefined> {
-    const updateData: any = { status };
-    if (notes) updateData.notes = notes;
-    
-    const [updatedRequest] = await db
-      .update(materialRequests)
-      .set(updateData)
-      .where(eq(materialRequests.id, id))
-      .returning();
-    return updatedRequest;
-  }
-
-  async getMaterialRequestsByMaterial(materialId: string): Promise<MaterialRequest[]> {
-    return db
-      .select()
-      .from(materialRequests)
-      .where(eq(materialRequests.materialId, materialId))
-      .orderBy(desc(materialRequests.createdAt));
-  }
-
   // Get all material requests for admin
   async getAllMaterialRequests(): Promise<MaterialRequest[]> {
     return db
       .select()
       .from(materialRequests)
       .orderBy(desc(materialRequests.createdAt));
+  }
+
+  async getMaterialRequestsByRequester(requesterId: string): Promise<MaterialRequest[]> {
+    return this.getMaterialRequests(requesterId, 'requester');
+  }
+
+  async getMaterialRequestsByProvider(providerId: string): Promise<MaterialRequest[]> {
+    return this.getMaterialRequests(providerId, 'provider');
   }
 }
 
