@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -60,6 +60,41 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [selectedCondition, setSelectedCondition] = useState("used");
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
 
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      category: "",
+      condition: "used",
+      weight: 0,
+      volume: 0,
+      location: {
+        lat: 37.5665,
+        lng: 126.9780,
+        address: "",
+      },
+      images: [],
+      customCategory: "",
+    },
+  });
+
+  // Real-time carbon calculation function
+  const updateCarbonPreview = useCallback(() => {
+    const formValues = form.getValues();
+    const category = formValues.category;
+    const weight = parseFloat(formValues.weight?.toString() || "0");
+    const condition = formValues.condition || "used";
+    
+    if (category && weight > 0) {
+      const finalCategory = category === "기타" ? formValues.customCategory || "기타" : category;
+      const preview = calculateCarbonSavings(finalCategory, weight, condition);
+      setCarbonPreview(preview);
+    } else {
+      setCarbonPreview({ carbonSavings: 0, points: 0 });
+    }
+  }, [form]);
+
   // Image compression function
   const compressImage = (file: File): Promise<string> => {
     return new Promise((resolve) => {
@@ -96,25 +131,6 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       img.src = URL.createObjectURL(file);
     });
   };
-
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      category: "",
-      condition: "used",
-      weight: 0,
-      volume: 0,
-      location: {
-        lat: 37.5665,
-        lng: 126.9780,
-        address: "",
-      },
-      images: [],
-      customCategory: "",
-    },
-  });
 
   // Load material data for editing
   const { data: editMaterial, isLoading: editLoading, error: editError } = useQuery<any>({
@@ -448,6 +464,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                 <Select onValueChange={(value) => {
                   form.setValue("category", value);
                   setSelectedCategory(value);
+                  updateCarbonPreview();
                 }}>
                   <SelectTrigger>
                     <SelectValue placeholder="선택해주세요" />
@@ -472,7 +489,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   <Input
                     id="customCategory"
                     placeholder="구체적인 자재명을 입력해주세요 (예: 도배지, 페인트, 전선 등)"
-                    {...form.register("customCategory")}
+                    {...form.register("customCategory", {
+                      onChange: () => {
+                        setTimeout(updateCarbonPreview, 100);
+                      }
+                    })}
                   />
                   {form.formState.errors.customCategory && (
                     <p className="text-sm text-red-500">{form.formState.errors.customCategory.message}</p>
@@ -487,7 +508,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                     id="weight"
                     type="number"
                     placeholder="예: 100"
-                    {...form.register("weight")}
+                    {...form.register("weight", {
+                      onChange: () => {
+                        setTimeout(updateCarbonPreview, 100);
+                      }
+                    })}
                   />
                   {form.formState.errors.weight && (
                     <p className="text-sm text-red-500">{form.formState.errors.weight.message}</p>
@@ -500,7 +525,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                     type="number"
                     step="1"
                     placeholder="예: 10"
-                    {...form.register("volume")}
+                    {...form.register("volume", {
+                      onChange: () => {
+                        setTimeout(updateCarbonPreview, 100);
+                      }
+                    })}
                   />
                   {form.formState.errors.volume && (
                     <p className="text-sm text-red-500">{form.formState.errors.volume.message}</p>
@@ -515,6 +544,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   onValueChange={(value) => {
                     form.setValue("condition", value);
                     setSelectedCondition(value);
+                    updateCarbonPreview();
                   }}
                   className="grid grid-cols-3 gap-2 mt-2"
                 >
@@ -577,20 +607,43 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
 
 
-              {/* Carbon Impact Preview */}
-              <div className="eco-light-bg p-4 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-sm eco-dark-text font-medium">예상 탄소절감량</div>
-                    <div className="text-lg font-bold eco-dark-text">
-                      +{carbonPreview.carbonSavings}kg CO²
+              {/* Carbon Impact Preview - Enhanced */}
+              <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 p-6 rounded-lg shadow-sm">
+                <h4 className="text-lg font-semibold text-green-800 mb-4 flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" />
+                  </svg>
+                  환경 기여 예상치
+                </h4>
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="text-center">
+                    <div className="text-sm text-green-700 font-medium mb-1">예상 탄소절감량</div>
+                    <div className="text-2xl font-bold text-green-800">
+                      {carbonPreview.carbonSavings > 0 ? `+${carbonPreview.carbonSavings}` : "0"}
+                      <span className="text-sm font-normal ml-1">kg CO²</span>
+                    </div>
+                    <div className="text-xs text-green-600 mt-1">
+                      {carbonPreview.carbonSavings > 0 && `나무 ${Math.round(carbonPreview.carbonSavings / 22)}그루 심기 효과`}
                     </div>
                   </div>
-                  <div>
-                    <div className="text-sm eco-dark-text font-medium">적립 포인트</div>
-                    <div className="text-lg font-bold text-primary">+{carbonPreview.points}P</div>
+                  <div className="text-center">
+                    <div className="text-sm text-blue-700 font-medium mb-1">적립 포인트</div>
+                    <div className="text-2xl font-bold text-blue-800">
+                      {carbonPreview.points > 0 ? `+${carbonPreview.points}` : "0"}
+                      <span className="text-sm font-normal ml-1">P</span>
+                    </div>
+                    <div className="text-xs text-blue-600 mt-1">
+                      {carbonPreview.points > 0 && "포인트샵에서 사용 가능"}
+                    </div>
                   </div>
                 </div>
+                {carbonPreview.carbonSavings === 0 && (
+                  <div className="text-center mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p className="text-sm text-amber-800">
+                      자재 종류와 규격을 입력하시면 예상 환경 기여도를 확인할 수 있습니다
+                    </p>
+                  </div>
+                )}
               </div>
 
               {editMaterialId ? (
