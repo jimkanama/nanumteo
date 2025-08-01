@@ -53,6 +53,7 @@ type ShopItemFormData = z.infer<typeof shopItemSchema>;
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedMaterial, setSelectedMaterial] = useState<any | null>(null);
   const [editingShopItem, setEditingShopItem] = useState<ShopItem | null>(null);
   const [showShopItemDialog, setShowShopItemDialog] = useState(false);
   const { toast } = useToast();
@@ -584,6 +585,187 @@ export default function AdminDashboard() {
           </DialogContent>
         </Dialog>
 
+        {/* Material Detail Dialog */}
+        <Dialog open={!!selectedMaterial} onOpenChange={(open) => !open && setSelectedMaterial(null)}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                자재 상세 정보
+              </DialogTitle>
+            </DialogHeader>
+            {selectedMaterial && (
+              <div className="space-y-6">
+                {/* Material Header */}
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h2 className="text-xl font-bold text-gray-900 mb-2">
+                        {selectedMaterial.name || selectedMaterial.title}
+                      </h2>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="secondary" className="text-sm">
+                          {selectedMaterial.category}
+                        </Badge>
+                        <Badge 
+                          variant={selectedMaterial.status === 'available' ? 'default' : 'secondary'}
+                          className={selectedMaterial.status === 'available' ? 'bg-green-500' : 'bg-blue-500'}
+                        >
+                          {selectedMaterial.status === 'available' ? '사용 가능' : '나눔 완료'}
+                        </Badge>
+                      </div>
+                      {selectedMaterial.description && (
+                        <p className="text-gray-700 text-sm leading-relaxed">
+                          {selectedMaterial.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Material Details Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">기본 정보</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium text-gray-600">상태:</span>
+                        <span className="font-semibold">{selectedMaterial.condition}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium text-gray-600">수량:</span>
+                        <span className="font-semibold">{selectedMaterial.volume}개</span>
+                      </div>
+                      {selectedMaterial.weight && (
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-600">무게:</span>
+                          <span className="font-semibold">{selectedMaterial.weight}kg</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium text-gray-600">포인트:</span>
+                        <span className="font-semibold text-green-600">{selectedMaterial.points}P</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">위치 정보</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {selectedMaterial.location && (
+                        <>
+                          <div className="flex justify-between items-start">
+                            <span className="font-medium text-gray-600">주소:</span>
+                            <span className="text-right max-w-xs text-sm">
+                              {selectedMaterial.location.address}
+                            </span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="font-medium text-gray-600">위도:</span>
+                            <span className="text-sm font-mono">{selectedMaterial.location.lat}</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="font-medium text-gray-600">경도:</span>
+                            <span className="text-sm font-mono">{selectedMaterial.location.lng}</span>
+                          </div>
+                        </>
+                      )}
+                      {selectedMaterial.contactInfo && (
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-600">연락처:</span>
+                          <span className="text-sm">{selectedMaterial.contactInfo}</span>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Environmental Impact */}
+                {selectedMaterial.carbonSavings && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Activity className="h-5 w-5 text-green-600" />
+                        환경 영향
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-green-800">탄소 절감량:</span>
+                          <span className="text-lg font-bold text-green-600">
+                            {parseFloat(selectedMaterial.carbonSavings).toLocaleString()}kg CO₂
+                          </span>
+                        </div>
+                        <p className="text-sm text-green-700 mt-2">
+                          이 자재의 재활용을 통해 환경보호에 기여하고 있습니다.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Technical Specifications */}
+                {selectedMaterial.specifications && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">기술 사양</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-gray-50 p-4 rounded-lg">
+                        <pre className="text-sm text-gray-700 whitespace-pre-wrap">
+                          {selectedMaterial.specifications}
+                        </pre>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Dates */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">일정 정보</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium text-gray-600">등록일:</span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-4 w-4 text-gray-500" />
+                        {new Date(selectedMaterial.createdAt).toLocaleDateString('ko-KR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                    </div>
+                    {selectedMaterial.updatedAt && selectedMaterial.updatedAt !== selectedMaterial.createdAt && (
+                      <div className="flex justify-between items-center">
+                        <span className="font-medium text-gray-600">수정일:</span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-4 w-4 text-gray-500" />
+                          {new Date(selectedMaterial.updatedAt).toLocaleDateString('ko-KR', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
         {/* User Detail Dialog */}
         <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -732,7 +914,11 @@ export default function AdminDashboard() {
                     <CardContent>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {userStats[selectedUser.id].recentMaterials.slice(0, 6).map((material: any) => (
-                          <div key={material.id} className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div 
+                            key={material.id} 
+                            className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer hover:border-blue-300"
+                            onClick={() => setSelectedMaterial(material)}
+                          >
                             {/* Material Header */}
                             <div className="flex items-start justify-between mb-3">
                               <div className="flex-1">
