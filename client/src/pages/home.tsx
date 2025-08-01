@@ -150,85 +150,51 @@ export default function Home() {
                 <p className="text-xl mb-8 text-green-100">
                   버려지는 자재를 필요한 곳에, 더 나은 건설 환경을 만드는 나눔 플랫폼
                 </p>
+                
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button
+                    onClick={() => handleAuthenticatedAction("/upload")}
+                    className="group bg-white text-green-600 hover:bg-green-50 px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
+                  >
+                    <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-200" />
+                    자재 등록하기
+                    <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform duration-200" />
+                  </Button>
+                  
+                  <Button
+                    onClick={() => handleAuthenticatedAction("/search")}
+                    variant="outline"
+                    className="group bg-transparent text-white border-2 border-white/30 hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                  >
+                    <Search className="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-200" />
+                    자재 찾기
+                    <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform duration-200" />
+                  </Button>
+                </div>
               </div>
               
-              {/* Infographic Section */}
-              <div className="relative">
-                <div className="p-8">
-                  
-                  {/* Main Stats Grid */}
-                  <div className="grid grid-cols-2 gap-8">
-                    {/* 나눔된 자재 */}
-                    <div className="text-center group">
-                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
-                        {/* 3D Box Icon */}
-                        <div className="relative w-full h-full">
-                          {/* Front face */}
-                          <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-lg transform rotate-12"></div>
-                          {/* Top face */}
-                          <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-green-300 to-green-500 rounded-lg shadow-lg transform -rotate-6"></div>
-                          {/* Side face */}
-                          <div className="absolute top-2 left-2 w-full h-full bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-xl"></div>
-                        </div>
-                      </div>
-                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.totalMaterials || 12847).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm font-medium">나눔된 자재</div>
-                    </div>
-                    
-                    {/* 탄소절감 */}
-                    <div className="text-center group">
-                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
-                        {/* 3D Leaf Icon */}
-                        <div className="relative w-full h-full">
-                          {/* Leaf body */}
-                          <div className="absolute inset-2 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-lg transform rotate-45"></div>
-                          {/* Leaf detail */}
-                          <div className="absolute top-3 left-3 w-12 h-12 bg-gradient-to-br from-blue-300 to-blue-500 rounded-full shadow-lg transform rotate-12"></div>
-                          {/* Stem */}
-                          <div className="absolute bottom-2 left-1/2 w-1 h-6 bg-gradient-to-b from-green-400 to-green-600 transform -translate-x-1/2 rotate-12 shadow-lg"></div>
-                        </div>
-                      </div>
-                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.carbonReduced || 2439).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm font-medium">탄소절감(톤)</div>
-                    </div>
-                    
-                    {/* 활성 사용자 */}
-                    <div className="text-center group">
-                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
-                        {/* 3D People Icon */}
-                        <div className="relative w-full h-full">
-                          {/* Person 1 */}
-                          <div className="absolute top-2 left-2 w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-lg"></div>
-                          <div className="absolute top-8 left-1 w-8 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow-lg"></div>
-                          {/* Person 2 */}
-                          <div className="absolute top-1 right-2 w-6 h-6 bg-gradient-to-br from-purple-300 to-purple-500 rounded-full shadow-lg transform scale-110"></div>
-                          <div className="absolute top-7 right-1 w-8 h-10 bg-gradient-to-br from-purple-300 to-purple-500 rounded-lg shadow-lg transform scale-110"></div>
-                        </div>
-                      </div>
-                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{Number(stats?.activeUsers || 8521).toLocaleString()}</div>
-                      <div className="text-green-100 text-sm font-medium">활성 사용자</div>
-                    </div>
-                    
-                    {/* 절약된 비용 */}
-                    <div className="text-center group">
-                      <div className="relative w-20 h-20 mx-auto mb-4 group-hover:scale-110 transition-transform">
-                        {/* 3D Money Icon */}
-                        <div className="relative w-full h-full">
-                          {/* Coin stack */}
-                          <div className="absolute bottom-2 left-4 w-12 h-3 bg-gradient-to-br from-yellow-600 to-yellow-800 rounded-full shadow-lg"></div>
-                          <div className="absolute bottom-3 left-4 w-12 h-3 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-full shadow-lg"></div>
-                          <div className="absolute bottom-4 left-4 w-12 h-3 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full shadow-lg"></div>
-                          <div className="absolute bottom-5 left-4 w-12 h-3 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full shadow-lg"></div>
-                          {/* Dollar symbol */}
-                          <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-yellow-300 text-xl font-bold drop-shadow-lg">₩</div>
-                        </div>
-                      </div>
-                      <div className="text-4xl font-bold text-white mb-1 drop-shadow-lg">{formatCurrency(20400000000)}</div>
-                      <div className="text-green-100 text-sm font-medium">절약된 비용</div>
-                    </div>
+              {/* Decorative Element */}
+              <div className="relative lg:block hidden">
+                <div className="relative w-full h-96">
+                  {/* Floating Cards */}
+                  <div className="absolute top-8 right-8 w-48 h-32 bg-white/10 backdrop-blur-sm rounded-xl p-4 shadow-xl transform rotate-6 hover:rotate-3 transition-transform duration-300">
+                    <div className="w-8 h-8 bg-amber-400 rounded-full mb-2"></div>
+                    <div className="text-white font-medium text-sm mb-1">토목자재</div>
+                    <div className="text-white/80 text-xs">H빔, 각파이프, 철근</div>
                   </div>
                   
-
+                  <div className="absolute top-24 right-24 w-48 h-32 bg-white/10 backdrop-blur-sm rounded-xl p-4 shadow-xl transform -rotate-3 hover:rotate-0 transition-transform duration-300">
+                    <div className="w-8 h-8 bg-blue-400 rounded-full mb-2"></div>
+                    <div className="text-white font-medium text-sm mb-1">건축자재</div>
+                    <div className="text-white/80 text-xs">벽돌, 시멘트, 타일</div>
+                  </div>
+                  
+                  <div className="absolute bottom-16 right-4 w-48 h-32 bg-white/10 backdrop-blur-sm rounded-xl p-4 shadow-xl transform rotate-12 hover:rotate-6 transition-transform duration-300">
+                    <div className="w-8 h-8 bg-green-400 rounded-full mb-2"></div>
+                    <div className="text-white font-medium text-sm mb-1">인테리어자재</div>
+                    <div className="text-white/80 text-xs">바닥재, 벽지, 몰딩</div>
+                  </div>
                 </div>
               </div>
 
