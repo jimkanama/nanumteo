@@ -98,7 +98,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Enhanced "기타" category with custom material name input field
 - ✅ Changed "부피 (m³)" to "수량 (개)" throughout the application for better usability
 
-### Enhanced UI/UX and Map Visualization (Completed 2025-07-31)
+### Enhanced UI/UX and Map Visualization (Completed 2025-07-31, Updated 2025-08-01)
 - ✅ All button text improved with bold font-weight for better readability in both active and inactive states
 - ✅ Interactive map visualization for beneficiaries to view donor materials with location-based markers
 - ✅ Category-specific marker designs: different shapes and colors for each material type (목재, 철근/철골, 벽돌/블록, 타일/석재, 보온재, 기타)
@@ -107,6 +107,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Map legend with visual guide for all marker types and usage instructions
 - ✅ Enhanced CSS styling for improved popup appearance and user experience
 - ✅ TypeScript type safety for global functions and Leaflet integration
+- ✅ **Updated Map Popup Information Display (2025-08-01)**: Enhanced marker popups to show complete material details including 자재종류, 품명, 규격, 수량, 예상무게, 자재상태, 추가설명, and material image thumbnail (40x40px) positioned next to category badge
 
 ### Material Registration System Improvements (Completed 2025-08-01)
 - ✅ 품명(materialName) 필드 추가: 자재종류와 별도로 구체적인 품명 입력 가능

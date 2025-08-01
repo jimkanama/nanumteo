@@ -580,39 +580,61 @@ function MapComponent({
             });
 
             // Create popup content
-            const createdDate = material.createdAt ? new Date(material.createdAt).toLocaleDateString('ko-KR') : '날짜 미상';
-            const displayName = material.category === '기타' && material.customMaterialName 
-              ? material.customMaterialName 
-              : (material.title || material.name);
+            const materialName = material.materialName || material.title || '품명 미상';
+            const specifications = material.specifications || '규격 미상';
+            const quantity = material.quantity || material.volume || '1';
+            const estimatedWeight = material.estimatedWeight || material.weight || '미상';
+            const description = material.description || '추가설명 없음';
+            
+            // Get the first image if available
+            const imageUrl = (material.images && material.images.length > 0) ? material.images[0] : null;
+            const imageHtml = imageUrl ? 
+              `<img src="${imageUrl}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; margin-left: 8px; border: 2px solid #e5e7eb;">` : 
+              '';
 
             const popupContent = `
-              <div style="min-width: 250px; font-family: system-ui;">
-                <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px;">
-                  <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${displayName}</h3>
-                  <div style="margin-top: 4px;">
-                    <span style="background: ${markerStyle.color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">
-                      ${material.category}
-                    </span>
+              <div style="min-width: 280px; font-family: system-ui;">
+                <div style="border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 10px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                      <div style="display: flex; align-items: center; margin-bottom: 6px;">
+                        <span style="background: ${markerStyle.color}; color: white; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600;">
+                          ${material.category}
+                        </span>
+                        ${imageHtml}
+                      </div>
+                      <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1f2937;">${materialName}</h3>
+                    </div>
                   </div>
                 </div>
-                <div style="space-y: 4px; font-size: 14px; color: #374151;">
-                  <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">자재상태:</span> ${getConditionLabel(material.condition)}
+                <div style="space-y: 6px; font-size: 14px; color: #374151;">
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-weight: 600; color: #1f2937;">규격:</span> 
+                    <span style="margin-left: 8px;">${specifications}</span>
                   </div>
-                  <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">수량:</span> ${material.volume || material.quantity}개
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-weight: 600; color: #1f2937;">수량:</span> 
+                    <span style="margin-left: 8px;">${quantity}개</span>
                   </div>
-                  <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">탄소 절약:</span> ${typeof material.carbonSavings === 'number' ? material.carbonSavings.toFixed(1) : '0.0'}kg CO₂
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-weight: 600; color: #1f2937;">예상무게:</span> 
+                    <span style="margin-left: 8px;">${estimatedWeight}kg</span>
                   </div>
-                  <div style="margin-bottom: 4px;">
-                    <span style="font-weight: 500;">등록일:</span> ${createdDate}
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-weight: 600; color: #1f2937;">자재상태:</span> 
+                    <span style="margin-left: 8px;">${getConditionLabel(material.condition)}</span>
+                  </div>
+                  <div style="margin-bottom: 8px;">
+                    <span style="font-weight: 600; color: #1f2937;">추가설명:</span> 
+                    <div style="margin-top: 4px; padding: 8px; background: #f9fafb; border-radius: 6px; font-size: 13px; line-height: 1.4;">
+                      ${description}
+                    </div>
                   </div>
                 </div>
                 <div style="margin-top: 12px; display: flex; gap: 8px;">
                   <button 
                     onclick="window.requestMaterial('${material.id}')"
-                    style="background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
+                    style="background: #3b82f6; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1;"
                     onmouseover="this.style.background='#2563eb'"
                     onmouseout="this.style.background='#3b82f6'"
                   >
@@ -620,7 +642,7 @@ function MapComponent({
                   </button>
                   <button 
                     onclick="window.calculateTransport('${material.id}')"
-                    style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
+                    style="background: #16a34a; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1;"
                     onmouseover="this.style.background='#15803d'"
                     onmouseout="this.style.background='#16a34a'"
                     id="transport-btn-${material.id}"
