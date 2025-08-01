@@ -223,7 +223,7 @@ export default function SearchPage() {
                   )}
                 </div>
                 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-4">
                   <Button
                     variant="outline"
                     onClick={() => setShowFilters(!showFilters)}
@@ -232,20 +232,26 @@ export default function SearchPage() {
                     <Filter className="w-4 h-4 mr-2" />
                     필터
                   </Button>
-                  <Button
-                    variant={viewMode === "list" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("list")}
-                  >
-                    <List className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "map" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setViewMode("map")}
-                  >
-                    <MapPin className="w-4 h-4" />
-                  </Button>
+                  
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant={viewMode === "list" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setViewMode("list")}
+                    >
+                      <List className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant={viewMode === "map" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setViewMode("map")}
+                    >
+                      <MapPin className="w-4 h-4" />
+                    </Button>
+                    <span className="text-sm text-slate-500 ml-2">
+                      리스트업 / 지도보기
+                    </span>
+                  </div>
                 </div>
               </div>
 
