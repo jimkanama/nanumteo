@@ -329,29 +329,31 @@ export default function Register() {
                     <FormLabel>
                       이메일 <span className="text-red-500">*</span>
                     </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input 
-                          placeholder="example@email.com" 
-                          type="email" 
-                          {...field}
-                          className={`pr-10 ${
-                            isEmailVerified ? "border-green-500" : 
-                            duplicateStatus.email === 'available' ? "border-green-500" :
-                            duplicateStatus.email === 'taken' ? "border-red-500" : ""
-                          }`}
-                        />
-                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                          {duplicateStatus.email === 'checking' ? (
-                            <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
-                          ) : duplicateStatus.email === 'available' ? (
-                            <CheckCircle className="h-4 w-4 text-green-500" />
-                          ) : duplicateStatus.email === 'taken' ? (
-                            <XCircle className="h-4 w-4 text-red-500" />
-                          ) : null}
+                    <div className="space-y-2">
+                      <FormControl>
+                        <div className="relative">
+                          <Input 
+                            placeholder="example@email.com" 
+                            type="email" 
+                            {...field}
+                            className={`pr-10 ${
+                              isEmailVerified ? "border-green-500" : 
+                              duplicateStatus.email === 'available' ? "border-green-500" :
+                              duplicateStatus.email === 'taken' ? "border-red-500" : ""
+                            }`}
+                          />
+                          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                            {duplicateStatus.email === 'checking' ? (
+                              <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                            ) : duplicateStatus.email === 'available' ? (
+                              <CheckCircle className="h-4 w-4 text-green-500" />
+                            ) : duplicateStatus.email === 'taken' ? (
+                              <XCircle className="h-4 w-4 text-red-500" />
+                            ) : null}
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-2 mt-2">
+                      </FormControl>
+                      <div className="flex gap-2">
                         <Button
                           type="button"
                           variant="outline"
@@ -369,7 +371,7 @@ export default function Register() {
                           {isEmailVerified ? "인증완료" : "인증"}
                         </Button>
                       </div>
-                    </FormControl>
+                    </div>
                     {!isEmailVerified && (
                       <div className="flex gap-2 mt-2">
                         <Input
