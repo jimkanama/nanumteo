@@ -73,14 +73,13 @@ function MapComponent({
   const radiusCircleRef = useRef<any>(null);
   const currentLocationMarkerRef = useRef<any>(null);
   const [selectedRadius, setSelectedRadius] = useState(radius);
+  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [requestModalOpen, setRequestModalOpen] = useState(false);
+  const { user } = useAuth();
   const [userCurrentLocation, setUserCurrentLocation] = useState<Location | null>(null);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
-  const [requestModalOpen, setRequestModalOpen] = useState(false);
-  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
   const [transportCosts, setTransportCosts] = useState<{[key: string]: {distance: number, cost: number}}>({});
   const [routeLines, setRouteLines] = useState<Map<string, any>>(new Map());
-
-  const { user } = useAuth();
 
   // Handle material request from marker popup
   const handleMaterialRequest = useCallback((material: Material) => {
@@ -95,7 +94,7 @@ function MapComponent({
     
     setSelectedMaterial(material);
     setRequestModalOpen(true);
-  }, [user, toast]);
+  }, [user]);
 
   // Get marker style based on material category
   const getMarkerStyle = (category: string) => {
@@ -270,6 +269,8 @@ function MapComponent({
       });
     }
   };
+
+
 
   // Handle radius change
   const handleRadiusChange = (newRadius: string) => {
@@ -620,23 +621,8 @@ function MapComponent({
     // Global functions for popup interactions
     window.requestMaterial = (materialId: string) => {
       const material = materials.find(m => m.id === materialId);
-      if (material && user) {
-        setSelectedMaterial(material);
-        setRequestForm(prev => ({ 
-          ...prev, 
-          requestedQuantity: Math.min(1, material.quantity || 100) 
-        }));
-        setRequestDialogOpen(true);
-      } else if (!user) {
-        toast({
-          title: "로그인 필요",
-          description: "나눔 요청을 하려면 로그인이 필요합니다. 회원가입을 통해 가입해보세요!",
-          variant: "destructive",
-        });
-        // Redirect to login/register after 2 seconds
-        setTimeout(() => {
-          window.location.href = '/auth';
-        }, 2000);
+      if (material) {
+        handleMaterialRequest(material);
       }
     };
 
