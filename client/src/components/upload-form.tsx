@@ -28,6 +28,7 @@ const materialCategories = [
 ];
 
 const formSchema = insertMaterialSchema.extend({
+  materialName: z.string().min(1, "품명을 입력해주세요"),
   specifications: z.string().min(1, "규격을 입력해주세요"),
   quantity: z.coerce.number().min(1, "수량을 입력해주세요"),
   estimatedWeight: z.coerce.number().min(0.1, "예상무게를 입력해주세요"),
@@ -60,16 +61,17 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedCondition, setSelectedCondition] = useState("used");
+  const [selectedCondition, setSelectedCondition] = useState("new");
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
+      materialName: "",
       description: "",
       category: "",
-      condition: "used",
+      condition: "new",
       specifications: "",
       quantity: 0,
       estimatedWeight: 0,
@@ -90,7 +92,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     const formValues = form.getValues();
     const category = formValues.category;
     const estimatedWeight = parseFloat(formValues.estimatedWeight?.toString() || "0");
-    const condition = formValues.condition || "used";
+    const condition = formValues.condition || "new";
     
     if (category && estimatedWeight > 0) {
       const finalCategory = category === "기타" ? formValues.customCategory || "기타" : category;
@@ -597,37 +599,67 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               <div>
                 <Label>자재 상태 *</Label>
                 <RadioGroup
-                  defaultValue="used"
+                  defaultValue="new"
                   onValueChange={(value) => {
                     form.setValue("condition", value);
                     setSelectedCondition(value);
                     updateCarbonPreview();
                   }}
-                  className="grid grid-cols-3 gap-2 mt-2"
+                  className="grid grid-cols-3 gap-3 mt-3"
                 >
-                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
-                    selectedCondition === "new" 
-                      ? "border-primary bg-primary/10 text-primary" 
-                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
-                  }`}>
+                  <div 
+                    className={`flex items-center justify-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                      selectedCondition === "new" 
+                        ? "border-green-500 bg-green-50 text-green-700 shadow-md" 
+                        : "border-gray-200 bg-white hover:border-green-300 hover:bg-green-25"
+                    }`}
+                    onClick={() => {
+                      form.setValue("condition", "new");
+                      setSelectedCondition("new");
+                      updateCarbonPreview();
+                    }}
+                  >
                     <RadioGroupItem value="new" id="new" className="sr-only" />
-                    <Label htmlFor="new" className="text-sm font-medium cursor-pointer">새 제품</Label>
+                    <div className="text-center">
+                      <div className="text-lg font-bold">새 제품</div>
+                      <div className="text-xs text-gray-500 mt-1">미사용 상태</div>
+                    </div>
                   </div>
-                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
-                    selectedCondition === "used" 
-                      ? "border-primary bg-primary/10 text-primary" 
-                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
-                  }`}>
+                  <div 
+                    className={`flex items-center justify-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                      selectedCondition === "used" 
+                        ? "border-yellow-500 bg-yellow-50 text-yellow-700 shadow-md" 
+                        : "border-gray-200 bg-white hover:border-yellow-300 hover:bg-yellow-25"
+                    }`}
+                    onClick={() => {
+                      form.setValue("condition", "used");
+                      setSelectedCondition("used");
+                      updateCarbonPreview();
+                    }}
+                  >
                     <RadioGroupItem value="used" id="used" className="sr-only" />
-                    <Label htmlFor="used" className="text-sm font-medium cursor-pointer">사용감 있음</Label>
+                    <div className="text-center">
+                      <div className="text-lg font-bold">사용감 있음</div>
+                      <div className="text-xs text-gray-500 mt-1">약간의 사용흔적</div>
+                    </div>
                   </div>
-                  <div className={`flex items-center justify-center p-3 border rounded-lg cursor-pointer transition-all ${
-                    selectedCondition === "waste" 
-                      ? "border-primary bg-primary/10 text-primary" 
-                      : "border-slate-300 hover:border-primary hover:bg-primary/5"
-                  }`}>
+                  <div 
+                    className={`flex items-center justify-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                      selectedCondition === "waste" 
+                        ? "border-orange-500 bg-orange-50 text-orange-700 shadow-md" 
+                        : "border-gray-200 bg-white hover:border-orange-300 hover:bg-orange-25"
+                    }`}
+                    onClick={() => {
+                      form.setValue("condition", "waste");
+                      setSelectedCondition("waste");
+                      updateCarbonPreview();
+                    }}
+                  >
                     <RadioGroupItem value="waste" id="waste" className="sr-only" />
-                    <Label htmlFor="waste" className="text-sm font-medium cursor-pointer">폐자재</Label>
+                    <div className="text-center">
+                      <div className="text-lg font-bold">폐자재</div>
+                      <div className="text-xs text-gray-500 mt-1">재활용 가능</div>
+                    </div>
                   </div>
                 </RadioGroup>
               </div>

@@ -29,6 +29,7 @@ export const users = pgTable("users", {
 export const materials = pgTable("materials", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
+  materialName: text("material_name"), // 품명
   description: text("description"),
   category: text("category").notNull(), // 토목자재, 건축자재, 인테리어자재, 조경자재, 기타
   condition: text("condition").notNull(), // new, used, repair_needed
