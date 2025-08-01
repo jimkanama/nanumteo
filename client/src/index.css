@@ -240,8 +240,30 @@
     z-index: 1002 !important;
   }
 
-  /* Material request modal z-index */
+  /* Material request modal z-index - ensure it's above everything */
   .material-request-modal {
+    z-index: 9999 !important;
+  }
+
+  /* Dialog overlay and content z-index fixes */
+  [data-radix-portal] {
+    z-index: 9998 !important;
+  }
+
+  .dialog-overlay {
+    z-index: 9998 !important;
+  }
+
+  .dialog-content {
+    z-index: 9999 !important;
+  }
+
+  /* Shadcn Dialog component z-index overrides */
+  [data-state="open"][data-radix-dialog-overlay] {
+    z-index: 9998 !important;
+  }
+
+  [data-state="open"][data-radix-dialog-content] {
     z-index: 9999 !important;
   }
 }

@@ -70,7 +70,8 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
         delivery: requesterLocation,
         vehicleType: "medium", // Default vehicle type
       });
-      setEstimatedCost(response.estimatedCost);
+      const data = await response.json();
+      setEstimatedCost(data.estimatedCost);
     } catch (error) {
       console.error("Cost calculation error:", error);
     }
@@ -176,7 +177,7 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto z-[9999] material-request-modal">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             자재 나눔 요청
