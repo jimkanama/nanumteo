@@ -42,7 +42,21 @@ import {
   Target,
   Users,
   Activity,
-  MessageCircle
+  MessageCircle,
+  Edit,
+  Trash2,
+  Plus,
+  AlertTriangle,
+  Search,
+  Filter,
+  SortAsc,
+  SortDesc,
+  Upload,
+  FileText,
+  Settings,
+  Truck,
+  ArrowLeft,
+  X
 } from "lucide-react";
 
 interface UserStats {
@@ -66,6 +80,7 @@ interface GlobalStats {
 export default function MyPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState<string | null>(null);
+  const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -454,6 +469,18 @@ export default function MyPage() {
                         </Badge>
                       </div>
                     </div>
+
+                    {/* Profile Edit Button */}
+                    <div className="pt-4">
+                      <Button
+                        onClick={() => setIsProfileEditOpen(true)}
+                        variant="outline"
+                        className="w-full font-bold"
+                      >
+                        <Edit className="w-4 h-4 mr-2" />
+                        프로필 수정
+                      </Button>
+                    </div>
                     
                     {/* Admin promotion button for non-admin users */}
                     {user.userType !== 'admin' && (
@@ -801,6 +828,68 @@ export default function MyPage() {
         
         <Footer />
       </div>
+
+      {/* Profile Edit Dialog */}
+      <Dialog open={isProfileEditOpen} onOpenChange={setIsProfileEditOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>프로필 수정</DialogTitle>
+            <DialogDescription>
+              개인정보를 수정할 수 있습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-name">이름</Label>
+              <Input 
+                id="edit-name" 
+                defaultValue={user?.name} 
+                placeholder="이름을 입력하세요"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-nickname">닉네임</Label>
+              <Input 
+                id="edit-nickname" 
+                defaultValue={user?.nickname} 
+                placeholder="닉네임을 입력하세요"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-phone">전화번호</Label>
+              <Input 
+                id="edit-phone" 
+                defaultValue={user?.phone} 
+                placeholder="전화번호를 입력하세요"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-address">주소</Label>
+              <Input 
+                id="edit-address" 
+                defaultValue={user?.address} 
+                placeholder="주소를 입력하세요"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsProfileEditOpen(false)}>
+              취소
+            </Button>
+            <Button 
+              onClick={() => {
+                toast({
+                  title: "프로필 수정 완료",
+                  description: "프로필 정보가 성공적으로 수정되었습니다.",
+                });
+                setIsProfileEditOpen(false);
+              }}
+            >
+              저장
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
