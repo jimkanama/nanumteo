@@ -1104,6 +1104,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Promote current user to admin (for development/setup purposes)
+  app.post("/api/auth/promote-to-admin", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session?.userId;
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update user to admin
+      const updatedUser = await storage.updateUser(userId, {
+        userType: "admin"
+      });
+
+      res.json({ 
+        message: "Successfully promoted to admin", 
+        user: {
+          ...updatedUser,
+          password: undefined // Don't return password
+        }
+      });
+    } catch (error) {
+      console.error("Error promoting user to admin:", error);
+      res.status(500).json({ message: "Failed to promote user to admin" });
+    }
+  });
+
   app.get("/api/admin/shop-items", requireAdmin, async (req, res) => {
     try {
       const shopItems = await storage.getAllShopItems();

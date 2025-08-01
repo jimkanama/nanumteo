@@ -143,6 +143,31 @@ export default function MyPage() {
     }
   };
 
+  // Admin promotion mutation (for development/setup purposes)
+  const promoteToAdminMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/auth/promote-to-admin");
+    },
+    onSuccess: () => {
+      toast({
+        title: "관리자 승격 완료",
+        description: "관리자 권한이 부여되었습니다. 페이지를 새로고침하세요.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
+      // Refresh page after a short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "승격 실패",
+        description: error.message || "관리자 승격 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const getLevelColor = (level: string) => {
     switch (level) {
       case "bronze": return "bg-amber-100 text-amber-800";
@@ -413,7 +438,29 @@ export default function MyPage() {
                         <Calendar className="w-4 h-4" />
                         가입일: {formatDate(user.createdAt)}
                       </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={user.userType === 'admin' ? 'default' : 'secondary'}>
+                          {user.userType === 'admin' ? '관리자' : '일반 사용자'}
+                        </Badge>
+                      </div>
                     </div>
+                    
+                    {/* Admin promotion button for non-admin users */}
+                    {user.userType !== 'admin' && (
+                      <div className="pt-4">
+                        <Button
+                          onClick={() => promoteToAdminMutation.mutate()}
+                          disabled={promoteToAdminMutation.isPending}
+                          variant="outline"
+                          className="w-full font-bold"
+                        >
+                          {promoteToAdminMutation.isPending ? "승격 중..." : "관리자로 승격"}
+                        </Button>
+                        <p className="text-xs text-slate-500 mt-2 text-center">
+                          개발/테스트 목적으로 현재 계정을 관리자로 승격합니다
+                        </p>
+                      </div>
+                    )}
 
                   </CardContent>
                 </Card>
