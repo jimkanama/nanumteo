@@ -623,6 +623,92 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+                {/* Material Images */}
+                {selectedMaterial.images && selectedMaterial.images.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Eye className="h-5 w-5" />
+                        자재 이미지
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {selectedMaterial.images.map((image: string, index: number) => (
+                          <div key={index} className="relative group">
+                            <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                              <img
+                                src={image}
+                                alt={`${selectedMaterial.name || selectedMaterial.title} 이미지 ${index + 1}`}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                onError={(e) => {
+                                  const target = e.target as HTMLImageElement;
+                                  target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMDAgMTAwQzE3Ny45MDkgMTAwIDE2MCAuMTczNyAxNjAgMTQwVjI2MEMxNjAgMjc5LjgyNiAxNzcuOTA5IDMwMCAyMDAgMzAwSDIwMEMyMjIuMDkxIDMwMCAyNDAgMjc5LjgyNiAyNDAgMjYwVjE0MEMyNDAgMTIwLjE3NCAyMjIuMDkxIDEwMCAyMDAgMTAwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTgwIDIwMEMxODAgMTg4Ljk1NCAxODguOTU0IDE4MCAyMDAgMTgwQzIxMS4wNDYgMTgwIDIyMCAxODguOTU0IDIyMCAyMDBDMjIwIDIxMS4wNDYgMjExLjA0NiAyMjAgMjAwIDIyMEMxODguOTU0IDIyMCAxODAgMjExLjA0NiAxODAgMjAwWiIgZmlsbD0iI0Y5RkFGQiIvPgo8L3N2Zz4K';
+                                }}
+                              />
+                            </div>
+                            <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 rounded-lg flex items-center justify-center">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                className="opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                                onClick={() => window.open(image, '_blank')}
+                              >
+                                <Eye className="h-4 w-4 mr-1" />
+                                원본 보기
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-3 text-center">
+                        이미지를 클릭하면 원본 크기로 확인할 수 있습니다.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Alternative: Single Image Display */}
+                {selectedMaterial.image && !selectedMaterial.images && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Eye className="h-5 w-5" />
+                        자재 이미지
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="relative group max-w-md mx-auto">
+                        <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                          <img
+                            src={selectedMaterial.image}
+                            alt={selectedMaterial.name || selectedMaterial.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMDAgMTAwQzE3Ny45MDkgMTAwIDE2MCAuMTczNyAxNjAgMTQwVjI2MEMxNjAgMjc5LjgyNiAxNzcuOTA5IDMwMCAyMDAgMzAwSDIwMEMyMjIuMDkxIDMwMCAyNDAgMjc5LjgyNiAyNDAgMjYwVjE0MEMyNDAgMTIwLjE3NCAyMjIuMDkxIDEwMCAyMDAgMTAwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTgwIDIwMEMxODAgMTg4Ljk1NCAxODguOTU0IDE4MCAyMDAgMTgwQzIxMS4wNDYgMTgwIDIyMCAxODguOTU0IDIyMCAyMDBDMjIwIDIxMS4wNDYgMjExLjA0NiAyMjAgMjAwIDIyMEMxODguOTU0IDIyMCAxODAgMjExLjA0NiAxODAgMjAwWiIgZmlsbD0iI0Y5RkFGQiIvPgo8L3N2Zz4K';
+                            }}
+                          />
+                        </div>
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 rounded-lg flex items-center justify-center">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                            onClick={() => window.open(selectedMaterial.image, '_blank')}
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
+                            원본 보기
+                          </Button>
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-3 text-center">
+                        이미지를 클릭하면 원본 크기로 확인할 수 있습니다.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {/* Material Details Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Card>
