@@ -153,24 +153,46 @@ export default function Home() {
               </div>
               
               {/* Large Action Buttons - Right Side */}
-              <div className="flex flex-col gap-6 justify-center items-center lg:items-end">
+              <div className="flex flex-col gap-8 justify-center items-center lg:items-end">
+                {/* Upload Button */}
                 <Button
                   onClick={() => handleAuthenticatedAction("/upload")}
-                  className="group bg-white text-green-600 hover:bg-green-50 px-12 py-8 text-2xl font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 border-4 border-white/20 w-full max-w-md"
+                  className="group relative overflow-hidden bg-white text-green-600 hover:bg-green-50 px-8 py-6 text-xl font-bold rounded-3xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 border-4 border-white/30 w-full max-w-sm"
                 >
-                  <Plus className="w-10 h-10 mr-4 group-hover:rotate-90 transition-transform duration-300" />
-                  자재 등록하기
-                  <ArrowRight className="w-8 h-8 ml-4 group-hover:translate-x-2 transition-transform duration-300" />
+                  {/* Background gradient on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-green-50 to-emerald-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  
+                  <div className="relative flex items-center justify-center">
+                    <div className="flex items-center justify-center w-16 h-16 bg-green-100 rounded-2xl mr-4 group-hover:bg-green-200 transition-colors duration-300">
+                      <Plus className="w-8 h-8 text-green-600 group-hover:rotate-90 transition-transform duration-300" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-2xl font-black">자재 등록</div>
+                      <div className="text-sm text-green-500 font-medium">남은 자재를 공유하세요</div>
+                    </div>
+                    <ArrowRight className="w-6 h-6 ml-3 group-hover:translate-x-1 transition-transform duration-300" />
+                  </div>
                 </Button>
                 
+                {/* Search Button */}
                 <Button
                   onClick={() => handleAuthenticatedAction("/search")}
                   variant="outline"
-                  className="group bg-transparent text-white border-4 border-white/40 hover:bg-white/15 px-12 py-8 text-2xl font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 w-full max-w-md"
+                  className="group relative overflow-hidden bg-transparent text-white border-4 border-white/50 hover:bg-white/10 px-8 py-6 text-xl font-bold rounded-3xl shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 w-full max-w-sm"
                 >
-                  <Search className="w-10 h-10 mr-4 group-hover:scale-125 transition-transform duration-300" />
-                  자재 찾기
-                  <ArrowRight className="w-8 h-8 ml-4 group-hover:translate-x-2 transition-transform duration-300" />
+                  {/* Background gradient on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/5 to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  
+                  <div className="relative flex items-center justify-center">
+                    <div className="flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mr-4 group-hover:bg-white/30 transition-colors duration-300">
+                      <Search className="w-8 h-8 text-white group-hover:scale-110 transition-transform duration-300" />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="text-2xl font-black text-white">자재 찾기</div>
+                      <div className="text-sm text-green-100 font-medium">필요한 자재를 검색하세요</div>
+                    </div>
+                    <ArrowRight className="w-6 h-6 ml-3 group-hover:translate-x-1 transition-transform duration-300" />
+                  </div>
                 </Button>
               </div>
 
