@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Search,
+  User,
   LogOut,
   Settings
 } from "lucide-react";
@@ -158,6 +159,12 @@ export default function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-page" className="flex items-center space-x-2 w-full">
+                      <User className="w-4 h-4" />
+                      <span>마이페이지</span>
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/settings" className="flex items-center space-x-2 w-full">
                       <Settings className="w-4 h-4" />
