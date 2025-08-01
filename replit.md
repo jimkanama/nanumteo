@@ -7,6 +7,7 @@
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Language: All explanations and responses should be in Korean, regardless of the language used in user commands.
 
 ## System Architecture
 
