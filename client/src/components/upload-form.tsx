@@ -158,12 +158,21 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     queryKey: ["/api/materials", editMaterialId],
     queryFn: async () => {
       console.log("Fetching material for edit:", editMaterialId);
-      const result = await apiRequest("GET", `/api/materials/${editMaterialId}`);
+      const response = await fetch(`/api/materials/${editMaterialId}`, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch material: ${response.status}`);
+      }
+      const result = await response.json();
       console.log("Edit material fetched:", result);
       return result;
     },
     enabled: !!editMaterialId,
-    retry: false,
+    retry: 1,
   });
 
   // Show loading state for edit mode
@@ -183,23 +192,23 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
   // Initialize form with edit data
   useEffect(() => {
-    if (editMaterial && !editLoading) {
+    if (editMaterial && Object.keys(editMaterial).length > 0 && !editLoading) {
       console.log("Loading edit material data:", editMaterial); // Debug log
       
-      const customCat = !["토목자재", "건축자재", "인테리어자재", "조경자재"].includes(editMaterial.category);
+      const customCat = !["토목자재", "건축자재", "인테리어자재", "조경자재"].includes(editMaterial.category || "");
       
       const formData = {
         title: editMaterial.title || "",
         materialName: editMaterial.materialName || editMaterial.title || "",
         description: editMaterial.description || "",
-        category: customCat ? "기타" : editMaterial.category,
+        category: customCat ? "기타" : (editMaterial.category || ""),
         customCategory: customCat ? editMaterial.category : "",
-        condition: editMaterial.condition,
+        condition: editMaterial.condition || "new",
         specifications: editMaterial.specifications || "",
         quantity: parseInt(editMaterial.quantity?.toString()) || 1,
         estimatedWeight: parseFloat(editMaterial.estimatedWeight?.toString()) || parseFloat(editMaterial.weight?.toString()) || 0,
-        weight: parseFloat(editMaterial.weight) || 0, // Keep for backward compatibility
-        volume: parseFloat(editMaterial.volume) || 0, // Keep for backward compatibility
+        weight: parseFloat(editMaterial.weight?.toString()) || 0,
+        volume: parseFloat(editMaterial.volume?.toString()) || 0,
         location: editMaterial.location || { lat: 37.5665, lng: 126.9780, address: "" },
         images: editMaterial.images || [],
       };
@@ -208,14 +217,19 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       
       form.reset(formData);
       
-      setSelectedCategory(customCat ? "기타" : editMaterial.category);
-      setSelectedCondition(editMaterial.condition);
+      setSelectedCategory(customCat ? "기타" : (editMaterial.category || ""));
+      setSelectedCondition(editMaterial.condition || "new");
       setUploadedImages(editMaterial.images || []);
       
       // Calculate carbon preview
       const weightForCalculation = parseFloat(editMaterial.estimatedWeight?.toString()) || parseFloat(editMaterial.weight?.toString()) || 0;
-      const preview = calculateCarbonSavings(editMaterial.category, weightForCalculation, editMaterial.condition);
-      setCarbonPreview(preview);
+      const categoryForCalculation = editMaterial.category || "";
+      const conditionForCalculation = editMaterial.condition || "new";
+      
+      if (categoryForCalculation && weightForCalculation > 0) {
+        const preview = calculateCarbonSavings(categoryForCalculation, weightForCalculation, conditionForCalculation);
+        setCarbonPreview(preview);
+      }
       
       toast({
         title: "자료 로딩 완료",
@@ -505,7 +519,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
               <div>
                 <Label htmlFor="category">자재 종류 *</Label>
-                <Select onValueChange={(value) => {
+                <Select value={selectedCategory} onValueChange={(value) => {
                   form.setValue("category", value);
                   setSelectedCategory(value);
                   updateCarbonPreview();
