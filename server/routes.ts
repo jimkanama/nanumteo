@@ -1052,6 +1052,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User statistics for admin dashboard
+  app.get("/api/admin/user-stats", requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const materials = await storage.getAllMaterials();
+      const requests = await storage.getAllMaterialRequests();
+      
+      const userStats: { [userId: string]: any } = {};
+      
+      // Calculate statistics for each user
+      for (const user of users) {
+        const userMaterials = materials.filter(m => m.userId === user.id);
+        const userRequests = requests.filter((r: any) => r.requesterId === user.id);
+        const completedRequests = requests.filter((r: any) => r.requesterId === user.id && r.status === 'approved');
+        
+        userStats[user.id] = {
+          materialCount: userMaterials.length,
+          requestCount: userRequests.length,
+          completedRequests: completedRequests.length,
+          recentMaterials: userMaterials
+            .sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime())
+            .slice(0, 5)
+        };
+      }
+      
+      res.json(userStats);
+    } catch (error: any) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user statistics" });
+    }
+  });
+
   app.post("/api/admin/users/:userId/:action", requireAdmin, async (req, res) => {
     try {
       const { userId, action } = req.params;

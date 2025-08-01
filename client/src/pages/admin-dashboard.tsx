@@ -82,6 +82,11 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/shop-items"],
   });
 
+  // User statistics query
+  const { data: userStats } = useQuery({
+    queryKey: ["/api/admin/user-stats"],
+  });
+
   // Mutations
   const createShopItemMutation = useMutation({
     mutationFn: async (data: ShopItemFormData) => {
@@ -316,50 +321,45 @@ export default function AdminDashboard() {
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">사용자명</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">이메일</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">유형</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">레벨</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">포인트</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">가입일</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">작업</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">닉네임</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">이메일</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">전화번호</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">주소</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">등록수</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">요청수</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">포인트</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">탄소절감량</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">레벨</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">가입일</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">상세보기</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                       {users?.map((user: User) => (
-                        <tr key={user.id}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{user.name}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getUserTypeLabel(user.userType)}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">{getUserLevelBadge(user.level)}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.carbonPoints?.toLocaleString() || 0}P</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <tr key={user.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{user.nickname}</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{user.email}</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{user.phone}</td>
+                          <td className="px-4 py-4 text-sm text-gray-500 max-w-xs truncate" title={user.address}>
+                            {user.address?.substring(0, 20)}{user.address?.length > 20 ? '...' : ''}
+                          </td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{userStats?.[user.id]?.materialCount || 0}개</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{userStats?.[user.id]?.requestCount || 0}개</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{user.carbonPoints?.toLocaleString() || 0}P</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">{parseFloat(user.totalCarbonSaved || '0').toLocaleString()}kg</td>
+                          <td className="px-4 py-4 whitespace-nowrap">{getUserLevelBadge(user.level)}</td>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {user.createdAt ? new Date(user.createdAt).toLocaleDateString('ko-KR') : '-'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setSelectedUser(user)}
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => updateUserStatusMutation.mutate({ 
-                                  userId: user.id, 
-                                  action: user.isEmailVerified ? 'deactivate' : 'activate' 
-                                })}
-                              >
-                                {user.isEmailVerified ? (
-                                  <UserX className="h-4 w-4 text-red-600" />
-                                ) : (
-                                  <UserCheck className="h-4 w-4 text-green-600" />
-                                )}
-                              </Button>
-                            </div>
+                          <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedUser(user)}
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              상세보기
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -579,6 +579,168 @@ export default function AdminDashboard() {
                 </DialogFooter>
               </form>
             </Form>
+          </DialogContent>
+        </Dialog>
+
+        {/* User Detail Dialog */}
+        <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>회원 상세 정보</DialogTitle>
+            </DialogHeader>
+            {selectedUser && (
+              <div className="space-y-6">
+                {/* Basic Information */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">기본 정보</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">이름:</span>
+                        <span>{selectedUser.name}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">닉네임:</span>
+                        <span>{selectedUser.nickname}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">이메일:</span>
+                        <span>{selectedUser.email}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">전화번호:</span>
+                        <span>{selectedUser.phone}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">사용자 유형:</span>
+                        <Badge variant={selectedUser.userType === 'admin' ? 'destructive' : 'default'}>
+                          {getUserTypeLabel(selectedUser.userType)}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">가입일:</span>
+                        <span>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString('ko-KR') : '-'}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">위치 정보</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">주소:</span>
+                        <span className="text-right max-w-xs">{selectedUser.address || '-'}</span>
+                      </div>
+                      {selectedUser.location && (
+                        <>
+                          <div className="flex justify-between">
+                            <span className="font-medium text-gray-600">위도:</span>
+                            <span>{selectedUser.location.lat}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="font-medium text-gray-600">경도:</span>
+                            <span>{selectedUser.location.lng}</span>
+                          </div>
+                        </>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Activity Statistics */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">활동 통계</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">등록한 자재:</span>
+                        <span className="font-bold text-blue-600">{userStats?.[selectedUser.id]?.materialCount || 0}개</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">나눔 요청:</span>
+                        <span className="font-bold text-green-600">{userStats?.[selectedUser.id]?.requestCount || 0}개</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">완료된 나눔:</span>
+                        <span className="font-bold text-purple-600">{userStats?.[selectedUser.id]?.completedRequests || 0}개</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">포인트 & 레벨</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">현재 포인트:</span>
+                        <span className="font-bold text-orange-600">{selectedUser.carbonPoints?.toLocaleString() || 0}P</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">레벨:</span>
+                        {getUserLevelBadge(selectedUser.level)}
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">총 탄소 절감:</span>
+                        <span className="font-bold text-emerald-600">{parseFloat(selectedUser.totalCarbonSaved || '0').toLocaleString()}kg</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">계정 상태</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">이메일 인증:</span>
+                        <Badge variant={selectedUser.isEmailVerified ? 'default' : 'destructive'}>
+                          {selectedUser.isEmailVerified ? '인증됨' : '미인증'}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">계정 상태:</span>
+                        <Badge variant={selectedUser.isEmailVerified ? 'default' : 'secondary'}>
+                          {selectedUser.isEmailVerified ? '활성' : '비활성'}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="font-medium text-gray-600">최근 업데이트:</span>
+                        <span>{selectedUser.updatedAt ? new Date(selectedUser.updatedAt).toLocaleDateString('ko-KR') : '-'}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Recent Activities */}
+                {userStats?.[selectedUser.id]?.recentMaterials && userStats[selectedUser.id].recentMaterials.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">최근 등록한 자재</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        {userStats[selectedUser.id].recentMaterials.slice(0, 5).map((material: any) => (
+                          <div key={material.id} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <span className="font-medium">{material.name}</span>
+                            <div className="text-sm text-gray-500">
+                              <span className="mr-2">{material.category}</span>
+                              <span>{new Date(material.createdAt).toLocaleDateString('ko-KR')}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       </main>

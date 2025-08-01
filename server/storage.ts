@@ -608,6 +608,14 @@ export class DatabaseStorage implements IStorage {
       .where(eq(materialRequests.materialId, materialId))
       .orderBy(desc(materialRequests.createdAt));
   }
+
+  // Get all material requests for admin
+  async getAllMaterialRequests(): Promise<MaterialRequest[]> {
+    return db
+      .select()
+      .from(materialRequests)
+      .orderBy(desc(materialRequests.createdAt));
+  }
 }
 
 // Transport cost calculation utility
