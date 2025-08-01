@@ -248,6 +248,12 @@ function MapComponent({
         [material.id]: { distance: routeData.distance, cost }
       }));
 
+      // Update button text in popup
+      const transportBtn = document.getElementById(`transport-btn-${material.id}`);
+      if (transportBtn) {
+        transportBtn.textContent = `${routeData.distance.toFixed(1)}km / ${cost.toLocaleString()}원`;
+      }
+
       // Draw route line on map
       if (routeData.geometry && window.L && mapInstanceRef.current) {
         // Remove existing route line for this material
@@ -603,6 +609,7 @@ function MapComponent({
                     style="background: #16a34a; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;"
                     onmouseover="this.style.background='#15803d'"
                     onmouseout="this.style.background='#16a34a'"
+                    id="transport-btn-${material.id}"
                   >
                     ${transportCosts[material.id] ? `${transportCosts[material.id].distance.toFixed(1)}km / ${transportCosts[material.id].cost.toLocaleString()}원` : '운반비 계산'}
                   </button>
