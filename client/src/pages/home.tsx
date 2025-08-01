@@ -150,105 +150,28 @@ export default function Home() {
                 <p className="text-xl mb-8 text-green-100">
                   버려지는 자재를 필요한 곳에, 더 나은 건설 환경을 만드는 나눔 플랫폼
                 </p>
-                
-                {/* Action Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button
-                    onClick={() => handleAuthenticatedAction("/upload")}
-                    className="group bg-white text-green-600 hover:bg-green-50 px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
-                  >
-                    <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-200" />
-                    자재 등록하기
-                    <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform duration-200" />
-                  </Button>
-                  
-                  <Button
-                    onClick={() => handleAuthenticatedAction("/search")}
-                    variant="outline"
-                    className="group bg-transparent text-white border-2 border-white/30 hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
-                  >
-                    <Search className="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-200" />
-                    자재 찾기
-                    <ArrowRight className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform duration-200" />
-                  </Button>
-                </div>
               </div>
               
-              {/* Decorative Element - Floating 3D Icons */}
-              <div className="relative lg:block hidden">
-                <div className="relative w-full h-96 overflow-hidden">
-                  {/* 3D H-Beam Icon - Floating Animation */}
-                  <div className="absolute animate-float-1 w-16 h-16 top-12 right-16 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      <div className="absolute inset-0 bg-gradient-to-br from-amber-300 to-amber-500 rounded-lg shadow-xl transform rotate-12"></div>
-                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-amber-400 to-amber-600 rounded-lg shadow-xl transform rotate-6"></div>
-                      <div className="absolute top-2 left-2 w-full h-full bg-gradient-to-br from-amber-500 to-amber-700 rounded-lg shadow-2xl"></div>
-                      {/* H-beam detail */}
-                      <div className="absolute top-6 left-6 w-4 h-4 bg-amber-200 rounded-sm shadow-sm"></div>
-                    </div>
-                  </div>
-                  
-                  {/* 3D Brick Stack Icon - Floating Animation */}
-                  <div className="absolute animate-float-2 w-16 h-16 top-32 right-32 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      {/* Brick layers */}
-                      <div className="absolute bottom-0 left-1 w-14 h-4 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-xl"></div>
-                      <div className="absolute bottom-3 left-2 w-14 h-4 bg-gradient-to-r from-blue-500 to-blue-700 rounded-sm shadow-xl"></div>
-                      <div className="absolute bottom-6 left-1 w-14 h-4 bg-gradient-to-r from-blue-300 to-blue-500 rounded-sm shadow-xl"></div>
-                      <div className="absolute bottom-9 left-2 w-14 h-4 bg-gradient-to-r from-blue-400 to-blue-600 rounded-sm shadow-xl"></div>
-                      {/* Mortar lines */}
-                      <div className="absolute bottom-2 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
-                      <div className="absolute bottom-5 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
-                      <div className="absolute bottom-8 left-1 w-14 h-0.5 bg-blue-100 opacity-60"></div>
-                    </div>
-                  </div>
-                  
-                  {/* 3D Floor Tile Icon - Floating Animation */}
-                  <div className="absolute animate-float-3 w-16 h-16 bottom-20 right-8 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      {/* Tile grid */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-green-300 to-green-500 rounded-lg shadow-xl transform rotate-6"></div>
-                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-2xl"></div>
-                      {/* Grid lines */}
-                      <div className="absolute top-3 left-3 w-10 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-6 left-3 w-10 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-9 left-3 w-10 h-0.5 bg-green-200"></div>
-                      <div className="absolute top-3 left-3 w-0.5 h-10 bg-green-200"></div>
-                      <div className="absolute top-3 left-6 w-0.5 h-10 bg-green-200"></div>
-                      <div className="absolute top-3 left-9 w-0.5 h-10 bg-green-200"></div>
-                    </div>
-                  </div>
-                  
-                  {/* 3D Tree/Landscape Icon - Floating Animation */}
-                  <div className="absolute animate-float-4 w-16 h-16 top-48 right-48 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      {/* Tree trunk */}
-                      <div className="absolute bottom-0 left-6 w-4 h-8 bg-gradient-to-b from-amber-600 to-amber-800 rounded-sm shadow-xl"></div>
-                      {/* Tree crown layers */}
-                      <div className="absolute bottom-6 left-4 w-8 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full shadow-xl"></div>
-                      <div className="absolute bottom-7 left-3 w-10 h-7 bg-gradient-to-br from-purple-300 to-purple-500 rounded-full shadow-xl"></div>
-                      <div className="absolute bottom-8 left-4 w-8 h-6 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full shadow-xl"></div>
-                    </div>
-                  </div>
-                  
-                  {/* Additional floating icons for more visual interest */}
-                  <div className="absolute animate-float-5 w-12 h-12 top-8 right-64 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      {/* 3D Gear/Tool Icon */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-slate-300 to-slate-500 rounded-full shadow-xl"></div>
-                      <div className="absolute top-1 left-1 w-full h-full bg-gradient-to-br from-slate-400 to-slate-600 rounded-full shadow-2xl"></div>
-                      <div className="absolute top-4 left-4 w-4 h-4 bg-slate-200 rounded-full shadow-sm"></div>
-                    </div>
-                  </div>
-                  
-                  <div className="absolute animate-float-6 w-12 h-12 bottom-32 right-56 transform hover:scale-125 transition-transform duration-300">
-                    <div className="relative w-full h-full">
-                      {/* 3D Cube Icon */}
-                      <div className="absolute inset-1 bg-gradient-to-br from-orange-300 to-orange-500 rounded shadow-xl transform rotate-45"></div>
-                      <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-orange-400 to-orange-600 rounded shadow-2xl transform rotate-45"></div>
-                    </div>
-                  </div>
-                </div>
+              {/* Large Action Buttons - Right Side */}
+              <div className="flex flex-col gap-6 justify-center items-center lg:items-end">
+                <Button
+                  onClick={() => handleAuthenticatedAction("/upload")}
+                  className="group bg-white text-green-600 hover:bg-green-50 px-12 py-8 text-2xl font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 border-4 border-white/20 w-full max-w-md"
+                >
+                  <Plus className="w-10 h-10 mr-4 group-hover:rotate-90 transition-transform duration-300" />
+                  자재 등록하기
+                  <ArrowRight className="w-8 h-8 ml-4 group-hover:translate-x-2 transition-transform duration-300" />
+                </Button>
+                
+                <Button
+                  onClick={() => handleAuthenticatedAction("/search")}
+                  variant="outline"
+                  className="group bg-transparent text-white border-4 border-white/40 hover:bg-white/15 px-12 py-8 text-2xl font-bold rounded-2xl shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 w-full max-w-md"
+                >
+                  <Search className="w-10 h-10 mr-4 group-hover:scale-125 transition-transform duration-300" />
+                  자재 찾기
+                  <ArrowRight className="w-8 h-8 ml-4 group-hover:translate-x-2 transition-transform duration-300" />
+                </Button>
               </div>
 
             </div>
