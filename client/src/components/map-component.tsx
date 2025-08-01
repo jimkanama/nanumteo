@@ -778,34 +778,7 @@ function MapComponent({
           style={{ minHeight: '400px' }}
         />
         
-        {/* Map Legend */}
-        <Card className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm">
-          <CardContent className="p-3">
-            <h4 className="font-medium text-sm mb-2">자재 유형</h4>
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px]">🏗️</div>
-                <span>토목자재</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center text-white text-[10px]">🧱</div>
-                <span>건축자재</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center text-white text-[10px]">🎨</div>
-                <span>인테리어자재</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-[10px]">🌿</div>
-                <span>조경자재</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-purple-600 rounded-full flex items-center justify-center text-white text-[10px]">📦</div>
-                <span>기타</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
 
       {/* Material Request Modal */}
