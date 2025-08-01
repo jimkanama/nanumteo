@@ -52,6 +52,18 @@ const SORT_OPTIONS = [
   { value: "quantity", label: "수량순" },
 ];
 
+// Category color mapping function
+const getCategoryColor = (category: string) => {
+  switch (category) {
+    case "토목자재": return "bg-amber-400";
+    case "건축자재": return "bg-blue-400";
+    case "인테리어자재": return "bg-green-400";
+    case "조경자재": return "bg-purple-400";
+    case "기타": return "bg-slate-400";
+    default: return "bg-slate-300";
+  }
+};
+
 export default function SearchFilters({ onFiltersChange, initialFilters = {}, isVisible = true }: SearchFiltersProps) {
   const [filters, setFilters] = useState({
     category: initialFilters.category || "",
@@ -116,12 +128,36 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Category Filter */}
-        <div className="space-y-2">
+        {/* Category Filter with Visual Icons */}
+        <div className="space-y-3">
           <Label className="flex items-center gap-2">
             <Tag className="w-4 h-4" />
-            카테고리
+            자재 유형
           </Label>
+          
+          {/* Visual Category Grid */}
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            {MATERIAL_CATEGORIES.map((category) => (
+              <div
+                key={category.value}
+                onClick={() => handleFilterChange("category", 
+                  filters.category === category.value ? "" : category.value
+                )}
+                className={`p-3 rounded-lg border cursor-pointer transition-all hover:shadow-sm ${
+                  filters.category === category.value
+                    ? 'border-blue-500 bg-blue-50 text-blue-700'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <div className={`w-3 h-3 rounded-full ${getCategoryColor(category.value)}`}></div>
+                  <span className="text-sm font-medium">{category.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* Traditional Select as backup */}
           <Select value={filters.category} onValueChange={(value) => handleFilterChange("category", value)}>
             <SelectTrigger>
               <SelectValue placeholder="모든 카테고리" />
@@ -176,7 +212,10 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
           {filters.location && (
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-slate-600">검색 반경</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-sm text-slate-600">검색 반경</span>
+                  <span className="text-xs text-slate-500">*현재위치기준</span>
+                </div>
                 <Badge variant="outline">{filters.radius[0]}km</Badge>
               </div>
               <Slider
