@@ -738,9 +738,15 @@ function MapComponent({
             title: selectedMaterial.title || selectedMaterial.name || "",
             category: selectedMaterial.category,
             volume: selectedMaterial.volume || selectedMaterial.quantity?.toString() || "1",
-            location: selectedMaterial.location || { address: "", lat: 0, lng: 0 },
+            location: selectedMaterial.location 
+              ? { address: selectedMaterial.location.address || "", lat: selectedMaterial.location.lat, lng: selectedMaterial.location.lng }
+              : { address: "", lat: 0, lng: 0 },
             userId: selectedMaterial.userId || "",
-            condition: selectedMaterial.condition || "양호"
+            condition: selectedMaterial.condition || "양호",
+            description: selectedMaterial.description || undefined,
+            specifications: selectedMaterial.notes || undefined,
+            imageUrl: selectedMaterial.images?.[0] || undefined,
+            contactInfo: selectedMaterial.userName || undefined
           }}
         />
       )}

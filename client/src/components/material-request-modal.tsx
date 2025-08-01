@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Truck, MapPin, Clock, Phone } from "lucide-react";
+import { Truck, MapPin, Clock, Phone, Package, User, Eye, Info } from "lucide-react";
 
 const requestSchema = z.object({
   message: z.string().optional(),
@@ -40,6 +40,10 @@ interface MaterialRequestModalProps {
     location: { address: string; lat: number; lng: number };
     userId: string;
     condition: string;
+    description?: string;
+    specifications?: string;
+    imageUrl?: string;
+    contactInfo?: string;
   };
 }
 
@@ -48,6 +52,7 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [estimatedCost, setEstimatedCost] = useState<number | null>(null);
+  const [showMaterialDetails, setShowMaterialDetails] = useState(false);
 
   const form = useForm<RequestFormData>({
     resolver: zodResolver(requestSchema),
@@ -185,18 +190,86 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Material Info */}
+          {/* Material Info with Thumbnail */}
           <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-            <h3 className="font-semibold text-lg mb-2">{material.title}</h3>
-            <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
-              <div>카테고리: {material.category}</div>
-              <div>상태: {material.condition}</div>
-              <div>보유 수량: {material.volume}개</div>
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3 h-3" />
-                {material.location.address}
+            <div className="flex gap-4">
+              {/* Thumbnail Image */}
+              <div className="flex-shrink-0">
+                {material.imageUrl ? (
+                  <img 
+                    src={material.imageUrl} 
+                    alt={material.title}
+                    className="w-20 h-20 object-cover rounded-lg border"
+                  />
+                ) : (
+                  <div className="w-20 h-20 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
+                    <Package className="w-8 h-8 text-gray-400" />
+                  </div>
+                )}
+              </div>
+
+              {/* Material Info */}
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-semibold text-lg">{material.title}</h3>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowMaterialDetails(!showMaterialDetails)}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    <Eye className="w-4 h-4 mr-1" />
+                    상세 정보
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
+                  <div className="flex items-center gap-1">
+                    <Info className="w-3 h-3" />
+                    카테고리: {material.category}
+                  </div>
+                  <div>상태: {material.condition}</div>
+                  <div className="flex items-center gap-1">
+                    <Package className="w-3 h-3" />
+                    보유 수량: {material.volume}개
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3" />
+                    {material.location.address}
+                  </div>
+                </div>
               </div>
             </div>
+
+            {/* Detailed Material Information */}
+            {showMaterialDetails && (
+              <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                <div className="space-y-3">
+                  {material.description && (
+                    <div>
+                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">자재 설명</h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">{material.description}</p>
+                    </div>
+                  )}
+                  {material.specifications && (
+                    <div>
+                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">자재 규격</h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">{material.specifications}</p>
+                    </div>
+                  )}
+                  {material.contactInfo && (
+                    <div>
+                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">연락처</h4>
+                      <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
+                        <Phone className="w-3 h-3" />
+                        {material.contactInfo}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           <Form {...form}>
@@ -236,57 +309,115 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
                   <FormItem>
                     <FormLabel className="font-semibold">수령 방법</FormLabel>
                     <FormControl>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="self">직접 수령</SelectItem>
-                          <SelectItem value="delivery">배송 요청</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="grid grid-cols-2 gap-3">
+                        {/* 직접 수령 옵션 */}
+                        <div 
+                          className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                            field.value === "self" 
+                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20" 
+                              : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                          }`}
+                          onClick={() => field.onChange("self")}
+                        >
+                          <div className="flex items-center gap-3">
+                            <User className="w-5 h-5 text-blue-600" />
+                            <div>
+                              <h4 className="font-medium">직접 수령</h4>
+                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                                등록자 위치에서 직접 수령
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 화물 요청 옵션 */}
+                        <div 
+                          className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                            field.value === "delivery" 
+                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20" 
+                              : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
+                          }`}
+                          onClick={() => field.onChange("delivery")}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Truck className="w-5 h-5 text-green-600" />
+                            <div>
+                              <h4 className="font-medium">화물 요청</h4>
+                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                                배송 서비스 이용
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              {/* Delivery Location (only if delivery selected) */}
+              {/* Delivery Information (only if delivery selected) */}
               {transportOption === "delivery" && (
-                <FormField
-                  control={form.control}
-                  name="requesterLocation.address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold">배송지 주소</FormLabel>
-                      <FormControl>
-                        <div className="flex gap-2">
-                          <Input
-                            placeholder="배송받을 주소를 입력하세요"
-                            {...field}
-                            className="flex-1"
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={getCurrentLocation}
-                            className="shrink-0"
-                          >
-                            <MapPin className="w-4 h-4 mr-1" />
-                            현재위치
-                          </Button>
+                <div className="space-y-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700">
+                  <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
+                    <Truck className="w-5 h-5" />
+                    <h4 className="font-semibold">화물 배송 정보</h4>
+                  </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="requesterLocation.address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="font-semibold">배송지 주소</FormLabel>
+                        <FormControl>
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="배송받을 주소를 입력하세요"
+                              {...field}
+                              className="flex-1"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={getCurrentLocation}
+                              className="shrink-0"
+                            >
+                              <MapPin className="w-4 h-4 mr-1" />
+                              현재위치
+                            </Button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* 배송비 정보 */}
+                  <div className="bg-white dark:bg-gray-800 p-3 rounded border">
+                    <div className="text-sm space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600 dark:text-gray-400">배송 구간</span>
+                        <span className="font-medium">{material.location.address} → 배송지</span>
+                      </div>
+                      {estimatedCost ? (
+                        <div className="flex items-center justify-between">
+                          <span className="text-gray-600 dark:text-gray-400">예상 배송비</span>
+                          <span className="font-semibold text-green-600 dark:text-green-400">
+                            {estimatedCost.toLocaleString()}원
+                          </span>
                         </div>
-                      </FormControl>
-                      <FormMessage />
-                      {estimatedCost && (
-                        <div className="flex items-center gap-1 text-sm text-green-600 dark:text-green-400">
-                          <Truck className="w-4 h-4" />
-                          예상 배송비: {estimatedCost.toLocaleString()}원
+                      ) : (
+                        <div className="text-center text-gray-500 dark:text-gray-400 py-2">
+                          배송지 입력 후 배송비가 자동 계산됩니다
                         </div>
                       )}
-                    </FormItem>
-                  )}
-                />
+                      <div className="text-xs text-gray-500 dark:text-gray-400 pt-1 border-t">
+                        * 배송비는 거리와 자재 특성에 따라 결정됩니다
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
 
               {/* Contact Info */}
