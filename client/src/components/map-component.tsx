@@ -21,20 +21,27 @@ interface Location {
 
 interface Material {
   id: string;
-  name: string;
+  title: string;
   category: string;
-  quantity: number;
-  unit: string;
   condition: string;
+  weight: string;
+  volume: string;
   location?: Location;
-  address?: string;
-  carbonSavings: number;
-  createdAt?: string;
+  description?: string | null;
+  carbonSavings?: number;
+  createdAt?: Date | null;
   userId?: string;
   userName?: string;
-  images?: string[];
+  images?: string[] | null;
   notes?: string;
   customMaterialName?: string;
+  points?: number;
+  updatedAt?: Date | null;
+  aiAnalysis?: any;
+  // Legacy support for existing code
+  name?: string;
+  quantity?: number;
+  unit?: string;
 }
 
 interface MapComponentProps {
@@ -634,7 +641,7 @@ function MapComponent({
         setSelectedMaterial(material);
         setRequestForm(prev => ({ 
           ...prev, 
-          requestedQuantity: Math.min(1, material.quantity) 
+          requestedQuantity: Math.min(1, material.quantity || 100) 
         }));
         setRequestDialogOpen(true);
       } else if (!user) {
@@ -692,11 +699,11 @@ function MapComponent({
           >
             <SelectTrigger 
               id="radius-select"
-              className="w-32"
+              className="w-32 relative z-50"
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-[9999]">
               <SelectItem value="1">1km</SelectItem>
               <SelectItem value="3">3km</SelectItem>
               <SelectItem value="5">5km</SelectItem>
@@ -780,13 +787,13 @@ function MapComponent({
           {selectedMaterial && (
             <div className="space-y-4">
               <div className="p-3 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-sm">{selectedMaterial.name}</h4>
+                <h4 className="font-medium text-sm">{selectedMaterial.title || selectedMaterial.name}</h4>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="secondary">{selectedMaterial.category}</Badge>
                   <span className="text-sm text-gray-600">{selectedMaterial.condition}</span>
                 </div>
                 <p className="text-sm text-gray-600 mt-1">
-                  수량: {selectedMaterial.quantity}{selectedMaterial.unit}
+                  무게: {selectedMaterial.weight} / 부피: {selectedMaterial.volume}
                 </p>
               </div>
 
@@ -796,7 +803,7 @@ function MapComponent({
                   id="requested-quantity"
                   type="number"
                   min="1"
-                  max={selectedMaterial.quantity}
+                  max={selectedMaterial.quantity || 100}
                   value={requestForm.requestedQuantity}
                   onChange={(e) => setRequestForm(prev => ({
                     ...prev,

@@ -9,14 +9,14 @@ import SearchFilters from "@/components/search-filters";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Filter, MapPin, List } from "lucide-react";
-import type { Material } from "@shared/schema";
+import type { Material as DBMaterial } from "@shared/schema";
 
 export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFilters, setSearchFilters] = useState({
     category: "",
     location: "",
-    radius: [10],
+    radius: [5],
     condition: "",
     minQuantity: "",
     maxQuantity: "",
@@ -27,7 +27,7 @@ export default function SearchPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "map">("map");
 
-  const { data: allMaterials = [], isLoading } = useQuery<Material[]>({
+  const { data: allMaterials = [], isLoading } = useQuery<DBMaterial[]>({
     queryKey: ["/api/materials", searchQuery, searchFilters],
     queryFn: async () => {
       // Build query parameters
@@ -46,7 +46,7 @@ export default function SearchPage() {
       if (searchFilters.location) {
         params.append("location", searchFilters.location);
       }
-      if (searchFilters.radius && searchFilters.radius[0] !== 10) {
+      if (searchFilters.radius && searchFilters.radius[0] !== 5) {
         params.append("radius", searchFilters.radius[0].toString());
       }
       if (searchFilters.minQuantity) {
@@ -193,9 +193,9 @@ export default function SearchPage() {
               ) : (
                 <div className="h-[600px] rounded-lg overflow-hidden">
                   <MapComponent
-                    materials={materials}
-                    onMaterialRequest={handleMaterialRequest}
-                    showLegend={true}
+                    materials={materials as any}
+                    radius={searchFilters.radius[0]}
+                    onRadiusChange={(radius) => handleFiltersChange({ ...searchFilters, radius: [radius] })}
                   />
                 </div>
               )}
@@ -218,7 +218,7 @@ export default function SearchPage() {
                         setSearchFilters({
                           category: "",
                           location: "",
-                          radius: [10],
+                          radius: [5],
                           condition: "",
                           minQuantity: "",
                           maxQuantity: "",

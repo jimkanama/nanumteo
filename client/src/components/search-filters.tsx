@@ -57,7 +57,7 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
     category: initialFilters.category || "",
     condition: initialFilters.condition || "",
     location: initialFilters.location || "",
-    radius: initialFilters.radius || [10],
+    radius: initialFilters.radius || [5],
     minQuantity: initialFilters.minQuantity || "",
     maxQuantity: initialFilters.maxQuantity || "",
     dateRange: initialFilters.dateRange || "",
@@ -76,7 +76,7 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
       category: "",
       condition: "",
       location: "",
-      radius: [10],
+      radius: [5],
       minQuantity: "",
       maxQuantity: "",
       dateRange: "",
@@ -87,7 +87,7 @@ export default function SearchFilters({ onFiltersChange, initialFilters = {}, is
   };
 
   const hasActiveFilters = Object.entries(filters).some(([key, value]) => {
-    if (key === "radius") return value[0] !== 10;
+    if (key === "radius") return (value as number[])[0] !== 5;
     if (key === "sortBy") return value !== "latest";
     return value !== "";
   });
