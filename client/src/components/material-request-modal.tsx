@@ -84,17 +84,24 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
 
   const requestMutation = useMutation({
     mutationFn: async (data: RequestFormData) => {
-      return apiRequest("POST", "/api/material-requests", {
+      const payload: any = {
         materialId: material.id,
         providerId: material.userId,
-        requesterId: user?.id,
-        message: data.message,
-        requestedQuantity: data.requestedQuantity,
+        message: data.message || "",
+        requestedQuantity: data.requestedQuantity.toString(), // Convert to string
         contactInfo: data.contactInfo,
-        requesterLocation: data.requesterLocation,
-        transportOption: data.transportOption,
-        preferredPickupDate: data.preferredPickupDate,
-      });
+      };
+
+      // Only include optional fields if they exist
+      if (data.requesterLocation) {
+        payload.requesterLocation = data.requesterLocation;
+      }
+
+      if (data.preferredPickupDate) {
+        payload.preferredPickupDate = data.preferredPickupDate;
+      }
+
+      return apiRequest("POST", "/api/material-requests", payload);
     },
     onSuccess: () => {
       toast({
@@ -172,6 +179,17 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
       toast({
         title: "배송지 정보 필요",
         description: "배송 요청 시 배송지 정보가 필요합니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate requested quantity
+    const availableQuantity = parseFloat(material.volume);
+    if (data.requestedQuantity > availableQuantity) {
+      toast({
+        title: "수량 초과",
+        description: `요청 수량이 보유 수량을 초과합니다. (보유: ${availableQuantity}개)`,
         variant: "destructive",
       });
       return;

@@ -1129,6 +1129,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Material Request Routes - 나눔 요청 시스템
   app.post("/api/material-requests", requireAuth, async (req: any, res) => {
     try {
+      console.log("Material request payload:", req.body); // Debug log
+      
       const requestData = insertMaterialRequestSchema.parse({
         ...req.body,
         requesterId: req.session.userId,
