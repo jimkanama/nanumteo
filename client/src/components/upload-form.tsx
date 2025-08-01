@@ -32,8 +32,8 @@ const formSchema = insertMaterialSchema.extend({
   specifications: z.string().min(1, "규격을 입력해주세요"),
   quantity: z.coerce.number().min(1, "수량을 입력해주세요"),
   estimatedWeight: z.coerce.number().min(0.1, "예상무게를 입력해주세요"),
-  weight: z.coerce.number().min(1, "무게를 입력해주세요"),
-  volume: z.coerce.number().min(0.1, "부피를 입력해주세요"),
+  weight: z.coerce.number().optional(), // Make optional for backward compatibility
+  volume: z.coerce.number().optional(), // Make optional for backward compatibility
   images: z.array(z.string()).optional(),
   customCategory: z.string().optional(),
 }).omit({
@@ -73,10 +73,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       category: "",
       condition: "new",
       specifications: "",
-      quantity: 0,
-      estimatedWeight: 0,
-      weight: 0,
-      volume: 0,
+      quantity: 1,
+      estimatedWeight: 1,
+      weight: 1,
+      volume: 1,
       location: {
         lat: 37.5665,
         lng: 126.9780,
@@ -379,9 +379,12 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       return;
     }
 
+    // Use estimatedWeight for carbon calculation
+    const weightForCalculation = Number(data.estimatedWeight) || 1;
+    
     const { carbonSavings, points } = calculateCarbonSavings(
       data.category,
-      data.weight,
+      weightForCalculation,
       data.condition
     );
 
