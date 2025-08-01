@@ -108,6 +108,15 @@ Preferred communication style: Simple, everyday language.
 - ✅ Enhanced CSS styling for improved popup appearance and user experience
 - ✅ TypeScript type safety for global functions and Leaflet integration
 
+### Material Registration System Improvements (Completed 2025-08-01)
+- ✅ 품명(materialName) 필드 추가: 자재종류와 별도로 구체적인 품명 입력 가능
+- ✅ 자재상태 기본값을 "새 제품"으로 변경 및 가독성 있는 버튼 디자인
+- ✅ 폼 검증 오류 해결: weight/volume 필드를 문자열 타입으로 변경하여 400 에러 수정
+- ✅ 데이터베이스 스키마 동기화: materialName, estimatedWeight, weight, volume 필드 타입 조정
+- ✅ 탄소 계산 로직 업데이트: estimatedWeight 필드를 사용한 실시간 계산 시스템
+- ✅ 이미지 압축 기능 강화: 600px 최대 크기, 400KB 이하로 자동 압축하여 서버 저장 용량 최적화
+- ✅ 자재등록 완료 시 마이페이지 자재관리 탭으로 자동 이동 기능
+
 ### Integrated Dashboard System (Completed 2025-07-31)
 - ✅ Dashboard functionality integrated into My Page to eliminate duplicate information
 - ✅ Comprehensive 6-tab interface: Dashboard, Profile, Materials, Requests, Transports, Analytics

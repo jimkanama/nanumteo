@@ -69,6 +69,13 @@ export default function MyPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
+  // Get initial tab from URL query parameter
+  const getInitialTab = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get('tab');
+    return tab || 'dashboard';
+  };
+
   const { data: user, isLoading: userLoading } = useQuery<UserType>({
     queryKey: ["/api/user/me"],
   });
@@ -218,7 +225,7 @@ export default function MyPage() {
               <p className="text-slate-600">대시보드 및 계정 정보를 관리하세요</p>
             </div>
 
-            <Tabs defaultValue="dashboard" className="w-full">
+            <Tabs defaultValue={getInitialTab()} className="w-full">
               <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="dashboard">대시보드</TabsTrigger>
                 <TabsTrigger value="profile">프로필</TabsTrigger>

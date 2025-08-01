@@ -247,9 +247,9 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         setCarbonPreview({ carbonSavings: 0, points: 0 });
       }
       
-      // Navigate to my-page after successful operation
+      // Navigate to my-page materials tab after successful operation
       setTimeout(() => {
-        setLocation("/my-page");
+        setLocation("/my-page?tab=materials");
       }, 2000);
     },
     onError: (error: any) => {
