@@ -118,6 +118,83 @@ export default function SearchPage() {
           </div>
         </section>
 
+        {/* Material Type Quick Filter */}
+        <section className="bg-white border-b">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Filter className="w-4 h-4 text-slate-600" />
+                <span className="text-sm font-medium text-slate-700">자재 유형 선택</span>
+                {searchFilters.category && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleFiltersChange({ ...searchFilters, category: "" })}
+                    className="text-xs"
+                  >
+                    초기화
+                  </Button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={searchFilters.category === "" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "" })}
+                  className="text-xs"
+                >
+                  전체
+                </Button>
+                <Button
+                  variant={searchFilters.category === "토목자재" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "토목자재" })}
+                  className="text-xs"
+                >
+                  <div className="w-2 h-2 rounded-full bg-amber-400 mr-1"></div>
+                  토목자재
+                </Button>
+                <Button
+                  variant={searchFilters.category === "건축자재" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "건축자재" })}
+                  className="text-xs"
+                >
+                  <div className="w-2 h-2 rounded-full bg-blue-400 mr-1"></div>
+                  건축자재
+                </Button>
+                <Button
+                  variant={searchFilters.category === "인테리어자재" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "인테리어자재" })}
+                  className="text-xs"
+                >
+                  <div className="w-2 h-2 rounded-full bg-green-400 mr-1"></div>
+                  인테리어자재
+                </Button>
+                <Button
+                  variant={searchFilters.category === "조경자재" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "조경자재" })}
+                  className="text-xs"
+                >
+                  <div className="w-2 h-2 rounded-full bg-purple-400 mr-1"></div>
+                  조경자재
+                </Button>
+                <Button
+                  variant={searchFilters.category === "기타" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => handleFiltersChange({ ...searchFilters, category: "기타" })}
+                  className="text-xs"
+                >
+                  <div className="w-2 h-2 rounded-full bg-slate-400 mr-1"></div>
+                  기타
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Main Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col lg:flex-row gap-8">
