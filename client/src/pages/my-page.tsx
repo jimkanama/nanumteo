@@ -32,8 +32,7 @@ import {
   Package,
   Clock,
   Star,
-  Edit,
-  Save,
+
   Camera,
   HandHeart,
   CheckCircle,
@@ -65,13 +64,6 @@ interface GlobalStats {
 }
 
 export default function MyPage() {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
-    name: "",
-    nickname: "",
-    phone: "",
-    address: "",
-  });
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState<string | null>(null);
   const [, setLocation] = useLocation();
@@ -99,24 +91,7 @@ export default function MyPage() {
 
 
 
-  const updateProfileMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/user/profile", data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
-      setIsEditing(false);
-      toast({
-        title: "프로필 업데이트 완료",
-        description: "프로필 정보가 성공적으로 업데이트되었습니다.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "업데이트 실패",
-        description: "프로필 업데이트 중 오류가 발생했습니다.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   const updateRequestStatusMutation = useMutation({
     mutationFn: ({ requestId, status, notes }: { requestId: string; status: string; notes?: string }) =>
@@ -132,21 +107,7 @@ export default function MyPage() {
     },
   });
 
-  const handleEditToggle = () => {
-    if (!isEditing && user) {
-      setEditForm({
-        name: user.name || "",
-        nickname: user.nickname || "",
-        phone: user.phone || "",
-        address: user.address || "",
-      });
-    }
-    setIsEditing(!isEditing);
-  };
 
-  const handleSave = () => {
-    updateProfileMutation.mutate(editForm);
-  };
 
   const handleRequestAction = (requestId: string, status: 'approved' | 'rejected', notes?: string) => {
     updateRequestStatusMutation.mutate({ requestId, status, notes });
@@ -409,42 +370,20 @@ export default function MyPage() {
               <TabsContent value="profile">
                 <Card>
                   <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="flex items-center gap-2">
-                        <User className="w-5 h-5" />
-                        개인정보
-                      </CardTitle>
-                      <Button onClick={handleEditToggle} variant="outline">
-                        {isEditing ? <Save className="w-4 h-4 mr-2" /> : <Edit className="w-4 h-4 mr-2" />}
-                        {isEditing ? "저장" : "편집"}
-                      </Button>
-                    </div>
+                    <CardTitle className="flex items-center gap-2">
+                      <User className="w-5 h-5" />
+                      개인정보
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <Label htmlFor="name">이름</Label>
-                        {isEditing ? (
-                          <Input
-                            id="name"
-                            value={editForm.name}
-                            onChange={(e) => setEditForm({...editForm, name: e.target.value})}
-                          />
-                        ) : (
-                          <div className="p-2 text-slate-800">{user.name}</div>
-                        )}
+                        <div className="p-2 text-slate-800">{user.name}</div>
                       </div>
                       <div>
                         <Label htmlFor="nickname">닉네임</Label>
-                        {isEditing ? (
-                          <Input
-                            id="nickname"
-                            value={editForm.nickname}
-                            onChange={(e) => setEditForm({...editForm, nickname: e.target.value})}
-                          />
-                        ) : (
-                          <div className="p-2 text-slate-800">{user.nickname}</div>
-                        )}
+                        <div className="p-2 text-slate-800">{user.nickname}</div>
                       </div>
                       <div>
                         <Label>이메일</Label>
@@ -455,34 +394,18 @@ export default function MyPage() {
                       </div>
                       <div>
                         <Label htmlFor="phone">전화번호</Label>
-                        {isEditing ? (
-                          <Input
-                            id="phone"
-                            value={editForm.phone}
-                            onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
-                          />
-                        ) : (
-                          <div className="p-2 text-slate-800 flex items-center gap-2">
-                            <Phone className="w-4 h-4" />
-                            {user.phone}
-                          </div>
-                        )}
+                        <div className="p-2 text-slate-800 flex items-center gap-2">
+                          <Phone className="w-4 h-4" />
+                          {user.phone}
+                        </div>
                       </div>
                     </div>
                     <div>
                       <Label htmlFor="address">주소</Label>
-                      {isEditing ? (
-                        <Input
-                          id="address"
-                          value={editForm.address}
-                          onChange={(e) => setEditForm({...editForm, address: e.target.value})}
-                        />
-                      ) : (
-                        <div className="p-2 text-slate-800 flex items-center gap-2">
-                          <MapPin className="w-4 h-4" />
-                          {user.address}
-                        </div>
-                      )}
+                      <div className="p-2 text-slate-800 flex items-center gap-2">
+                        <MapPin className="w-4 h-4" />
+                        {user.address}
+                      </div>
                     </div>
                     <Separator />
                     <div className="flex items-center justify-between text-sm text-slate-600">
@@ -491,16 +414,7 @@ export default function MyPage() {
                         가입일: {formatDate(user.createdAt)}
                       </div>
                     </div>
-                    {isEditing && (
-                      <div className="flex gap-2">
-                        <Button onClick={handleSave} disabled={updateProfileMutation.isPending}>
-                          {updateProfileMutation.isPending ? "저장 중..." : "저장"}
-                        </Button>
-                        <Button variant="outline" onClick={() => setIsEditing(false)}>
-                          취소
-                        </Button>
-                      </div>
-                    )}
+
                   </CardContent>
                 </Card>
               </TabsContent>
