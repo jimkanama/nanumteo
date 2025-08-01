@@ -175,6 +175,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       
       const formData = {
         title: editMaterial.title || "",
+        materialName: editMaterial.materialName || editMaterial.title || "",
         description: editMaterial.description || "",
         category: customCat ? "기타" : editMaterial.category,
         customCategory: customCat ? editMaterial.category : "",
@@ -390,7 +391,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     const materialData = {
       ...data,
       category: finalCategory, // Use final category (either selected or custom)
-      title: `${finalCategory} 자재`, // Auto-generate title based on category
+      title: data.materialName ? `${data.materialName}` : `${finalCategory} 자재`, // Use materialName as title
+      materialName: data.materialName || "",
       images: uploadedImages,
       carbonSavings: carbonSavings.toString(), // Convert to string for database
       points,
@@ -506,6 +508,18 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                 )}
               </div>
               
+              <div>
+                <Label htmlFor="materialName">품명 *</Label>
+                <Input
+                  id="materialName"
+                  placeholder="자재명을 입력해주세요 (예: H빔, 각파이프, 내화벽돌, 타일 등)"
+                  {...form.register("materialName")}
+                />
+                {form.formState.errors.materialName && (
+                  <p className="text-sm text-red-500">{form.formState.errors.materialName.message}</p>
+                )}
+              </div>
+
               {/* Custom category input when "기타" is selected */}
               {selectedCategory === "기타" && (
                 <div>
