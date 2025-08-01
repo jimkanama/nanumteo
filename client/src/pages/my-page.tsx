@@ -242,199 +242,161 @@ export default function MyPage() {
 
               {/* Dashboard Tab */}
               <TabsContent value="dashboard" className="space-y-6">
-                {/* User Header Card */}
-                <Card>
-                  <CardContent className="p-8">
-                    <div className="flex items-start justify-between mb-6">
-                      <div className="flex items-center space-x-6">
-                        <div className="relative">
-                          <Avatar className="w-24 h-24">
-                            <AvatarFallback className="text-2xl">
-                              {user.name?.charAt(0) || user.nickname?.charAt(0) || "U"}
-                            </AvatarFallback>
-                          </Avatar>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-3 mb-2">
-                            <h1 className="text-3xl font-bold text-slate-800">
-                              {user.nickname || user.name}
-                            </h1>
-                            <Badge className={getLevelColor(user.level)}>
-                              {getLevelName(user.level)}
-                            </Badge>
-                          </div>
-                          <p className="text-slate-600 mb-4">{user.email}</p>
-                          <div className="grid grid-cols-4 gap-8">
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-green-600">
-                                {user.carbonPoints?.toLocaleString() || 0}
-                              </div>
-                              <div className="text-sm text-slate-600">포인트</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-blue-600">
-                                {parseFloat((user.totalCarbonSaved || 0).toString()).toLocaleString()}
-                              </div>
-                              <div className="text-sm text-slate-600">탄소절감(kg)</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-purple-600">
-                                {userMaterials.length}
-                              </div>
-                              <div className="text-sm text-slate-600">등록 자재</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-orange-600">
-                                {sentRequests.length + receivedRequests.length}
-                              </div>
-                              <div className="text-sm text-slate-600">나눔 요청</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                {/* Welcome Header */}
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                      <BarChart3 className="w-6 h-6 text-blue-600" />
+                      대시보드
+                    </h2>
+                    <p className="text-slate-600 mt-1">나눔 활동 현황과 실적을 한눈에 확인하세요</p>
+                  </div>
+                  <Badge className={`${getLevelColor(user.level)} text-lg px-4 py-2`}>
+                    {getLevelName(user.level)} 등급
+                  </Badge>
+                </div>
 
-                {/* Carbon Progress Bar */}
+                {/* Carbon Progress Bar - 레벨 정보 */}
                 <CarbonProgressBar 
                   currentPoints={user.carbonPoints || 0}
                   currentLevel={user.level || "bronze"}
-                  className="mb-8"
                   showDetails={true}
                   animate={true}
                 />
 
-                {/* Quick Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-lg">
-                        <Leaf className="w-6 h-6 text-green-600" />
+                {/* 주요 통계 카드 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold text-green-600">
+                            {user.carbonPoints?.toLocaleString() || 0}
+                          </div>
+                          <div className="text-sm text-slate-600 font-medium">현재 포인트</div>
+                        </div>
+                        <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                          <Award className="w-6 h-6 text-green-600" />
+                        </div>
                       </div>
-                      <div className="text-2xl font-bold text-slate-800 mb-2">
-                        {parseFloat((user.totalCarbonSaved || 0).toString()).toLocaleString()}
-                      </div>
-                      <div className="text-sm text-slate-600">총 탄소 절감량 (kg)</div>
                     </CardContent>
                   </Card>
 
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-blue-100 rounded-lg">
-                        <Package className="w-6 h-6 text-blue-600" />
+                  <Card className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold text-blue-600">
+                            {parseFloat((user.totalCarbonSaved || 0).toString()).toFixed(1)}
+                          </div>
+                          <div className="text-sm text-slate-600 font-medium">탄소 절감 (kg)</div>
+                        </div>
+                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <Leaf className="w-6 h-6 text-blue-600" />
+                        </div>
                       </div>
-                      <div className="text-2xl font-bold text-slate-800 mb-2">
-                        {userMaterials.length}
-                      </div>
-                      <div className="text-sm text-slate-600">등록한 자재</div>
                     </CardContent>
                   </Card>
 
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-purple-100 rounded-lg">
-                        <HandHeart className="w-6 h-6 text-purple-600" />
+                  <Card className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold text-purple-600">
+                            {userMaterials?.length || 0}
+                          </div>
+                          <div className="text-sm text-slate-600 font-medium">등록 자재</div>
+                        </div>
+                        <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                          <Package className="w-6 h-6 text-purple-600" />
+                        </div>
                       </div>
-                      <div className="text-2xl font-bold text-slate-800 mb-2">
-                        {receivedRequests.length}
-                      </div>
-                      <div className="text-sm text-slate-600">받은 나눔 요청</div>
                     </CardContent>
                   </Card>
 
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-orange-100 rounded-lg">
-                        <TrendingUp className="w-6 h-6 text-orange-600" />
+                  <Card className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold text-orange-600">
+                            {(sentRequests?.length || 0) + (receivedRequests?.length || 0)}
+                          </div>
+                          <div className="text-sm text-slate-600 font-medium">나눔 요청</div>
+                        </div>
+                        <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                          <HandHeart className="w-6 h-6 text-orange-600" />
+                        </div>
                       </div>
-                      <div className="text-2xl font-bold text-slate-800 mb-2">
-                        {sentRequests.length}
-                      </div>
-                      <div className="text-sm text-slate-600">요청한 자재</div>
                     </CardContent>
                   </Card>
                 </div>
 
-                {/* Recent Activities */}
+                {/* 최근 활동과 플랫폼 통계 */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Recent Materials */}
+                  {/* 최근 활동 */}
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Package className="w-5 h-5" />
-                        최근 등록 자재
+                        <Activity className="w-5 h-5" />
+                        최근 활동
                       </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      {userMaterials.length > 0 ? (
-                        <div className="space-y-4">
-                          {userMaterials.slice(0, 3).map((material) => (
-                            <div key={material.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                              <div>
-                                <h4 className="font-medium">{material.name}</h4>
-                                <p className="text-sm text-slate-600">{material.category}</p>
-                              </div>
-                              <Badge variant="outline">{material.quantity}개</Badge>
-                            </div>
-                          ))}
-                          {userMaterials.length > 3 && (
-                            <Button variant="outline" className="w-full">
-                              더 보기 ({userMaterials.length - 3}개)
-                            </Button>
-                          )}
+                    <CardContent className="space-y-4">
+                      {userMaterials?.slice(0, 3).map((material) => (
+                        <div key={material.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                          <div className="flex-1">
+                            <div className="font-medium text-slate-800">{material.title}</div>
+                            <div className="text-sm text-slate-600">{material.category}</div>
+                          </div>
+                          <div className="text-sm text-slate-500">
+                            {formatDate(material.createdAt || "")}
+                          </div>
                         </div>
-                      ) : (
+                      ))}
+                      {(!userMaterials || userMaterials.length === 0) && (
                         <div className="text-center py-8 text-slate-500">
-                          <Package className="w-12 h-12 mx-auto mb-4 text-slate-300" />
-                          <p>등록한 자재가 없습니다</p>
-                          <Button asChild className="mt-4">
-                            <a href="/upload">자재 등록하기</a>
-                          </Button>
+                          등록된 자재가 없습니다
                         </div>
                       )}
                     </CardContent>
                   </Card>
 
-                  {/* Recent Requests */}
+                  {/* 플랫폼 전체 통계 */}
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <HandHeart className="w-5 h-5" />
-                        최근 나눔 요청
+                        <Users className="w-5 h-5" />
+                        플랫폼 현황
                       </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      {(receivedRequests.length > 0 || sentRequests.length > 0) ? (
-                        <div className="space-y-4">
-                          {[...receivedRequests, ...sentRequests].slice(0, 3).map((request) => (
-                            <div key={request.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                              <div>
-                                <h4 className="font-medium">
-                                  {request.materialName || "자재 요청"}
-                                </h4>
-                                <p className="text-sm text-slate-600">
-                                  {formatDate(request.createdAt)}
-                                </p>
-                              </div>
-                              <Badge 
-                                variant={
-                                  request.status === 'pending' ? 'secondary' :
-                                  request.status === 'approved' ? 'default' : 
-                                  'destructive'
-                                }
-                              >
-                                {request.status === 'pending' ? '대기중' : 
-                                 request.status === 'approved' ? '승인됨' : '거절됨'}
-                              </Badge>
+                    <CardContent className="space-y-4">
+                      {globalStats && (
+                        <>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-600">전체 자재</span>
+                            <span className="font-semibold">{globalStats.totalMaterials}개</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-600">탄소 절감량</span>
+                            <span className="font-semibold text-green-600">
+                              {parseFloat(globalStats.carbonReduced).toLocaleString()}kg
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-600">총 포인트 적립</span>
+                            <span className="font-semibold text-blue-600">
+                              {globalStats.totalPoints?.toLocaleString() || 0}P
+                            </span>
+                          </div>
+                          <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                            <div className="text-sm text-green-700 font-medium">
+                              🌱 함께 만드는 지속가능한 미래
                             </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="text-center py-8 text-slate-500">
-                          <HandHeart className="w-12 h-12 mx-auto mb-4 text-slate-300" />
-                          <p>나눔 요청 내역이 없습니다</p>
-                        </div>
+                            <div className="text-xs text-green-600 mt-1">
+                              나눔터를 통해 환경보호에 기여하고 있습니다
+                            </div>
+                          </div>
+                        </>
                       )}
                     </CardContent>
                   </Card>
