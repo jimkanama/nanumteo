@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Heart, MapPin, Star, Gift, Edit, Trash2 } from "lucide-react";
+import { Heart, MapPin, Star, Gift, Edit, Trash2, Package, Weight, Ruler, Info } from "lucide-react";
 import type { Material } from "@shared/schema";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -46,6 +46,10 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
   const getConditionText = (condition: string) => {
     const texts: Record<string, string> = {
       "new": "새제품",
+      "like-new": "거의 새것",
+      "good": "양호",
+      "fair": "보통", 
+      "poor": "불량",
       "used": "사용감",
       "repair_needed": "재가공 필요",
     };
@@ -109,27 +113,64 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
       </div>
       
       <CardContent className="p-4">
-        <h4 className="font-semibold text-slate-800 mb-2">{material.title}</h4>
-        {material.description && (
-          <p className="text-sm text-slate-600 mb-3 line-clamp-2">{material.description}</p>
-        )}
-        
-        <div className="grid grid-cols-3 gap-3 text-sm mb-4">
-          <div className="text-center">
-            <div className="text-slate-500">규격</div>
-            <div className="font-medium">{material.weight}kg</div>
+        {/* 자재 기본 정보 */}
+        <div className="mb-3">
+          <h4 className="font-semibold text-slate-800 text-lg mb-1">
+            {material.materialName || material.title}
+          </h4>
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <Info className="w-3 h-3" />
+            <span>자재종류: {material.category}</span>
           </div>
-          <div className="text-center">
-            <div className="text-slate-500">수량</div>
-            <div className="font-medium">{material.volume}빠렛트</div>
+        </div>
+
+        {/* 상세 정보 그리드 */}
+        <div className="grid grid-cols-2 gap-3 text-sm mb-4">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Ruler className="w-3 h-3 text-slate-400" />
+              <span className="text-slate-600">규격:</span>
+              <span className="font-medium">{material.specifications || '규격 미상'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Package className="w-3 h-3 text-slate-400" />
+              <span className="text-slate-600">수량:</span>
+              <span className="font-medium">{material.quantity || material.volume || '1'}개</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Weight className="w-3 h-3 text-slate-400" />
+              <span className="text-slate-600">예상무게:</span>
+              <span className="font-medium">{material.estimatedWeight || material.weight || '미상'}kg</span>
+            </div>
           </div>
-          <div className="text-center">
-            <div className="text-slate-500">상태</div>
-            <div className={`font-medium ${getConditionColor(material.condition)}`}>
-              {getConditionText(material.condition)}
+          
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Star className="w-3 h-3 text-slate-400" />
+              <span className="text-slate-600">자재상태:</span>
+              <span className={`font-medium ${getConditionColor(material.condition)}`}>
+                {getConditionText(material.condition)}
+              </span>
+            </div>
+            <div className="flex items-start gap-2">
+              <MapPin className="w-3 h-3 text-slate-400 mt-0.5" />
+              <div>
+                <span className="text-slate-600">현장위치:</span>
+                <div className="font-medium text-xs text-slate-700 leading-tight">
+                  {material.location?.address || '위치 정보 없음'}
+                </div>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* 추가설명 */}
+        {material.description && (
+          <div className="mb-4 p-3 bg-slate-50 rounded-lg">
+            <div className="text-xs text-slate-600 mb-1">추가설명</div>
+            <p className="text-sm text-slate-700 line-clamp-2">{material.description}</p>
+          </div>
+        )}
         
         <div className="flex justify-between items-center mb-3">
           <div className="flex items-center text-sm text-slate-600">

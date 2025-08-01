@@ -98,10 +98,12 @@ export default function EditMaterial() {
 
   const [editForm, setEditForm] = useState({
     name: "",
+    materialName: "",
     category: "",
     customMaterial: "",
     condition: "",
     quantity: 1,
+    estimatedWeight: "",
     description: "",
     specifications: "",
     pickupLocation: "",
@@ -127,10 +129,12 @@ export default function EditMaterial() {
     if (material) {
       setEditForm({
         name: material.title || "",
+        materialName: material.materialName || material.title || "",
         category: material.category || "",
         customMaterial: material.customMaterial || "",
         condition: material.condition || "",
-        quantity: material.volume ? parseInt(material.volume) : 1,
+        quantity: material.quantity ? parseInt(material.quantity.toString()) : (material.volume ? parseInt(material.volume) : 1),
+        estimatedWeight: material.estimatedWeight || material.weight || "",
         description: material.description || "",
         specifications: material.specifications || "",
         pickupLocation: material.pickupLocation || "",
@@ -155,10 +159,13 @@ export default function EditMaterial() {
       
       // Add text fields
       formData.append('title', data.name);
+      formData.append('materialName', data.materialName || data.name);
       formData.append('category', data.category);
       formData.append('customMaterial', data.customMaterial || '');
       formData.append('condition', data.condition);
-      formData.append('volume', data.quantity.toString());
+      formData.append('quantity', data.quantity.toString());
+      formData.append('volume', data.quantity.toString()); // Keep for backward compatibility
+      formData.append('estimatedWeight', data.estimatedWeight || '');
       formData.append('description', data.description || '');
       formData.append('specifications', data.specifications || '');
       formData.append('pickupLocation', data.pickupLocation || '');
@@ -209,10 +216,10 @@ export default function EditMaterial() {
     e.preventDefault();
     
     // Validation
-    if (!editForm.name.trim()) {
+    if (!editForm.materialName.trim()) {
       toast({
         title: "입력 오류",
-        description: "자재명을 입력해주세요.",
+        description: "품명을 입력해주세요.",
         variant: "destructive",
       });
       return;
@@ -368,24 +375,13 @@ export default function EditMaterial() {
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="name">자재명 *</Label>
-                  <Input
-                    id="name"
-                    value={editForm.name}
-                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    placeholder="예: H빔, 철근, 시멘트 등"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="category">카테고리 *</Label>
+                  <Label htmlFor="category">자재종류 *</Label>
                   <Select
                     value={editForm.category}
                     onValueChange={(value) => setEditForm({ ...editForm, category: value })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="카테고리 선택" />
+                      <SelectValue placeholder="자재종류 선택" />
                     </SelectTrigger>
                     <SelectContent>
                       {MATERIAL_CATEGORIES.map((category) => (
@@ -395,6 +391,17 @@ export default function EditMaterial() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="materialName">품명 *</Label>
+                  <Input
+                    id="materialName"
+                    value={editForm.materialName}
+                    onChange={(e) => setEditForm({ ...editForm, materialName: e.target.value })}
+                    placeholder="예: H빔, 철근, 시멘트 등"
+                    required
+                  />
                 </div>
 
                 {editForm.category === "기타" && (
@@ -438,6 +445,16 @@ export default function EditMaterial() {
                     value={editForm.quantity}
                     onChange={(e) => setEditForm({ ...editForm, quantity: parseInt(e.target.value) || 1 })}
                     required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="estimatedWeight">예상무게 (kg)</Label>
+                  <Input
+                    id="estimatedWeight"
+                    value={editForm.estimatedWeight}
+                    onChange={(e) => setEditForm({ ...editForm, estimatedWeight: e.target.value })}
+                    placeholder="예: 150"
                   />
                 </div>
               </div>
