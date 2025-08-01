@@ -20,6 +20,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   };
 
+  // Admin authentication middleware
+  const requireAdmin = async (req: any, res: any, next: any) => {
+    if (!req.session?.userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    try {
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+      
+      if (user.userType !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      req.user = user; // Add user to request for convenience
+      next();
+    } catch (error) {
+      console.error("Admin auth error:", error);
+      res.status(500).json({ message: "Authentication error" });
+    }
+  };
+
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
@@ -1006,19 +1030,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.redirect("/dashboard?payment=fail");
   });
 
-  // Admin routes
-  const requireAdmin = async (req: any, res: any, next: any) => {
-    try {
-      // Mock admin check for development - replace with real auth
-      const mockUser = await storage.getUser("270a067e-d010-4aca-bc49-fc0cee248d90");
-      if (!mockUser || mockUser.userType !== "admin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-      next();
-    } catch (error) {
-      res.status(500).json({ message: "Admin check failed" });
-    }
-  };
+  // Admin routes (using the correct requireAdmin middleware defined above)
 
   app.get("/api/admin/stats", requireAdmin, async (req, res) => {
     try {
