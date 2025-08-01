@@ -106,7 +106,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Centralized user statistics and activity overview in Dashboard tab
 - ✅ Quick stats cards showing carbon savings, materials, requests with visual icons
 - ✅ Recent activities section displaying latest materials and requests
-- ✅ Unified navigation: removed separate dashboard route, updated header menu to "마이페이지"
+- ✅ Navigation optimization: removed "마이페이지" from both main navigation and user dropdown menu
 - ✅ Platform-wide statistics integration for comparative analysis
 - ✅ Enhanced user experience with reduced navigation complexity
 
