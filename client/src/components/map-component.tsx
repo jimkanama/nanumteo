@@ -814,9 +814,12 @@ function MapComponent({
             userId: selectedMaterial.userId || "",
             condition: selectedMaterial.condition || "양호",
             description: selectedMaterial.description || undefined,
-            specifications: selectedMaterial.notes || undefined,
+            specifications: selectedMaterial.specifications || selectedMaterial.notes || undefined,
             imageUrl: selectedMaterial.images?.[0] || undefined,
-            contactInfo: selectedMaterial.userName || undefined
+            contactInfo: selectedMaterial.userName || undefined,
+            materialName: selectedMaterial.materialName || selectedMaterial.title || selectedMaterial.name || "",
+            quantity: selectedMaterial.quantity?.toString() || selectedMaterial.volume || "1",
+            estimatedWeight: selectedMaterial.estimatedWeight || selectedMaterial.weight || undefined
           }}
         />
       )}

@@ -44,6 +44,9 @@ interface MaterialRequestModalProps {
     specifications?: string;
     imageUrl?: string;
     contactInfo?: string;
+    materialName?: string;
+    quantity?: string;
+    estimatedWeight?: string;
   };
 }
 
@@ -220,86 +223,79 @@ export default function MaterialRequestModal({ isOpen, onClose, material }: Mate
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Material Info with Thumbnail */}
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+          {/* 등록한 자재 정보 */}
+          <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-4">등록된 자재 정보</h3>
+            
             <div className="flex gap-4">
-              {/* Thumbnail Image */}
+              {/* 자재 이미지 */}
               <div className="flex-shrink-0">
                 {material.imageUrl ? (
                   <img 
                     src={material.imageUrl} 
-                    alt={material.title}
-                    className="w-20 h-20 object-cover rounded-lg border"
+                    alt={material.materialName || material.title}
+                    className="w-24 h-24 object-cover rounded-lg border-2 border-blue-200 dark:border-blue-700"
                   />
                 ) : (
-                  <div className="w-20 h-20 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center">
-                    <Package className="w-8 h-8 text-gray-400" />
+                  <div className="w-24 h-24 bg-gray-200 dark:bg-gray-600 rounded-lg flex items-center justify-center border-2 border-blue-200 dark:border-blue-700">
+                    <Package className="w-10 h-10 text-gray-400" />
                   </div>
                 )}
               </div>
 
-              {/* Material Info */}
+              {/* 자재 상세정보 */}
               <div className="flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-lg">{material.title}</h3>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowMaterialDetails(!showMaterialDetails)}
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    <Eye className="w-4 h-4 mr-1" />
-                    상세 정보
-                  </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">자재종류:</span>
+                      <span className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs font-medium">
+                        {material.category}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">품명:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{material.materialName || material.title || '품명 미상'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">규격:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{material.specifications || '규격 미상'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">수량:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{material.quantity || material.volume || '1'}개</span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">예상무게:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{material.estimatedWeight || '미상'}kg</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">자재상태:</span>
+                      <span className="text-gray-800 dark:text-gray-200">{getConditionLabel(material.condition)}</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">현장위치:</span>
+                      <span className="text-gray-800 dark:text-gray-200 text-xs">{material.location.address}</span>
+                    </div>
+                  </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <div className="flex items-center gap-1">
-                    <Info className="w-3 h-3" />
-                    자재종류: {material.category}
-                  </div>
-                  <div>자재상태: {getConditionLabel(material.condition)}</div>
-                  <div className="flex items-center gap-1">
-                    <Package className="w-3 h-3" />
-                    보유 수량: {material.volume}개
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {material.location.address}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Detailed Material Information */}
-            {showMaterialDetails && (
-              <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
-                <div className="space-y-3">
-                  {material.description && (
-                    <div>
-                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">자재 설명</h4>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">{material.description}</p>
-                    </div>
-                  )}
-                  {material.specifications && (
-                    <div>
-                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">자재 규격</h4>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">{material.specifications}</p>
-                    </div>
-                  )}
-                  {material.contactInfo && (
-                    <div>
-                      <h4 className="font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">연락처</h4>
-                      <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
-                        <Phone className="w-3 h-3" />
-                        {material.contactInfo}
+                {/* 추가설명 */}
+                {material.description && (
+                  <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-700">
+                    <div className="flex items-start gap-2">
+                      <span className="font-medium text-blue-800 dark:text-blue-200 min-w-20">추가설명:</span>
+                      <div className="bg-white dark:bg-gray-800 p-2 rounded text-xs text-gray-700 dark:text-gray-300 flex-1">
+                        {material.description}
                       </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
           <Form {...form}>
