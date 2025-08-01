@@ -71,11 +71,7 @@ interface UserStats {
   }[];
 }
 
-interface GlobalStats {
-  totalMaterials: string;
-  carbonReduced: string;
-  totalPoints: number;
-}
+
 
 export default function MyPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -95,9 +91,7 @@ export default function MyPage() {
     queryKey: ["/api/user/me"],
   });
 
-  const { data: globalStats } = useQuery<GlobalStats>({
-    queryKey: ["/api/stats"],
-  });
+
 
   const { data: userMaterials = [] } = useQuery<Material[]>({
     queryKey: ["/api/user/materials"],
@@ -246,16 +240,8 @@ export default function MyPage() {
                   </Badge>
                 </div>
 
-                {/* Carbon Progress Bar - 레벨 정보 */}
-                <CarbonProgressBar 
-                  currentPoints={user.carbonPoints || 0}
-                  currentLevel={user.level || "bronze"}
-                  showDetails={true}
-                  animate={true}
-                />
-
                 {/* 주요 통계 카드 */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                   <Card className="hover:shadow-md transition-shadow">
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
@@ -321,9 +307,16 @@ export default function MyPage() {
                   </Card>
                 </div>
 
-                {/* 최근 활동과 플랫폼 통계 */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* 최근 활동 */}
+                {/* Carbon Progress Bar - 레벨 정보 */}
+                <CarbonProgressBar 
+                  currentPoints={user.carbonPoints || 0}
+                  currentLevel={user.level || "bronze"}
+                  showDetails={true}
+                  animate={true}
+                />
+
+                {/* 최근 활동 */}
+                <div className="grid grid-cols-1 gap-6">
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -347,46 +340,6 @@ export default function MyPage() {
                         <div className="text-center py-8 text-slate-500">
                           등록된 자재가 없습니다
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  {/* 플랫폼 전체 통계 */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Users className="w-5 h-5" />
-                        플랫폼 현황
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {globalStats && (
-                        <>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">전체 자재</span>
-                            <span className="font-semibold">{globalStats.totalMaterials}개</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">탄소 절감량</span>
-                            <span className="font-semibold text-green-600">
-                              {parseFloat(globalStats.carbonReduced).toLocaleString()}kg
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-slate-600">총 포인트 적립</span>
-                            <span className="font-semibold text-blue-600">
-                              {globalStats.totalPoints?.toLocaleString() || 0}P
-                            </span>
-                          </div>
-                          <div className="mt-4 p-3 bg-green-50 rounded-lg">
-                            <div className="text-sm text-green-700 font-medium">
-                              🌱 함께 만드는 지속가능한 미래
-                            </div>
-                            <div className="text-xs text-green-600 mt-1">
-                              나눔터를 통해 환경보호에 기여하고 있습니다
-                            </div>
-                          </div>
-                        </>
                       )}
                     </CardContent>
                   </Card>
