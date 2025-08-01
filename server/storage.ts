@@ -23,7 +23,7 @@ import {
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "./db";
-import { eq, desc, sql, and, inArray, gte, lte, or, ilike, asc } from "drizzle-orm";
+import { eq, desc, sql, and, inArray, gte, lte, or, ilike, asc, ne } from "drizzle-orm";
 
 export interface MaterialFilters {
   category?: string;
@@ -250,6 +250,11 @@ export class DatabaseStorage implements IStorage {
   // Material methods
   async getMaterials(filters?: any): Promise<Material[]> {
     const conditions = [];
+    
+    // 기본적으로 나눔완료된 자재는 제외 (명시적으로 포함 요청시 제외)
+    if (!filters?.includeShared) {
+      conditions.push(ne(materials.status, "shared"));
+    }
     
     // Handle search query
     if (filters?.q) {
