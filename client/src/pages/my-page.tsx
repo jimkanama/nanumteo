@@ -42,7 +42,8 @@ import {
   Recycle,
   Target,
   Users,
-  Activity
+  Activity,
+  MessageCircle
 } from "lucide-react";
 
 interface UserStats {
@@ -550,16 +551,22 @@ export default function MyPage() {
                     </CardHeader>
                     <CardContent>
                       {receivedRequests.length > 0 ? (
-                        <div className="space-y-4">
+                        <div className="space-y-6">
                           {receivedRequests.map((request) => (
-                            <div key={request.id} className="border rounded-lg p-4">
-                              <div className="flex items-start justify-between mb-3">
-                                <div className="flex-1">
-                                  <h3 className="font-medium text-lg mb-1">요청자: {request.requesterName || "익명"}</h3>
-                                  <p className="text-sm text-slate-600 mb-2">{request.message}</p>
-                                  <div className="text-xs text-slate-500 space-y-1">
-                                    <div>요청 수량: {request.requestedQuantity}개</div>
-                                    <div>요청일: {formatDate(request.createdAt)}</div>
+                            <div key={request.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                              {/* 헤더 - 요청자 정보와 상태 */}
+                              <div className="flex items-start justify-between mb-4">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-lg">
+                                    {(request.requesterName || "익명").charAt(0).toUpperCase()}
+                                  </div>
+                                  <div>
+                                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+                                      {request.requesterName || "익명 사용자"}
+                                    </h3>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                                      {formatDate(request.createdAt)} 요청
+                                    </p>
                                   </div>
                                 </div>
                                 <Badge 
@@ -568,32 +575,105 @@ export default function MyPage() {
                                     request.status === 'approved' ? 'default' : 
                                     'destructive'
                                   }
+                                  className="px-3 py-1"
                                 >
                                   {request.status === 'pending' ? '대기중' : 
                                    request.status === 'approved' ? '승인됨' : '거절됨'}
                                 </Badge>
                               </div>
-                              
+
+                              {/* 자재 정보 */}
+                              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
+                                <h4 className="font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                                  <Package className="w-4 h-4" />
+                                  요청 자재: {request.materialName}
+                                </h4>
+                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    <span className="text-gray-600 dark:text-gray-300">요청 수량:</span>
+                                    <span className="font-medium">{request.requestedQuantity}개</span>
+                                  </div>
+                                  {request.contactInfo && (
+                                    <div className="flex items-center gap-2">
+                                      <Phone className="w-3 h-3 text-gray-400" />
+                                      <span className="text-gray-600 dark:text-gray-300">연락처:</span>
+                                      <span className="font-medium">{request.contactInfo}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* 요청 메시지 */}
+                              {request.message && (
+                                <div className="mb-4">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                                    <MessageCircle className="w-4 h-4" />
+                                    요청 메시지
+                                  </h5>
+                                  <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-3 rounded-r-lg">
+                                    <p className="text-gray-700 dark:text-gray-300 italic">"{request.message}"</p>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* 배송 정보 (있는 경우) */}
+                              {request.requesterLocation && (
+                                <div className="mb-4">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                                    <MapPin className="w-4 h-4" />
+                                    수령 위치
+                                  </h5>
+                                  <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg border border-green-200 dark:border-green-700">
+                                    <p className="text-gray-700 dark:text-gray-300 text-sm">
+                                      {request.requesterLocation.address || "위치 정보 제공됨"}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* 행동 버튼 */}
                               {request.status === 'pending' && (
-                                <div className="flex gap-2 pt-3 border-t">
+                                <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-600">
                                   <Button 
                                     size="sm" 
                                     onClick={() => handleRequestAction(request.id, 'approved')}
                                     disabled={updateRequestStatusMutation.isPending}
-                                    className="bg-green-600 hover:bg-green-700"
+                                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-medium px-4 py-2"
                                   >
-                                    <CheckCircle className="w-4 h-4 mr-1" />
-                                    승인
+                                    <CheckCircle className="w-4 h-4 mr-2" />
+                                    나눔 승인
                                   </Button>
                                   <Button 
                                     size="sm" 
-                                    variant="destructive"
+                                    variant="outline"
                                     onClick={() => handleRequestAction(request.id, 'rejected')}
                                     disabled={updateRequestStatusMutation.isPending}
+                                    className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-600 dark:text-red-400 dark:hover:bg-red-900/20"
                                   >
-                                    <XCircle className="w-4 h-4 mr-1" />
+                                    <XCircle className="w-4 h-4 mr-2" />
                                     거절
                                   </Button>
+                                </div>
+                              )}
+
+                              {/* 승인/거절된 요청의 결과 표시 */}
+                              {request.status !== 'pending' && (
+                                <div className="pt-4 border-t border-gray-200 dark:border-gray-600">
+                                  <div className={`flex items-center gap-2 text-sm ${
+                                    request.status === 'approved' 
+                                      ? 'text-green-600 dark:text-green-400' 
+                                      : 'text-red-600 dark:text-red-400'
+                                  }`}>
+                                    {request.status === 'approved' ? (
+                                      <CheckCircle className="w-4 h-4" />
+                                    ) : (
+                                      <XCircle className="w-4 h-4" />
+                                    )}
+                                    <span className="font-medium">
+                                      {request.status === 'approved' ? '나눔이 승인되었습니다' : '나눔 요청이 거절되었습니다'}
+                                    </span>
+                                  </div>
                                 </div>
                               )}
                             </div>
