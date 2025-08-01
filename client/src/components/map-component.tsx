@@ -27,7 +27,7 @@ interface Material {
   condition: string;
   weight: string;
   volume: string;
-  location?: Location;
+  location?: Location & { address?: string };
   description?: string | null;
   carbonSavings?: number;
   createdAt?: Date | null;
@@ -36,6 +36,9 @@ interface Material {
   images?: string[] | null;
   notes?: string;
   customMaterialName?: string;
+  materialName?: string;
+  specifications?: string;
+  estimatedWeight?: string;
   points?: number;
   updatedAt?: Date | null;
   aiAnalysis?: any;
@@ -430,8 +433,18 @@ function MapComponent({
   useEffect(() => {
     if (!mapRef.current || !window.L || mapInstanceRef.current) return;
 
-    // Default center (Seoul)
-    const mapCenter = { lat: 37.5665, lng: 126.9780 };
+    // Use user's location as default if available, otherwise Seoul
+    const getInitialMapCenter = () => {
+      // Priority 1: User's current location if already available
+      if (userCurrentLocation) {
+        return userCurrentLocation;
+      }
+      // Priority 2: Logged-in user's address (if we can geocode it)
+      // For now, fallback to Seoul - in a real app you'd geocode user.address
+      return { lat: 37.5665, lng: 126.9780 };
+    };
+
+    const mapCenter = getInitialMapCenter();
 
     // Create map instance with all default controls disabled
     const mapInstance = window.L.map(mapRef.current, {
@@ -455,7 +468,7 @@ function MapComponent({
     // Add initial radius circle with current selected radius
     updateRadiusCircle(mapCenter, selectedRadius);
 
-    // Get user location after map is initialized
+    // Get user location after map is initialized (this will update to precise location)
     setTimeout(() => {
       getCurrentLocation();
     }, 500);
