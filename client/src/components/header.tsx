@@ -86,13 +86,13 @@ export default function Header() {
       queryClient.setQueryData(["/api/user/me"], null);
       queryClient.removeQueries({ queryKey: ["/api/user/me"] });
       
-      // Force a hard page reload to clear all state
-      window.location.reload();
+      // Redirect to home page
+      window.location.href = "/";
     } catch (error) {
       console.error("Logout error:", error);
-      // Force clear cache and reload even if API fails
+      // Force clear cache and redirect to home even if API fails
       queryClient.clear();
-      window.location.reload();
+      window.location.href = "/";
     }
   };
 
