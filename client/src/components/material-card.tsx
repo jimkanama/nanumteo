@@ -134,12 +134,12 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
             <div className="flex items-center gap-2">
               <Package className="w-3 h-3 text-slate-400" />
               <span className="text-slate-600">수량:</span>
-              <span className="font-medium">{material.quantity || material.volume || '1'}개</span>
+              <span className="font-medium">{material.quantity || material.volume || '1'}</span>
             </div>
             <div className="flex items-center gap-2">
               <Weight className="w-3 h-3 text-slate-400" />
               <span className="text-slate-600">예상무게:</span>
-              <span className="font-medium">{material.estimatedWeight || material.weight || '미상'}kg</span>
+              <span className="font-medium">{material.estimatedWeight || material.weight || '미상'}</span>
             </div>
           </div>
           
