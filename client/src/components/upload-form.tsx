@@ -69,6 +69,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedCondition, setSelectedCondition] = useState("new");
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
+  const [locationMap, setLocationMap] = useState<any>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -108,6 +109,68 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       setCarbonPreview({ carbonSavings: 0, points: 0 });
     }
   }, [form]);
+
+  // Initialize and update location preview map
+  useEffect(() => {
+    const initLocationMap = () => {
+      if (window.L && !locationMap) {
+        const mapContainer = document.getElementById('location-preview-map');
+        if (mapContainer && mapContainer.children.length === 0) {
+          const map = window.L.map('location-preview-map', {
+            zoomControl: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            dragging: false,
+            touchZoom: false,
+          }).setView([37.5665, 126.9780], 13);
+
+          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+          }).addTo(map);
+
+          setLocationMap(map);
+        }
+      }
+    };
+
+    // Load Leaflet if not already loaded
+    if (!window.L) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(link);
+
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.onload = initLocationMap;
+      document.head.appendChild(script);
+    } else {
+      initLocationMap();
+    }
+  }, [locationMap]);
+
+  // Update map when location changes
+  useEffect(() => {
+    const location = form.watch("location");
+    if (locationMap && location?.lat && location?.lng) {
+      locationMap.setView([location.lat, location.lng], 15);
+      
+      // Clear existing markers
+      locationMap.eachLayer((layer: any) => {
+        if (layer instanceof window.L.Marker) {
+          locationMap.removeLayer(layer);
+        }
+      });
+
+      // Add new marker
+      const marker = window.L.marker([location.lat, location.lng]).addTo(locationMap);
+      if (location.address) {
+        marker.bindPopup(location.address).openPopup();
+      }
+    }
+  }, [locationMap, form.watch("location")]);
 
   // Enhanced image compression function
   const compressImage = (file: File): Promise<string> => {
@@ -396,6 +459,51 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     fileInputRef.current?.click();
   };
 
+  // Geocoding function to convert address to coordinates
+  const geocodeAddress = async (address: string) => {
+    try {
+      // Using Nominatim (OpenStreetMap) geocoding service - free and no API key required
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&countrycodes=kr&limit=1`
+      );
+      
+      if (!response.ok) {
+        throw new Error('Geocoding request failed');
+      }
+      
+      const data = await response.json();
+      
+      if (data && data.length > 0) {
+        const result = data[0];
+        const lat = parseFloat(result.lat);
+        const lng = parseFloat(result.lon);
+        
+        form.setValue("location", {
+          lat: lat,
+          lng: lng,
+          address: address,
+        });
+        
+        toast({
+          title: "위치 설정 완료",
+          description: "입력하신 주소의 위치가 지도에 표시되었습니다.",
+        });
+        
+        return { lat, lng };
+      } else {
+        throw new Error('No results found');
+      }
+    } catch (error) {
+      console.error('Geocoding error:', error);
+      toast({
+        title: "주소 검색 실패",
+        description: "입력하신 주소를 찾을 수 없습니다. 더 구체적인 주소를 입력해주세요.",
+        variant: "destructive",
+      });
+      return null;
+    }
+  };
+
   const handleLocationSelect = () => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -421,6 +529,24 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       );
     }
   };
+
+  // Handle address input with debounced geocoding
+  const handleAddressInput = useCallback(
+    (() => {
+      let timeoutId: NodeJS.Timeout;
+      
+      return (address: string) => {
+        clearTimeout(timeoutId);
+        
+        if (address.trim().length > 5) { // Only geocode if address is longer than 5 characters
+          timeoutId = setTimeout(() => {
+            geocodeAddress(address.trim());
+          }, 1000); // Wait 1 second after user stops typing
+        }
+      };
+    })(),
+    [form, toast]
+  );
 
   const onSubmit = (data: FormData) => {
     if (!user?.id) {
@@ -730,7 +856,11 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   <Input
                     id="location-address"
                     placeholder="예: 서울시 강남구 테헤란로 123"
-                    {...form.register("location.address")}
+                    {...form.register("location.address", {
+                      onChange: (e) => {
+                        handleAddressInput(e.target.value);
+                      }
+                    })}
                     className="flex-1"
                   />
                   <Button type="button" variant="outline" onClick={handleLocationSelect}>
@@ -738,8 +868,21 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   </Button>
                 </div>
                 <p className="text-sm text-slate-500 mt-2">
-                  입력란에 주소를 직접 입력하거나 마커를 눌러 현재 위치를 바로 등록할 수 있습니다.
+                  입력란에 주소를 직접 입력하면 자동으로 지도에 위치가 표시됩니다. 또는 마커를 눌러 현재 위치를 바로 등록할 수 있습니다.
                 </p>
+                
+                {/* Location Preview Map */}
+                <div className="mt-4 h-48 border rounded-lg overflow-hidden bg-slate-100 relative">
+                  <div id="location-preview-map" className="w-full h-full"></div>
+                  {!form.watch("location.lat") && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
+                      <div className="text-center text-slate-500">
+                        <MapPin className="w-8 h-8 mx-auto mb-2" />
+                        <p className="text-sm">주소를 입력하거나 현재 위치를 선택하면<br />여기에 지도가 표시됩니다</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
 
