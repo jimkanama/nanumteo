@@ -246,18 +246,58 @@ export default function Header() {
               })}
               
               {user ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start text-red-600 mt-4"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  로그아웃
-                </Button>
+                <div className="mt-4 pt-4 border-t">
+                  {/* User Info */}
+                  <div className="flex items-center space-x-3 px-3 py-2 mb-2">
+                    <Avatar className="w-8 h-8">
+                      <AvatarFallback>{user.name?.charAt(0) || user.nickname?.charAt(0) || "U"}</AvatarFallback>
+                    </Avatar>
+                    <div className="text-left">
+                      <div className="text-sm font-medium">{user.nickname || user.name}</div>
+                      <div className="text-xs text-slate-500">
+                        {user.userType === "admin" ? "관리자" : "회원"} • {user.carbonPoints}P
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* My Page Link */}
+                  <Link href="/my-page">
+                    <Button
+                      variant={isActive("/my-page") ? "default" : "ghost"}
+                      className="w-full justify-start flex items-center space-x-2 mb-2"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <User className="w-4 h-4" />
+                      <span>마이페이지</span>
+                    </Button>
+                  </Link>
+                  
+                  {/* Settings Link */}
+                  <Link href="/settings">
+                    <Button
+                      variant={isActive("/settings") ? "default" : "ghost"}
+                      className="w-full justify-start flex items-center space-x-2 mb-2"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <Settings className="w-4 h-4" />
+                      <span>설정</span>
+                    </Button>
+                  </Link>
+                  
+                  {/* Logout Button */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-red-600"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    로그아웃
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col gap-2 mt-4">
                   <Link href="/login">
