@@ -737,17 +737,12 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
               </div>
 
               <div>
-                <Label htmlFor="location">현장 위치</Label>
+                <Label htmlFor="location-address">현장 위치</Label>
                 <div className="flex space-x-2 mt-2">
                   <Input
+                    id="location-address"
                     placeholder="예: 서울시 강남구 테헤란로 123"
-                    value={form.watch("location.address")}
-                    onChange={(e) =>
-                      form.setValue("location", {
-                        ...form.getValues("location"),
-                        address: e.target.value,
-                      })
-                    }
+                    {...form.register("location.address")}
                     className="flex-1"
                   />
                   <Button type="button" variant="outline" onClick={handleLocationSelect}>
