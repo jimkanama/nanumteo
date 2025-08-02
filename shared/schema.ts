@@ -34,7 +34,7 @@ export const materials = pgTable("materials", {
   category: text("category").notNull(), // 토목자재, 건축자재, 인테리어자재, 조경자재, 기타
   condition: text("condition").notNull(), // new, used, repair_needed
   specifications: text("specifications"), // 규격 (예: 가로*세로*높이, 사이즈 등)
-  quantity: integer("quantity").notNull(), // 수량 (개)
+  quantity: text("quantity").notNull(), // 수량 (개) - 텍스트와 숫자 모두 지원
   estimatedWeight: varchar("estimated_weight").notNull(), // 예상무게 (kg) - 문자열로 저장
   weight: varchar("weight").notNull(), // kg (기존 호환성 유지) - 문자열로 저장
   volume: varchar("volume").notNull(), // 수량(개) (기존 호환성 유지) - 문자열로 저장

@@ -30,14 +30,8 @@ const materialCategories = [
 const formSchema = insertMaterialSchema.extend({
   materialName: z.string().min(1, "품명을 입력해주세요"),
   specifications: z.string().min(1, "규격을 입력해주세요"),
-  quantity: z.preprocess(
-    (val) => val === "" || val === undefined ? undefined : Number(val),
-    z.number().min(1, "수량을 입력해주세요")
-  ),
-  estimatedWeight: z.preprocess(
-    (val) => val === "" || val === undefined ? undefined : Number(val),
-    z.number().min(0.1, "예상무게를 입력해주세요")
-  ),
+  quantity: z.string().min(1, "수량을 입력해주세요"),
+  estimatedWeight: z.string().min(1, "예상무게를 입력해주세요"),
   weight: z.preprocess(
     (val) => val === "" || val === undefined ? undefined : Number(val),
     z.number().optional()
@@ -217,8 +211,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         customCategory: customCat ? editMaterial.category : "",
         condition: editMaterial.condition || "new",
         specifications: editMaterial.specifications || "",
-        quantity: parseInt(editMaterial.quantity?.toString()) || 1,
-        estimatedWeight: parseFloat(editMaterial.estimatedWeight?.toString()) || parseFloat(editMaterial.weight?.toString()) || 0,
+        quantity: editMaterial.quantity?.toString() || "",
+        estimatedWeight: editMaterial.estimatedWeight?.toString() || editMaterial.weight?.toString() || "",
         weight: parseFloat(editMaterial.weight?.toString()) || 0,
         volume: parseFloat(editMaterial.volume?.toString()) || 0,
         location: editMaterial.location || { lat: 37.5665, lng: 126.9780, address: "" },
@@ -275,8 +269,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
           category: "",
           condition: "new",
           specifications: "",
-          quantity: undefined,
-          estimatedWeight: undefined,
+          quantity: "",
+          estimatedWeight: "",
           weight: undefined,
           volume: undefined,
           location: {
@@ -621,13 +615,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="quantity">수량 (개) *</Label>
+                  <Label htmlFor="quantity">수량 *</Label>
                   <Input
                     id="quantity"
-                    type="number"
-                    step="1"
-                    min="1"
-                    placeholder="예: 10"
+                    placeholder="예: 10개"
                     {...form.register("quantity", {
                       onChange: () => {
                         setTimeout(updateCarbonPreview, 100);
@@ -639,13 +630,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="estimatedWeight">예상무게 (kg) *</Label>
+                  <Label htmlFor="estimatedWeight">예상무게 *</Label>
                   <Input
                     id="estimatedWeight"
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    placeholder="예: 100"
+                    placeholder="예: 100kg"
                     {...form.register("estimatedWeight", {
                       onChange: () => {
                         setTimeout(updateCarbonPreview, 100);
