@@ -432,8 +432,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       return;
     }
 
-    // Use estimatedWeight for carbon calculation
-    const weightForCalculation = Number(data.estimatedWeight) || 1;
+    // Use estimatedWeight for carbon calculation - extract number from string
+    const weightForCalculation = parseFloat(data.estimatedWeight.replace(/[^0-9.]/g, '')) || 1;
     
     const { carbonSavings, points } = calculateCarbonSavings(
       data.category,
@@ -456,10 +456,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       points,
       userId: user.id, // Add current user ID
       specifications: data.specifications || "",
-      quantity: Number(data.quantity) || 1,
-      estimatedWeight: (Number(data.estimatedWeight) || 0).toString(), // Convert to string
-      weight: (Number(data.estimatedWeight) || 0).toString(), // Convert to string
-      volume: (Number(data.quantity) || 1).toString(), // Convert to string
+      quantity: data.quantity || "", // Keep as string
+      estimatedWeight: data.estimatedWeight || "", // Keep as string
+      weight: (parseFloat(data.estimatedWeight.replace(/[^0-9.]/g, '')) || 0).toString(), // Extract number from string and convert to string
+      volume: (parseFloat(data.quantity.replace(/[^0-9.]/g, '')) || 1).toString(), // Extract number from string and convert to string
       aiAnalysis: aiAnalysisResult, // Include AI analysis if available
     };
     

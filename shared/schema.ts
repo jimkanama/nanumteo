@@ -206,6 +206,10 @@ export const insertMaterialSchema = createInsertSchema(materials).omit({
   status: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  // Override quantity to ensure it's treated as string
+  quantity: z.string().min(1, "수량을 입력해주세요"),
+  estimatedWeight: z.string().min(1, "예상무게를 입력해주세요"),
 });
 
 export const insertTransportRequestSchema = createInsertSchema(transportRequests).omit({
