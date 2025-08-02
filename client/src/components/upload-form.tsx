@@ -30,10 +30,22 @@ const materialCategories = [
 const formSchema = insertMaterialSchema.extend({
   materialName: z.string().min(1, "품명을 입력해주세요"),
   specifications: z.string().min(1, "규격을 입력해주세요"),
-  quantity: z.coerce.number().min(1, "수량을 입력해주세요"),
-  estimatedWeight: z.coerce.number().min(0.1, "예상무게를 입력해주세요"),
-  weight: z.coerce.number().optional(), // Make optional for backward compatibility
-  volume: z.coerce.number().optional(), // Make optional for backward compatibility
+  quantity: z.preprocess(
+    (val) => val === "" || val === undefined ? undefined : Number(val),
+    z.number().min(1, "수량을 입력해주세요")
+  ),
+  estimatedWeight: z.preprocess(
+    (val) => val === "" || val === undefined ? undefined : Number(val),
+    z.number().min(0.1, "예상무게를 입력해주세요")
+  ),
+  weight: z.preprocess(
+    (val) => val === "" || val === undefined ? undefined : Number(val),
+    z.number().optional()
+  ),
+  volume: z.preprocess(
+    (val) => val === "" || val === undefined ? undefined : Number(val),
+    z.number().optional()
+  ),
   images: z.array(z.string()).optional(),
   customCategory: z.string().optional(),
 }).omit({
@@ -73,10 +85,10 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       category: "",
       condition: "new",
       specifications: "",
-      quantity: 1,
-      estimatedWeight: 1,
-      weight: 1,
-      volume: 1,
+      quantity: undefined,
+      estimatedWeight: undefined,
+      weight: undefined,
+      volume: undefined,
       location: {
         lat: 37.5665,
         lng: 126.9780,
@@ -256,9 +268,29 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/user/materials"] });
       
       if (!editMaterialId) {
-        form.reset();
+        form.reset({
+          title: "",
+          materialName: "",
+          description: "",
+          category: "",
+          condition: "new",
+          specifications: "",
+          quantity: undefined,
+          estimatedWeight: undefined,
+          weight: undefined,
+          volume: undefined,
+          location: {
+            lat: 37.5665,
+            lng: 126.9780,
+            address: "",
+          },
+          images: [],
+          customCategory: "",
+        });
         setUploadedImages([]);
         setCarbonPreview({ carbonSavings: 0, points: 0 });
+        setSelectedCategory("");
+        setSelectedCondition("new");
       }
       
       // Navigate to my-page materials tab after successful operation
