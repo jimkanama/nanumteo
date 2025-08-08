@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, MapPin, Star, Gift, Edit, Trash2, Package, Weight, Ruler, Info } from "lucide-react";
 import type { Material } from "@shared/schema";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -20,8 +20,99 @@ interface MaterialCardProps {
 
 export default function MaterialCard({ material, onRequest, onEdit, onDelete, isOwned = false }: MaterialCardProps) {
   const [isFavorited, setIsFavorited] = useState(false);
+  const [realAddress, setRealAddress] = useState<string | null>(null);
+  const [isLoadingAddress, setIsLoadingAddress] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // 좌표를 실제 주소로 변환하는 함수
+  const reverseGeocodeCoordinates = async (lat: number, lng: number) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&countrycodes=kr`
+      );
+      
+      if (!response.ok) {
+        throw new Error('Reverse geocoding request failed');
+      }
+      
+      const data = await response.json();
+      
+      if (data && data.display_name) {
+        const address = data.address;
+        let formattedAddress = "";
+        
+        if (address) {
+          const parts = [];
+          
+          // Add city/district
+          if (address.city) parts.push(address.city);
+          else if (address.county) parts.push(address.county);
+          
+          // Add district/town
+          if (address.borough) parts.push(address.borough);
+          else if (address.town) parts.push(address.town);
+          else if (address.suburb) parts.push(address.suburb);
+          
+          // Add neighbourhood/quarter
+          if (address.neighbourhood) parts.push(address.neighbourhood);
+          else if (address.quarter) parts.push(address.quarter);
+          
+          formattedAddress = parts.join(" ") || data.display_name.split(",").slice(0, 3).join(",");
+        } else {
+          formattedAddress = data.display_name.split(",").slice(0, 3).join(",");
+        }
+        
+        return formattedAddress;
+      } else {
+        throw new Error('No address found');
+      }
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return null;
+    }
+  };
+
+  // 좌표 형태 주소를 실제 주소로 변환
+  useEffect(() => {
+    const address = material.location?.address;
+    if (address && address.includes("위도") && address.includes("경도") && material.location?.lat && material.location?.lng) {
+      setIsLoadingAddress(true);
+      reverseGeocodeCoordinates(material.location.lat, material.location.lng)
+        .then((convertedAddress) => {
+          if (convertedAddress) {
+            setRealAddress(convertedAddress);
+          }
+        })
+        .finally(() => {
+          setIsLoadingAddress(false);
+        });
+    }
+  }, [material.location]);
+
+  // 표시할 주소 결정
+  const getDisplayAddress = (fullAddress = false) => {
+    const address = material.location?.address;
+    if (!address) return "위치 정보 없음";
+    
+    // 실제 주소로 변환된 경우
+    if (realAddress) {
+      return fullAddress ? realAddress : realAddress.split(" ").slice(0, 2).join(" ");
+    }
+    
+    // 로딩 중인 경우
+    if (isLoadingAddress) {
+      return "주소 검색중...";
+    }
+    
+    // 좌표 형태 주소인 경우
+    if (address.includes("위도") && address.includes("경도")) {
+      return "사용자 현재 위치";
+    }
+    
+    // 일반 주소인 경우
+    return fullAddress ? address : address.split(" ").slice(0, 2).join(" ");
+  };
 
   const handleFavorite = () => {
     setIsFavorited(!isFavorited);
@@ -106,16 +197,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
         <div className="absolute top-3 right-3">
           <Badge variant="secondary" className="bg-white text-slate-700 text-xs shadow">
             <MapPin className="w-3 h-3 mr-1 text-primary" />
-            {(() => {
-              const address = material.location?.address;
-              if (!address) return "위치 정보 없음";
-              // 좌표 형태 주소인 경우 처리 ("위도 37.6029, 경도 126.7683")
-              if (address.includes("위도") && address.includes("경도")) {
-                return "현재 위치";
-              }
-              // 일반 주소인 경우 앞 2단어만 표시
-              return address.split(" ").slice(0, 2).join(" ");
-            })()} 
+            {getDisplayAddress(false)}
           </Badge>
         </div>
       </div>
@@ -165,16 +247,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               <div>
                 <span className="text-slate-600">현장위치:</span>
                 <div className="font-medium text-xs text-slate-700 leading-tight">
-                  {(() => {
-                    const address = material.location?.address;
-                    if (!address) return '위치 정보 없음';
-                    // 좌표 형태 주소인 경우 처리 ("위도 37.6029, 경도 126.7683")
-                    if (address.includes("위도") && address.includes("경도")) {
-                      return "사용자 현재 위치";
-                    }
-                    // 일반 주소인 경우 그대로 표시
-                    return address;
-                  })()} 
+                  {getDisplayAddress(true)}
                 </div>
               </div>
             </div>
