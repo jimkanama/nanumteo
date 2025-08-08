@@ -5,6 +5,9 @@ import { generateRecyclingRecommendations, generateCustomRecyclingPlan, analyzeM
 import { calculateTransportCost } from "./storage";
 import { userRegistrationSchema, userLoginSchema, insertMaterialSchema, insertMaterialRequestSchema, insertTransportRequestSchema, insertReviewSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+import archiver from "archiver";
+import * as fs from "fs";
+import * as path from "path";
 
 // 토스페이먼츠 설정 (환경변수가 없어도 동작하도록)
 const TOSS_PAYMENTS_SECRET_KEY = process.env.TOSS_PAYMENTS_SECRET_KEY || "";
@@ -308,6 +311,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching users:", error);
       res.status(500).json({ message: "Error fetching users" });
+    }
+  });
+
+  // Download source code endpoint
+  app.get("/api/download/source", requireAuth, async (req: any, res) => {
+    try {
+      console.log("Starting source code download request...");
+      
+      // Set response headers for zip download
+      const timestamp = new Date().toISOString().slice(0, 10);
+      const filename = `nanumteo-source-${timestamp}.zip`;
+      
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      
+      // Create archiver instance
+      const archive = archiver('zip', {
+        zlib: { level: 9 } // Sets the compression level
+      });
+      
+      // Handle archiver errors
+      archive.on('error', (err) => {
+        console.error('Archiver error:', err);
+        if (!res.headersSent) {
+          res.status(500).json({ message: 'Archive creation failed' });
+        }
+      });
+      
+      // Handle archiver warnings
+      archive.on('warning', (err) => {
+        if (err.code === 'ENOENT') {
+          console.warn('Archiver warning:', err);
+        } else {
+          console.error('Archiver error:', err);
+          throw err;
+        }
+      });
+      
+      // Pipe archive data to response
+      archive.pipe(res);
+      
+      // Get the project root directory
+      const projectRoot = process.cwd();
+      
+      // Files and directories to include in the zip
+      const filesToInclude = [
+        'client/',
+        'server/',
+        'shared/',
+        'package.json',
+        'package-lock.json',
+        'tsconfig.json',
+        'vite.config.ts',
+        'tailwind.config.ts',
+        'postcss.config.js',
+        'components.json',
+        'drizzle.config.ts',
+        'replit.md'
+      ];
+      
+      // Files and directories to exclude
+      const excludePatterns = [
+        'node_modules/',
+        '.git/',
+        'dist/',
+        'build/',
+        '.next/',
+        '.cache/',
+        '.env',
+        '.env.local',
+        '.env.production',
+        'cookies.txt',
+        'test_session.txt',
+        'test_session2.txt',
+        'attached_assets/'
+      ];
+      
+      // Add files to archive
+      for (const filePattern of filesToInclude) {
+        const fullPath = path.join(projectRoot, filePattern);
+        
+        try {
+          const stats = fs.statSync(fullPath);
+          
+          if (stats.isDirectory()) {
+            // Add entire directory with filtering
+            console.log(`Adding directory: ${filePattern}`);
+            
+            // Use glob pattern to exclude unwanted files
+            const addDirectoryWithFilter = (dirPath: string, archivePath: string) => {
+              const files = fs.readdirSync(dirPath, { withFileTypes: true });
+              
+              for (const file of files) {
+                const fullFilePath = path.join(dirPath, file.name);
+                const relativePath = path.relative(projectRoot, fullFilePath);
+                const archiveFilePath = path.join(archivePath, file.name);
+                
+                // Check if file should be excluded
+                const shouldExclude = excludePatterns.some(pattern => 
+                  relativePath.includes(pattern) || 
+                  relativePath.startsWith(pattern) ||
+                  file.name.startsWith('.')
+                );
+                
+                if (shouldExclude) {
+                  console.log(`Excluding: ${relativePath}`);
+                  continue;
+                }
+                
+                if (file.isDirectory()) {
+                  addDirectoryWithFilter(fullFilePath, archiveFilePath);
+                } else {
+                  archive.file(fullFilePath, { name: archiveFilePath });
+                }
+              }
+            };
+            
+            addDirectoryWithFilter(fullPath, filePattern);
+          } else if (stats.isFile()) {
+            // Add individual file
+            console.log(`Adding file: ${filePattern}`);
+            archive.file(fullPath, { name: filePattern });
+          }
+        } catch (error) {
+          console.warn(`File/directory not found: ${filePattern}`);
+          // Continue with other files even if some are missing
+        }
+      }
+      
+      // Finalize the archive
+      console.log("Finalizing archive...");
+      await archive.finalize();
+      
+      console.log("Source code download completed successfully");
+      
+    } catch (error: any) {
+      console.error("Download error:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ message: "소스코드 다운로드 중 오류가 발생했습니다." });
+      }
     }
   });
 

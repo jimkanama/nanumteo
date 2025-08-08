@@ -14,7 +14,8 @@ import {
   Search,
   User,
   LogOut,
-  Settings
+  Settings,
+  Download
 } from "lucide-react";
 import { useState } from "react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -96,6 +97,51 @@ export default function Header() {
     }
   };
 
+  const handleDownloadSource = async () => {
+    try {
+      console.log("Starting source code download...");
+      
+      // Create a temporary link element and trigger download
+      const response = await fetch("/api/download/source", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include", // Include session cookies
+      });
+      
+      if (!response.ok) {
+        throw new Error("다운로드에 실패했습니다.");
+      }
+      
+      // Get the filename from response headers
+      const contentDisposition = response.headers.get("content-disposition");
+      let filename = "nanumteo-source.zip";
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="(.+)"/);  
+        if (filenameMatch) {
+          filename = filenameMatch[1];
+        }
+      }
+      
+      // Convert response to blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      console.log("Source code download completed successfully");
+    } catch (error) {
+      console.error("Download error:", error);
+      alert("소스코드 다운로드 중 오류가 발생했습니다.");
+    }
+  };
+
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -170,6 +216,13 @@ export default function Header() {
                       <Settings className="w-4 h-4" />
                       <span>설정</span>
                     </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem 
+                    onClick={handleDownloadSource}
+                    className="flex items-center space-x-2 w-full cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>소스코드 다운로드</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
@@ -283,6 +336,19 @@ export default function Header() {
                       <span>설정</span>
                     </Button>
                   </Link>
+                  
+                  {/* Download Source Code Button */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start flex items-center space-x-2 mb-2"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      handleDownloadSource();
+                    }}
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>소스코드 다운로드</span>
+                  </Button>
                   
                   {/* Logout Button */}
                   <Button
