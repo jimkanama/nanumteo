@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { Camera, Upload, X, MapPin } from "lucide-react";
+import { Camera, Upload, X, MapPin, Loader2 } from "lucide-react";
 import { insertMaterialSchema } from "@shared/schema";
 import { calculateCarbonSavings } from "@/lib/carbon-calculator";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -70,6 +70,7 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const [selectedCondition, setSelectedCondition] = useState("new");
   const [aiAnalysisResult, setAiAnalysisResult] = useState<any>(null);
   const [locationMap, setLocationMap] = useState<any>(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -504,22 +505,80 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
     }
   };
 
+  // Reverse geocoding function to convert coordinates to address
+  const reverseGeocodeCoordinates = async (lat: number, lng: number) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&countrycodes=kr`
+      );
+      
+      if (!response.ok) {
+        throw new Error('Reverse geocoding request failed');
+      }
+      
+      const data = await response.json();
+      
+      if (data && data.display_name) {
+        // Extract meaningful address parts
+        const address = data.address;
+        let formattedAddress = "";
+        
+        if (address) {
+          const parts = [];
+          
+          // Add city/district
+          if (address.city) parts.push(address.city);
+          else if (address.county) parts.push(address.county);
+          
+          // Add district/town
+          if (address.borough) parts.push(address.borough);
+          else if (address.town) parts.push(address.town);
+          else if (address.suburb) parts.push(address.suburb);
+          
+          // Add neighbourhood/quarter
+          if (address.neighbourhood) parts.push(address.neighbourhood);
+          else if (address.quarter) parts.push(address.quarter);
+          
+          formattedAddress = parts.join(" ") || data.display_name.split(",").slice(0, 3).join(",");
+        } else {
+          formattedAddress = data.display_name.split(",").slice(0, 3).join(",");
+        }
+        
+        return formattedAddress;
+      } else {
+        throw new Error('No address found');
+      }
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return null;
+    }
+  };
+
   const handleLocationSelect = () => {
     if ("geolocation" in navigator) {
+      setIsLoadingLocation(true);
       navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
           const { latitude, longitude } = position.coords;
+          
+          // Try to get real address via reverse geocoding
+          const realAddress = await reverseGeocodeCoordinates(latitude, longitude);
+          
           form.setValue("location", {
             lat: latitude,
             lng: longitude,
-            address: `위도 ${latitude.toFixed(4)}, 경도 ${longitude.toFixed(4)}`,
+            address: realAddress || `위도 ${latitude.toFixed(4)}, 경도 ${longitude.toFixed(4)}`,
           });
+          
+          setIsLoadingLocation(false);
+          
           toast({
             title: "위치 설정 완료",
-            description: "현재 위치가 설정되었습니다.",
+            description: realAddress ? "현재 위치의 주소를 찾았습니다." : "현재 위치가 설정되었습니다.",
           });
         },
         (error) => {
+          setIsLoadingLocation(false);
           toast({
             title: "위치 설정 실패",
             description: "위치 정보를 가져올 수 없습니다.",
@@ -863,8 +922,12 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                     })}
                     className="flex-1"
                   />
-                  <Button type="button" variant="outline" onClick={handleLocationSelect}>
-                    <MapPin className="w-4 h-4" />
+                  <Button type="button" variant="outline" onClick={handleLocationSelect} disabled={isLoadingLocation}>
+                    {isLoadingLocation ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <MapPin className="w-4 h-4" />
+                    )}
                   </Button>
                 </div>
                 <p className="text-sm text-slate-500 mt-2">

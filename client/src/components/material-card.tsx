@@ -106,7 +106,16 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
         <div className="absolute top-3 right-3">
           <Badge variant="secondary" className="bg-white text-slate-700 text-xs shadow">
             <MapPin className="w-3 h-3 mr-1 text-primary" />
-            {material.location?.address?.split(" ").slice(0, 2).join(" ") || "위치 정보 없음"}
+            {(() => {
+              const address = material.location?.address;
+              if (!address) return "위치 정보 없음";
+              // 좌표 형태 주소인 경우 처리 ("위도 37.6029, 경도 126.7683")
+              if (address.includes("위도") && address.includes("경도")) {
+                return "현재 위치";
+              }
+              // 일반 주소인 경우 앞 2단어만 표시
+              return address.split(" ").slice(0, 2).join(" ");
+            })()} 
           </Badge>
         </div>
       </div>
@@ -156,7 +165,16 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               <div>
                 <span className="text-slate-600">현장위치:</span>
                 <div className="font-medium text-xs text-slate-700 leading-tight">
-                  {material.location?.address || '위치 정보 없음'}
+                  {(() => {
+                    const address = material.location?.address;
+                    if (!address) return '위치 정보 없음';
+                    // 좌표 형태 주소인 경우 처리 ("위도 37.6029, 경도 126.7683")
+                    if (address.includes("위도") && address.includes("경도")) {
+                      return "사용자 현재 위치";
+                    }
+                    // 일반 주소인 경우 그대로 표시
+                    return address;
+                  })()} 
                 </div>
               </div>
             </div>
