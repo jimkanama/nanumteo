@@ -314,8 +314,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Download source code endpoint
-  app.get("/api/download/source", requireAuth, async (req: any, res) => {
+  // Download source code endpoint (Admin only)
+  app.get("/api/download/source", requireAdmin, async (req: any, res) => {
     try {
       console.log("Starting source code download request...");
       

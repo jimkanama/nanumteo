@@ -217,13 +217,15 @@ export default function Header() {
                       <span>설정</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={handleDownloadSource}
-                    className="flex items-center space-x-2 w-full cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>소스코드 다운로드</span>
-                  </DropdownMenuItem>
+                  {user?.userType === "admin" && (
+                    <DropdownMenuItem 
+                      onClick={handleDownloadSource}
+                      className="flex items-center space-x-2 w-full cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>소스코드 다운로드</span>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleLogout}
@@ -337,18 +339,20 @@ export default function Header() {
                     </Button>
                   </Link>
                   
-                  {/* Download Source Code Button */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start flex items-center space-x-2 mb-2"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      handleDownloadSource();
-                    }}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>소스코드 다운로드</span>
-                  </Button>
+                  {/* Download Source Code Button (Admin only) */}
+                  {user?.userType === "admin" && (
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start flex items-center space-x-2 mb-2"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        handleDownloadSource();
+                      }}
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>소스코드 다운로드</span>
+                    </Button>
+                  )}
                   
                   {/* Logout Button */}
                   <Button
