@@ -758,24 +758,6 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                       </div>
                     </div>
                     
-                    <div>
-                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">예상 환경 기여</p>
-                      <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div className="bg-white dark:bg-slate-800 p-2 rounded">
-                          <span className="text-slate-600 dark:text-slate-400">탄소 절감: </span>
-                          <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-carbon-savings">
-                            {aiAnalysisResult.environmentalImpact?.carbonSavings || 0}kg CO₂
-                          </span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-800 p-2 rounded">
-                          <span className="text-slate-600 dark:text-slate-400">폐기물 감소: </span>
-                          <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-waste-reduction">
-                            {aiAnalysisResult.environmentalImpact?.wasteReduction || 0}kg
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    
                     {aiAnalysisResult.recommendations && aiAnalysisResult.recommendations.length > 0 && (
                       <div>
                         <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">재활용 제안</p>
