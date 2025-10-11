@@ -113,6 +113,16 @@ export default function Login() {
             </form>
           </Form>
 
+          <div className="mt-4 flex justify-center gap-4 text-sm">
+            <Link href="/find-email" className="text-gray-600 hover:text-green-600 hover:underline">
+              이메일 찾기
+            </Link>
+            <span className="text-gray-400">|</span>
+            <Link href="/reset-password" className="text-gray-600 hover:text-green-600 hover:underline">
+              비밀번호 재설정
+            </Link>
+          </div>
+
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
               계정이 없으신가요?{" "}

@@ -277,6 +277,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Find email by nickname and phone
+  app.post("/api/auth/find-email", async (req, res) => {
+    try {
+      const { nickname, phone } = req.body;
+      if (!nickname || !phone) {
+        return res.status(400).json({ message: "닉네임과 전화번호가 필요합니다." });
+      }
+
+      const user = await storage.getUserByNicknameAndPhone(nickname, phone);
+      if (!user) {
+        return res.status(404).json({ message: "일치하는 사용자를 찾을 수 없습니다." });
+      }
+
+      res.json({ email: user.email });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "이메일 조회에 실패했습니다." });
+    }
+  });
+
+  // Send password reset code
+  app.post("/api/auth/send-reset-code", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "이메일이 필요합니다." });
+      }
+
+      // Check if user exists
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "등록되지 않은 이메일입니다." });
+      }
+
+      // Generate 6-digit reset code
+      const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Store reset code in session
+      req.session.passwordReset = {
+        email,
+        code: resetCode,
+        expires: Date.now() + 10 * 60 * 1000 // 10 minutes
+      };
+
+      console.log(`Password reset code for ${email}: ${resetCode}`);
+      
+      res.json({ 
+        message: "인증번호가 발송되었습니다.",
+        // For development only
+        code: resetCode 
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "인증번호 발송에 실패했습니다." });
+    }
+  });
+
+  // Verify password reset code
+  app.post("/api/auth/verify-reset-code", async (req, res) => {
+    try {
+      const { email, code } = req.body;
+      if (!email || !code) {
+        return res.status(400).json({ message: "이메일과 인증번호가 필요합니다." });
+      }
+
+      const reset = req.session.passwordReset;
+      if (!reset) {
+        return res.status(400).json({ message: "인증번호를 먼저 요청해주세요." });
+      }
+
+      if (reset.email !== email) {
+        return res.status(400).json({ message: "이메일이 일치하지 않습니다." });
+      }
+
+      if (Date.now() > reset.expires) {
+        return res.status(400).json({ message: "인증번호가 만료되었습니다. 다시 요청해주세요." });
+      }
+
+      if (reset.code !== code) {
+        return res.status(400).json({ message: "인증번호가 올바르지 않습니다." });
+      }
+
+      // Mark as verified
+      req.session.resetVerified = email;
+
+      res.json({ message: "인증이 완료되었습니다." });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "인증에 실패했습니다." });
+    }
+  });
+
+  // Reset password
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { email, code, newPassword } = req.body;
+      if (!email || !code || !newPassword) {
+        return res.status(400).json({ message: "모든 필드가 필요합니다." });
+      }
+
+      const reset = req.session.passwordReset;
+      if (!reset || reset.email !== email || reset.code !== code) {
+        return res.status(400).json({ message: "유효하지 않은 요청입니다." });
+      }
+
+      if (Date.now() > reset.expires) {
+        return res.status(400).json({ message: "인증번호가 만료되었습니다." });
+      }
+
+      // Reset password
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
+      }
+
+      // Hash new password
+      const bcrypt = require('bcryptjs');
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update password
+      await storage.updateUser(user.id, { password: hashedPassword });
+
+      // Clear session
+      delete req.session.passwordReset;
+      delete req.session.resetVerified;
+
+      res.json({ message: "비밀번호가 재설정되었습니다." });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "비밀번호 재설정에 실패했습니다." });
+    }
+  });
+
   // Development user switching functionality
   let currentTestUserId = "270a067e-d010-4aca-bc49-fc0cee248d90"; // Default to admin
 

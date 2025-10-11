@@ -12,6 +12,8 @@ import Checkout from "@/pages/checkout";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import RegisterSuccess from "@/pages/register-success";
+import FindEmail from "@/pages/find-email";
+import ResetPassword from "@/pages/reset-password";
 
 import Search from "@/pages/search";
 import MyPage from "@/pages/my-page";
@@ -35,6 +37,8 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/register-success" component={RegisterSuccess} />
+      <Route path="/find-email" component={FindEmail} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route component={NotFound} />
     </Switch>
   );
