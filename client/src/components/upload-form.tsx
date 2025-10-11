@@ -457,11 +457,6 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         }
       }
     }
-
-    // AI analysis for the first uploaded image
-    if (imageFiles.length === 0 && newFiles.length > 0) {
-      performAIAnalysis(newFiles[0]);
-    }
   };
 
   const removeImage = (index: number) => {
@@ -723,33 +718,56 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
 
               {/* Preview thumbnails */}
               {uploadedImages.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {uploadedImages.map((image, index) => (
-                    <div key={index} className="relative bg-slate-100 rounded-lg overflow-hidden h-20">
-                      <img src={image} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        className="absolute top-1 right-1 w-5 h-5 p-0"
-                        onClick={() => removeImage(index)}
-                        data-testid={`button-remove-image-${index}`}
-                      >
-                        <X className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  ))}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    {uploadedImages.map((image, index) => (
+                      <div key={index} className="relative bg-slate-100 rounded-lg overflow-hidden h-20">
+                        <img src={image} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="absolute top-1 right-1 w-5 h-5 p-0"
+                          onClick={() => removeImage(index)}
+                          data-testid={`button-remove-image-${index}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* AI Analysis Button */}
+                  <Button
+                    type="button"
+                    onClick={() => performAIAnalysis(imageFiles[0])}
+                    disabled={imageFiles.length === 0}
+                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
+                    data-testid="button-ai-analysis"
+                  >
+                    🤖 AI 자동분석
+                  </Button>
                 </div>
               )}
 
               {/* AI Analysis Result */}
               {aiAnalysisResult && (
                 <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg" data-testid="card-ai-analysis">
-                  <h4 className="font-semibold text-green-800 dark:text-green-200 mb-3">🤖 AI 환경기여 분석 결과</h4>
+                  <h4 className="font-semibold text-green-800 dark:text-green-200 mb-3">🤖 AI 분석 정보</h4>
                   
                   <div className="space-y-3">
-                    <div>
-                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">자재 종류</p>
-                      <p className="text-base text-slate-900 dark:text-slate-100" data-testid="text-material-type">{aiAnalysisResult.materialType}</p>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">자재 종류</p>
+                        <p className="text-base font-semibold text-slate-900 dark:text-slate-100" data-testid="text-material-type">{aiAnalysisResult.materialType}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">예상 수량</p>
+                        <p className="text-base font-semibold text-slate-900 dark:text-slate-100" data-testid="text-estimated-quantity">{aiAnalysisResult.estimatedQuantity}개</p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">예상 무게</p>
+                        <p className="text-base font-semibold text-slate-900 dark:text-slate-100" data-testid="text-estimated-weight">{aiAnalysisResult.estimatedWeight}kg</p>
+                      </div>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-3">
