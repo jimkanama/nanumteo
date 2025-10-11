@@ -18,6 +18,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from 'wouter';
 import type { User as UserType, Material } from "@shared/schema";
 import {
@@ -77,6 +78,7 @@ export default function MyPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState<string | null>(null);
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
+  const [editAccountType, setEditAccountType] = useState<'individual' | 'business'>('individual');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -409,6 +411,17 @@ export default function MyPage() {
                       </div>
                     </div>
 
+                    <Separator />
+
+                    <div>
+                      <Label>계정 유형</Label>
+                      <div className="p-2">
+                        <Badge variant={user.accountType === 'business' ? 'default' : 'secondary'}>
+                          {user.accountType === 'business' ? '사업자회원' : '개인회원'}
+                        </Badge>
+                      </div>
+                    </div>
+
                     {/* 사업자 정보 (사업자 계정인 경우에만 표시) */}
                     {user.accountType === 'business' && (
                       <>
@@ -418,15 +431,15 @@ export default function MyPage() {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                               <Label>사업자등록번호</Label>
-                              <div className="p-2 text-slate-800">{user.businessNumber}</div>
+                              <div className="p-2 text-slate-800">{user.businessNumber || '-'}</div>
                             </div>
                             <div>
                               <Label>사업자명</Label>
-                              <div className="p-2 text-slate-800">{user.businessName}</div>
+                              <div className="p-2 text-slate-800">{user.businessName || '-'}</div>
                             </div>
                             <div>
                               <Label>대표자명</Label>
-                              <div className="p-2 text-slate-800">{user.representativeName}</div>
+                              <div className="p-2 text-slate-800">{user.representativeName || '-'}</div>
                             </div>
                           </div>
                         </div>
@@ -763,15 +776,41 @@ export default function MyPage() {
       </div>
 
       {/* Profile Edit Dialog */}
-      <Dialog open={isProfileEditOpen} onOpenChange={setIsProfileEditOpen}>
+      <Dialog 
+        open={isProfileEditOpen} 
+        onOpenChange={(open) => {
+          setIsProfileEditOpen(open);
+          if (open && user) {
+            setEditAccountType(user.accountType || 'individual');
+          }
+        }}
+      >
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>프로필 수정</DialogTitle>
             <DialogDescription>
-              개인정보를 수정할 수 있습니다.
+              개인정보 및 계정 유형을 수정할 수 있습니다.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-account-type">계정 유형</Label>
+              <Select
+                value={editAccountType}
+                onValueChange={(value: 'individual' | 'business') => setEditAccountType(value)}
+              >
+                <SelectTrigger id="edit-account-type" data-testid="select-account-type">
+                  <SelectValue placeholder="계정 유형 선택" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="individual">개인회원</SelectItem>
+                  <SelectItem value="business">사업자회원</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Separator />
+
             <div>
               <Label htmlFor="edit-name">이름</Label>
               <Input 
@@ -809,14 +848,14 @@ export default function MyPage() {
               />
             </div>
 
-            {/* 사업자 정보 수정 (사업자 계정인 경우에만 표시) */}
-            {user?.accountType === 'business' && (
+            {/* 사업자 정보 (사업자 선택 시에만 표시) */}
+            {editAccountType === 'business' && (
               <>
                 <Separator />
                 <div className="space-y-4">
                   <h3 className="font-semibold text-slate-800">사업자 정보</h3>
                   <div>
-                    <Label htmlFor="edit-business-number">사업자등록번호</Label>
+                    <Label htmlFor="edit-business-number">사업자등록번호 *</Label>
                     <Input 
                       id="edit-business-number" 
                       defaultValue={user?.businessNumber || ''} 
@@ -825,7 +864,7 @@ export default function MyPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="edit-business-name">사업자명</Label>
+                    <Label htmlFor="edit-business-name">사업자명 *</Label>
                     <Input 
                       id="edit-business-name" 
                       defaultValue={user?.businessName || ''} 
@@ -834,7 +873,7 @@ export default function MyPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="edit-representative-name">대표자명</Label>
+                    <Label htmlFor="edit-representative-name">대표자명 *</Label>
                     <Input 
                       id="edit-representative-name" 
                       defaultValue={user?.representativeName || ''} 
@@ -861,12 +900,36 @@ export default function MyPage() {
                 const phone = (document.getElementById('edit-phone') as HTMLInputElement)?.value;
                 const address = (document.getElementById('edit-address') as HTMLInputElement)?.value;
                 
-                const updateData: any = { name, nickname, phone, address };
+                const updateData: any = { 
+                  name, 
+                  nickname, 
+                  phone, 
+                  address,
+                  accountType: editAccountType 
+                };
                 
-                if (user?.accountType === 'business') {
-                  updateData.businessNumber = (document.getElementById('edit-business-number') as HTMLInputElement)?.value;
-                  updateData.businessName = (document.getElementById('edit-business-name') as HTMLInputElement)?.value;
-                  updateData.representativeName = (document.getElementById('edit-representative-name') as HTMLInputElement)?.value;
+                if (editAccountType === 'business') {
+                  const businessNumber = (document.getElementById('edit-business-number') as HTMLInputElement)?.value;
+                  const businessName = (document.getElementById('edit-business-name') as HTMLInputElement)?.value;
+                  const representativeName = (document.getElementById('edit-representative-name') as HTMLInputElement)?.value;
+                  
+                  if (!businessNumber || !businessName || !representativeName) {
+                    toast({
+                      title: "입력 오류",
+                      description: "사업자 정보를 모두 입력해주세요.",
+                      variant: "destructive",
+                    });
+                    return;
+                  }
+                  
+                  updateData.businessNumber = businessNumber;
+                  updateData.businessName = businessName;
+                  updateData.representativeName = representativeName;
+                } else {
+                  // 개인회원으로 변경 시 사업자 정보 제거
+                  updateData.businessNumber = null;
+                  updateData.businessName = null;
+                  updateData.representativeName = null;
                 }
                 
                 updateProfileMutation.mutate(updateData);

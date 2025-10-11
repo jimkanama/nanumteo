@@ -624,7 +624,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/user/profile", requireAuth, async (req: any, res) => {
     try {
       const userId = req.session.userId;
-      const { name, nickname, phone, address, businessNumber, businessName, representativeName } = req.body;
+      const { name, nickname, phone, address, accountType, businessNumber, businessName, representativeName } = req.body;
 
       const updates: any = {
         name,
@@ -633,15 +633,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         address,
       };
 
-      // 사업자 정보가 있으면 업데이트
-      if (businessNumber !== undefined) {
+      // 계정 타입 업데이트
+      if (accountType !== undefined) {
+        updates.accountType = accountType;
+      }
+
+      // 사업자 정보 업데이트
+      if (accountType === 'business') {
         updates.businessNumber = businessNumber;
-      }
-      if (businessName !== undefined) {
         updates.businessName = businessName;
-      }
-      if (representativeName !== undefined) {
         updates.representativeName = representativeName;
+      } else if (accountType === 'individual') {
+        // 개인회원으로 변경 시 사업자 정보 제거
+        updates.businessNumber = null;
+        updates.businessName = null;
+        updates.representativeName = null;
       }
 
       const updatedUser = await storage.updateUser(userId, updates);
@@ -650,7 +656,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "사용자를 찾을 수 없습니다" });
       }
 
-      res.json(updatedUser);
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
     } catch (error: any) {
       console.error("Profile update error:", error);
       res.status(500).json({ message: error.message });
