@@ -212,20 +212,22 @@ export default function Header() {
                       <span>마이페이지</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/settings" className="flex items-center space-x-2 w-full">
-                      <Settings className="w-4 h-4" />
-                      <span>설정</span>
-                    </Link>
-                  </DropdownMenuItem>
                   {user?.userType === "admin" && (
-                    <DropdownMenuItem 
-                      onClick={handleDownloadSource}
-                      className="flex items-center space-x-2 w-full cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>소스코드 다운로드</span>
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/settings" className="flex items-center space-x-2 w-full">
+                          <Settings className="w-4 h-4" />
+                          <span>설정</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={handleDownloadSource}
+                        className="flex items-center space-x-2 w-full cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>소스코드 다운로드</span>
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
@@ -328,31 +330,33 @@ export default function Header() {
                     </Button>
                   </Link>
                   
-                  {/* Settings Link */}
-                  <Link href="/settings">
-                    <Button
-                      variant={isActive("/settings") ? "default" : "ghost"}
-                      className="w-full justify-start flex items-center space-x-2 mb-2"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      <Settings className="w-4 h-4" />
-                      <span>설정</span>
-                    </Button>
-                  </Link>
-                  
-                  {/* Download Source Code Button (Admin only) */}
+                  {/* Settings Link (Admin only) */}
                   {user?.userType === "admin" && (
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start flex items-center space-x-2 mb-2"
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        handleDownloadSource();
-                      }}
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>소스코드 다운로드</span>
-                    </Button>
+                    <>
+                      <Link href="/settings">
+                        <Button
+                          variant={isActive("/settings") ? "default" : "ghost"}
+                          className="w-full justify-start flex items-center space-x-2 mb-2"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          <Settings className="w-4 h-4" />
+                          <span>설정</span>
+                        </Button>
+                      </Link>
+                      
+                      {/* Download Source Code Button */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start flex items-center space-x-2 mb-2"
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          handleDownloadSource();
+                        }}
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>소스코드 다운로드</span>
+                      </Button>
+                    </>
                   )}
                   
                   {/* Logout Button */}
