@@ -233,7 +233,7 @@ export class DatabaseStorage implements IStorage {
     // Generate email verification token
     const emailVerificationToken = crypto.randomBytes(32).toString('hex');
     
-    const userToInsert = {
+    const userToInsert: any = {
       username: userData.username || userData.nickname,
       name: userData.name || userData.nickname,
       email: userData.email,
@@ -244,7 +244,15 @@ export class DatabaseStorage implements IStorage {
       location: userData.location,
       userType: userData.userType || "user",
       emailVerificationToken,
+      accountType: userData.accountType || 'individual',
     };
+
+    // 사업자 정보가 있으면 추가
+    if (userData.accountType === 'business') {
+      userToInsert.businessNumber = userData.businessNumber;
+      userToInsert.businessName = userData.businessName;
+      userToInsert.representativeName = userData.representativeName;
+    }
 
     const [newUser] = await db.insert(users).values(userToInsert).returning();
     return newUser;
