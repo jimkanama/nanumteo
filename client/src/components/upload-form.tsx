@@ -380,12 +380,26 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
   const performAIAnalysis = async (file: File) => {
     try {
       const compressedDataUrl = await compressImage(file);
-      const response = await apiRequest("POST", "/api/ai/analyze", {
-        image: compressedDataUrl
+      const base64Data = compressedDataUrl.includes('base64,') 
+        ? compressedDataUrl.split('base64,')[1] 
+        : compressedDataUrl;
+      
+      const response = await apiRequest("POST", "/api/materials/analyze", {
+        imageBase64: base64Data
       });
       setAiAnalysisResult(response);
+      
+      toast({
+        title: "AI 분석 완료",
+        description: "자재 이미지가 성공적으로 분석되었습니다.",
+      });
     } catch (error) {
       console.error("AI 분석 오류:", error);
+      toast({
+        title: "AI 분석 실패",
+        description: "이미지 분석 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -713,11 +727,82 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
                         variant="destructive"
                         className="absolute top-1 right-1 w-5 h-5 p-0"
                         onClick={() => removeImage(index)}
+                        data-testid={`button-remove-image-${index}`}
                       >
                         <X className="w-3 h-3" />
                       </Button>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* AI Analysis Result */}
+              {aiAnalysisResult && (
+                <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg" data-testid="card-ai-analysis">
+                  <h4 className="font-semibold text-green-800 dark:text-green-200 mb-3">🤖 AI 환경기여 분석 결과</h4>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">자재 종류</p>
+                      <p className="text-base text-slate-900 dark:text-slate-100" data-testid="text-material-type">{aiAnalysisResult.materialType}</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">상태 점수</p>
+                        <p className="text-base text-slate-900 dark:text-slate-100" data-testid="text-condition-score">{aiAnalysisResult.conditionScore}/10</p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">재활용 가능성</p>
+                        <p className="text-base text-slate-900 dark:text-slate-100" data-testid="text-recycling-potential">{aiAnalysisResult.recyclingPotential}/10</p>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">예상 환경 기여</p>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="bg-white dark:bg-slate-800 p-2 rounded">
+                          <span className="text-slate-600 dark:text-slate-400">탄소 절감: </span>
+                          <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-carbon-savings">
+                            {aiAnalysisResult.environmentalImpact?.carbonSavings || 0}kg CO₂
+                          </span>
+                        </div>
+                        <div className="bg-white dark:bg-slate-800 p-2 rounded">
+                          <span className="text-slate-600 dark:text-slate-400">폐기물 감소: </span>
+                          <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-waste-reduction">
+                            {aiAnalysisResult.environmentalImpact?.wasteReduction || 0}kg
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {aiAnalysisResult.recommendations && aiAnalysisResult.recommendations.length > 0 && (
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">재활용 제안</p>
+                        <ul className="text-sm text-slate-600 dark:text-slate-400 space-y-1">
+                          {aiAnalysisResult.recommendations.slice(0, 3).map((rec: string, idx: number) => (
+                            <li key={idx} className="flex items-start" data-testid={`text-recommendation-${idx}`}>
+                              <span className="mr-1">•</span>
+                              <span>{rec}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    
+                    {aiAnalysisResult.suggestedUses && aiAnalysisResult.suggestedUses.length > 0 && (
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">제안된 용도</p>
+                        <div className="flex flex-wrap gap-1">
+                          {aiAnalysisResult.suggestedUses.map((use: string, idx: number) => (
+                            <span key={idx} className="text-xs bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200 px-2 py-1 rounded" data-testid={`tag-suggested-use-${idx}`}>
+                              {use}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
