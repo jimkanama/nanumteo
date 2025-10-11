@@ -31,6 +31,7 @@ export default function Header() {
     email: string;
     nickname: string;
     userType: "user" | "admin";
+    accountType: "individual" | "business";
     carbonPoints: number;
     totalCarbonSaved: number;
     level: string;
@@ -198,8 +199,8 @@ export default function Header() {
                     </Avatar>
                     <div className="text-left">
                       <div className="text-sm font-medium">{user.nickname || user.name}</div>
-                      <div className="text-xs text-slate-500 capitalize">
-                        {user.userType === "admin" ? "관리자" : "회원"}
+                      <div className="text-xs text-slate-500">
+                        {user.accountType === "business" ? "사업자" : "개인"}
                       </div>
                     </div>
                   </Button>
@@ -310,7 +311,7 @@ export default function Header() {
                     <div className="text-left">
                       <div className="text-sm font-medium">{user.nickname || user.name}</div>
                       <div className="text-xs text-slate-500">
-                        {user.userType === "admin" ? "관리자" : "회원"} • {user.carbonPoints}P
+                        {user.accountType === "business" ? "사업자" : "개인"} • {user.carbonPoints}P
                       </div>
                     </div>
                   </div>
