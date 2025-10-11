@@ -8,6 +8,8 @@ export interface AIAnalysisResult {
   materialType: string;
   conditionScore: number; // 1-10 scale
   recyclingPotential: number; // 1-10 scale
+  estimatedQuantity: number; // 예상 수량 (개)
+  estimatedWeight: number; // 예상 무게 (kg)
   recommendations: string[];
   environmentalImpact: {
     carbonSavings: number;
@@ -26,13 +28,16 @@ export async function analyzeMaterialImage(imageBase64: string): Promise<AIAnaly
           role: "system",
           content: `당신은 건설 폐자재 재활용 전문가입니다. 이미지를 분석하여 다음 정보를 JSON 형식으로 제공해주세요:
           
-          1. materialType: 자재 유형 (목재, 철근/철골, 벽돌/블록, 타일/석재, 보온재, 기타 중 하나)
+          1. materialType: 자재 유형 (목재, 철재, 석재, 벽돌/블록, 타일, 보온재, 기타 중 하나)
           2. conditionScore: 상태 점수 (1-10, 10이 최상)
           3. recyclingPotential: 재활용 가능성 (1-10, 10이 최상)
-          4. recommendations: 구체적인 재활용 방법 배열 (최대 5개)
-          5. environmentalImpact: { carbonSavings: 예상 탄소 절감량(kg), wasteReduction: 폐기물 감소량(kg) }
-          6. suggestedUses: 추천 활용 방법 배열 (최대 3개)
+          4. estimatedQuantity: 예상 수량 (개 단위로 숫자만)
+          5. estimatedWeight: 예상 무게 (kg 단위로 숫자만)
+          6. recommendations: 구체적인 재활용 방법 배열 (최대 5개)
+          7. environmentalImpact: { carbonSavings: 예상 탄소 절감량(kg), wasteReduction: 폐기물 감소량(kg) }
+          8. suggestedUses: 추천 활용 방법 배열 (최대 3개)
           
+          이미지를 보고 자재의 개수와 대략적인 무게를 추정해주세요.
           모든 텍스트는 한국어로 작성하고, 건설업계 전문 용어를 사용해주세요.`,
         },
         {
@@ -61,6 +66,8 @@ export async function analyzeMaterialImage(imageBase64: string): Promise<AIAnaly
       materialType: result.materialType || "기타",
       conditionScore: Math.max(1, Math.min(10, result.conditionScore || 5)),
       recyclingPotential: Math.max(1, Math.min(10, result.recyclingPotential || 5)),
+      estimatedQuantity: result.estimatedQuantity || 0,
+      estimatedWeight: result.estimatedWeight || 0,
       recommendations: result.recommendations || ["전문가 상담 필요"],
       environmentalImpact: {
         carbonSavings: result.environmentalImpact?.carbonSavings || 0,
