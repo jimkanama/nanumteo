@@ -384,14 +384,17 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
         ? compressedDataUrl.split('base64,')[1] 
         : compressedDataUrl;
       
-      const response = await apiRequest("POST", "/api/materials/analyze", {
+      const response: any = await apiRequest("POST", "/api/materials/analyze", {
         imageBase64: base64Data
       });
+      
+      console.log("AI 분석 응답:", response);
       setAiAnalysisResult(response);
+      console.log("AI 분석 결과 저장 완료");
       
       toast({
         title: "AI 분석 완료",
-        description: "자재 이미지가 성공적으로 분석되었습니다.",
+        description: `${response.materialType || '자재'} 분석 완료 - 상태: ${response.conditionScore}/10, 재활용: ${response.recyclingPotential}/10`,
       });
     } catch (error) {
       console.error("AI 분석 오류:", error);
@@ -645,6 +648,8 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       ? data.customCategory 
       : data.category;
     
+    console.log("현재 aiAnalysisResult 값:", aiAnalysisResult);
+    
     const materialData = {
       ...data,
       category: finalCategory, // Use final category (either selected or custom)
@@ -659,13 +664,13 @@ export default function UploadForm({ editMaterialId }: UploadFormProps) {
       estimatedWeight: data.estimatedWeight || "", // Keep as string
       weight: (parseFloat(data.estimatedWeight.replace(/[^0-9.]/g, '')) || 0).toString(), // Extract number from string and convert to string
       volume: (parseFloat(data.quantity.replace(/[^0-9.]/g, '')) || 1).toString(), // Extract number from string and convert to string
-      aiAnalysis: aiAnalysisResult, // Include AI analysis if available
+      aiAnalysis: aiAnalysisResult || null, // Include AI analysis if available, otherwise null
     };
     
     // Remove customCategory from submission data as it's not part of the database schema
     delete (materialData as any).customCategory;
 
-    console.log("Submitting material data:", materialData); // Debug log
+    console.log("자재 등록 데이터 (aiAnalysis 포함):", materialData); // Debug log
     createMaterialMutation.mutate(materialData as any);
   };
 
