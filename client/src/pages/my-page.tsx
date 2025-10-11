@@ -144,6 +144,27 @@ export default function MyPage() {
     },
   });
 
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("PUT", "/api/user/profile", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user/me"] });
+      toast({
+        title: "프로필 수정 완료",
+        description: "프로필 정보가 성공적으로 수정되었습니다.",
+      });
+      setIsProfileEditOpen(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "프로필 수정 실패",
+        description: error.message || "프로필 수정 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleEditMaterial = (materialId: string) => {
     console.log("HandleEditMaterial - materialId:", materialId);
     console.log("HandleEditMaterial - navigating to:", `/edit-material?id=${materialId}`);
@@ -387,6 +408,31 @@ export default function MyPage() {
                         {user.address}
                       </div>
                     </div>
+
+                    {/* 사업자 정보 (사업자 계정인 경우에만 표시) */}
+                    {user.accountType === 'business' && (
+                      <>
+                        <Separator />
+                        <div className="space-y-4">
+                          <h3 className="font-semibold text-slate-800">사업자 정보</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <Label>사업자등록번호</Label>
+                              <div className="p-2 text-slate-800">{user.businessNumber}</div>
+                            </div>
+                            <div>
+                              <Label>사업자명</Label>
+                              <div className="p-2 text-slate-800">{user.businessName}</div>
+                            </div>
+                            <div>
+                              <Label>대표자명</Label>
+                              <div className="p-2 text-slate-800">{user.representativeName}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
                     <Separator />
                     <div className="flex items-center justify-between text-sm text-slate-600">
                       <div className="flex items-center gap-2">
@@ -718,7 +764,7 @@ export default function MyPage() {
 
       {/* Profile Edit Dialog */}
       <Dialog open={isProfileEditOpen} onOpenChange={setIsProfileEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>프로필 수정</DialogTitle>
             <DialogDescription>
@@ -732,6 +778,7 @@ export default function MyPage() {
                 id="edit-name" 
                 defaultValue={user?.name} 
                 placeholder="이름을 입력하세요"
+                data-testid="input-edit-name"
               />
             </div>
             <div>
@@ -740,6 +787,7 @@ export default function MyPage() {
                 id="edit-nickname" 
                 defaultValue={user?.nickname} 
                 placeholder="닉네임을 입력하세요"
+                data-testid="input-edit-nickname"
               />
             </div>
             <div>
@@ -748,6 +796,7 @@ export default function MyPage() {
                 id="edit-phone" 
                 defaultValue={user?.phone} 
                 placeholder="전화번호를 입력하세요"
+                data-testid="input-edit-phone"
               />
             </div>
             <div>
@@ -756,23 +805,76 @@ export default function MyPage() {
                 id="edit-address" 
                 defaultValue={user?.address} 
                 placeholder="주소를 입력하세요"
+                data-testid="input-edit-address"
               />
             </div>
+
+            {/* 사업자 정보 수정 (사업자 계정인 경우에만 표시) */}
+            {user?.accountType === 'business' && (
+              <>
+                <Separator />
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-slate-800">사업자 정보</h3>
+                  <div>
+                    <Label htmlFor="edit-business-number">사업자등록번호</Label>
+                    <Input 
+                      id="edit-business-number" 
+                      defaultValue={user?.businessNumber || ''} 
+                      placeholder="000-00-00000"
+                      data-testid="input-edit-business-number"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-business-name">사업자명</Label>
+                    <Input 
+                      id="edit-business-name" 
+                      defaultValue={user?.businessName || ''} 
+                      placeholder="사업자명을 입력하세요"
+                      data-testid="input-edit-business-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-representative-name">대표자명</Label>
+                    <Input 
+                      id="edit-representative-name" 
+                      defaultValue={user?.representativeName || ''} 
+                      placeholder="대표자명을 입력하세요"
+                      data-testid="input-edit-representative-name"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsProfileEditOpen(false)}>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsProfileEditOpen(false)}
+              data-testid="button-cancel-profile-edit"
+            >
               취소
             </Button>
             <Button 
               onClick={() => {
-                toast({
-                  title: "프로필 수정 완료",
-                  description: "프로필 정보가 성공적으로 수정되었습니다.",
-                });
-                setIsProfileEditOpen(false);
+                const name = (document.getElementById('edit-name') as HTMLInputElement)?.value;
+                const nickname = (document.getElementById('edit-nickname') as HTMLInputElement)?.value;
+                const phone = (document.getElementById('edit-phone') as HTMLInputElement)?.value;
+                const address = (document.getElementById('edit-address') as HTMLInputElement)?.value;
+                
+                const updateData: any = { name, nickname, phone, address };
+                
+                if (user?.accountType === 'business') {
+                  updateData.businessNumber = (document.getElementById('edit-business-number') as HTMLInputElement)?.value;
+                  updateData.businessName = (document.getElementById('edit-business-name') as HTMLInputElement)?.value;
+                  updateData.representativeName = (document.getElementById('edit-representative-name') as HTMLInputElement)?.value;
+                }
+                
+                updateProfileMutation.mutate(updateData);
               }}
+              disabled={updateProfileMutation.isPending}
+              data-testid="button-save-profile"
             >
-              저장
+              {updateProfileMutation.isPending ? "저장 중..." : "저장"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -621,16 +621,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update user profile endpoint
-  app.put("/api/user/profile", async (req, res) => {
+  app.put("/api/user/profile", requireAuth, async (req: any, res) => {
     try {
-      // Mock update - in real app would validate and update user
-      const updatedUser = {
-        id: "270a067e-d010-4aca-bc49-fc0cee248d90",
-        ...req.body,
-        updatedAt: new Date().toISOString()
+      const userId = req.session.userId;
+      const { name, nickname, phone, address, businessNumber, businessName, representativeName } = req.body;
+
+      const updates: any = {
+        name,
+        nickname,
+        phone,
+        address,
       };
+
+      // 사업자 정보가 있으면 업데이트
+      if (businessNumber !== undefined) {
+        updates.businessNumber = businessNumber;
+      }
+      if (businessName !== undefined) {
+        updates.businessName = businessName;
+      }
+      if (representativeName !== undefined) {
+        updates.representativeName = representativeName;
+      }
+
+      const updatedUser = await storage.updateUser(userId, updates);
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "사용자를 찾을 수 없습니다" });
+      }
+
       res.json(updatedUser);
     } catch (error: any) {
+      console.error("Profile update error:", error);
       res.status(500).json({ message: error.message });
     }
   });
