@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { userRegistrationSchema, type UserRegistration } from "@shared/schema";
@@ -40,6 +41,10 @@ export default function Register() {
       confirmPassword: "",
       phone: "",
       address: "",
+      accountType: "individual",
+      businessNumber: "",
+      businessName: "",
+      representativeName: "",
     },
   });
 
@@ -326,6 +331,24 @@ export default function Register() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {/* 개인/사업자 선택 탭 */}
+              <FormField
+                control={form.control}
+                name="accountType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Tabs value={field.value} onValueChange={field.onChange} className="w-full">
+                        <TabsList className="grid w-full grid-cols-2">
+                          <TabsTrigger value="individual" data-testid="tab-individual">개인</TabsTrigger>
+                          <TabsTrigger value="business" data-testid="tab-business">사업자</TabsTrigger>
+                        </TabsList>
+                      </Tabs>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="email"
@@ -558,6 +581,75 @@ export default function Register() {
                   </FormItem>
                 )}
               />
+
+              {/* 사업자 회원가입 추가 필드 */}
+              {form.watch("accountType") === "business" && (
+                <>
+                  <div className="border-t pt-4 mt-4">
+                    <h3 className="text-lg font-semibold mb-4 text-gray-700">사업자 정보</h3>
+                    
+                    <FormField
+                      control={form.control}
+                      name="businessNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            사업자등록번호 <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="123-45-67890" 
+                              {...field}
+                              data-testid="input-business-number"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="businessName"
+                      render={({ field }) => (
+                        <FormItem className="mt-4">
+                          <FormLabel>
+                            사업자명 <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="주식회사 나눔터" 
+                              {...field}
+                              data-testid="input-business-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="representativeName"
+                      render={({ field }) => (
+                        <FormItem className="mt-4">
+                          <FormLabel>
+                            대표자명 <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="홍길동" 
+                              {...field}
+                              data-testid="input-representative-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </>
+              )}
 
               <Button 
                 type="submit" 

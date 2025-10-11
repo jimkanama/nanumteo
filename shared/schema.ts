@@ -5,6 +5,8 @@ import { z } from "zod";
 
 // User type enum for regular users and admin
 export const userTypeEnum = pgEnum('user_type', ['user', 'admin']);
+// Account type enum for individual and business
+export const accountTypeEnum = pgEnum('account_type', ['individual', 'business']);
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -17,6 +19,10 @@ export const users = pgTable("users", {
   address: text("address").notNull(),
   location: jsonb("location").$type<{ lat: number; lng: number }>(),
   userType: userTypeEnum("user_type").notNull(), // user or admin
+  accountType: accountTypeEnum("account_type").default('individual'), // individual or business
+  businessNumber: text("business_number"), // 사업자등록번호 (사업자인 경우)
+  businessName: text("business_name"), // 사업자명 (사업자인 경우)
+  representativeName: text("representative_name"), // 대표자명 (사업자인 경우)
   carbonPoints: integer("carbon_points").default(0),
   totalCarbonSaved: decimal("total_carbon_saved", { precision: 10, scale: 2 }).default("0"),
   level: text("level").default("bronze"), // bronze, silver, gold, platinum
@@ -190,9 +196,22 @@ export const userRegistrationSchema = insertUserSchema.omit({
     lat: z.number(),
     lng: z.number(),
   }).optional(),
+  accountType: z.enum(['individual', 'business']).default('individual'),
+  businessNumber: z.string().optional(),
+  businessName: z.string().optional(),
+  representativeName: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "비밀번호가 일치하지 않습니다.",
   path: ["confirmPassword"],
+}).refine((data) => {
+  // 사업자인 경우 사업자 정보 필수
+  if (data.accountType === 'business') {
+    return !!data.businessNumber && !!data.businessName && !!data.representativeName;
+  }
+  return true;
+}, {
+  message: "사업자 정보를 모두 입력해주세요.",
+  path: ["businessNumber"],
 });
 
 // User login schema
