@@ -1,0 +1,29 @@
+{
+  "name": "나눔터 - 건설 폐자재 나눔 플랫폼",
+  "short_name": "나눔터",
+  "description": "건설 폐자재를 나누고 탄소 절감 포인트를 적립하는 친환경 플랫폼",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "utilities"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}
