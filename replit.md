@@ -45,6 +45,7 @@ The platform facilitates material registration, map-based discovery, automatic d
 - **Material Editing**: Dedicated page for editing registered materials.
 - **Administrator Role System**: Admin dashboard for managing shop items, users, and system statistics.
 - **Carbon Credit System**: Calculates carbon savings, awards points, and tracks user levels based on environmental contributions.
+- **PWA Support**: Progressive Web App with manifest.json, service worker, and install prompt for Android app-like experience.
 
 ## External Dependencies
 
