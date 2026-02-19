@@ -156,13 +156,13 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
   };
 
   return (
-    <Card className="overflow-hidden hover:shadow-md transition-shadow">
-      <div className="relative">
+    <Card className="overflow-hidden rounded-2xl border-0 premium-shadow hover:premium-shadow-lg transition-all duration-300 hover:-translate-y-1">
+      <div className="relative overflow-hidden">
         {material.images && material.images.length > 0 ? (
           <img
             src={material.images[0]}
             alt={material.title}
-            className={`w-full h-48 object-cover ${
+            className={`w-full h-48 object-cover hover:scale-105 transition-transform duration-500 ${
               material.status === 'shared' ? 'blur-sm filter grayscale' : ''
             }`}
           />
@@ -182,30 +182,30 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
         {/* 나눔완료 오버레이 */}
         {material.status === 'shared' && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-            <div className="bg-green-600 text-white px-6 py-3 rounded-lg font-bold text-lg shadow-lg border-2 border-green-400">
+            <div className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-3 rounded-xl font-bold text-lg shadow-xl">
               ✓ 나눔완료
             </div>
           </div>
         )}
         
         <div className="absolute top-3 left-3">
-          <Badge className={`${getCategoryColor(material.category)} text-white text-xs`}>
+          <Badge className={`${getCategoryColor(material.category)} text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm`}>
             {material.category}
           </Badge>
         </div>
         
         <div className="absolute top-3 right-3">
-          <Badge variant="secondary" className="bg-white text-slate-700 text-xs shadow">
+          <Badge variant="secondary" className="bg-white/95 backdrop-blur-sm text-slate-700 text-xs shadow-sm rounded-full px-3 py-1">
             <MapPin className="w-3 h-3 mr-1 text-primary" />
             {getDisplayAddress(false)}
           </Badge>
         </div>
       </div>
       
-      <CardContent className="p-4">
+      <CardContent className="p-5">
         {/* 자재 기본 정보 */}
         <div className="mb-3">
-          <h4 className="font-semibold text-slate-800 text-lg mb-1">
+          <h4 className="font-bold text-slate-900 text-lg mb-1">
             {material.materialName || material.title}
           </h4>
           <div className="flex items-center gap-2 text-sm text-slate-500">
@@ -256,7 +256,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
 
         {/* 추가설명 */}
         {material.description && (
-          <div className="mb-4 p-3 bg-slate-50 rounded-lg">
+          <div className="mb-4 p-3 bg-slate-50/70 rounded-xl">
             <div className="text-xs text-slate-600 mb-1">추가설명</div>
             <p className="text-sm text-slate-700 line-clamp-2">{material.description}</p>
           </div>
@@ -267,7 +267,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
             <svg className="w-4 h-4 text-primary mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
             </svg>
-            <span>탄소절감 <span className="font-medium text-primary">+{material.points}P</span></span>
+            <span>탄소절감 <span className="font-semibold text-emerald-600">+{material.points}P</span></span>
           </div>
           
           {(material.averageRating || material.reviewCount) && (
@@ -298,7 +298,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
             <Button
               onClick={() => onEdit?.(material.id)}
               variant="outline"
-              className="flex-1 font-bold"
+              className="flex-1 font-bold rounded-xl"
               disabled={material.status === 'shared'}
             >
               <Edit className="w-4 h-4 mr-2" />
@@ -307,7 +307,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
             <Button
               onClick={() => onDelete?.(material.id)}
               variant="destructive"
-              className="flex-1 font-bold"
+              className="flex-1 font-bold rounded-xl"
               disabled={material.status === 'shared'}
             >
               <Trash2 className="w-4 h-4 mr-2" />
@@ -319,7 +319,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
           <div className="flex space-x-2">
             <Button
               onClick={() => onRequest?.(material.id)}
-              className="flex-1 bg-primary text-white hover:bg-green-600 font-bold"
+              className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-700 font-bold rounded-xl shadow-sm hover:shadow-md transition-all"
               disabled={material.status !== "available"}
             >
               {material.status === "available" ? (
@@ -337,7 +337,7 @@ export default function MaterialCard({ material, onRequest, onEdit, onDelete, is
               variant="outline"
               size="icon"
               onClick={handleFavorite}
-              className={isFavorited ? "text-red-500 border-red-200" : ""}
+              className={`rounded-xl ${isFavorited ? "text-red-500 border-red-200" : ""}`}
               disabled={material.status === 'shared'}
             >
               <Heart className={`w-4 h-4 ${isFavorited ? "fill-current" : ""}`} />

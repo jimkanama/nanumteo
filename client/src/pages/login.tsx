@@ -49,23 +49,23 @@ export default function Login() {
   };
 
   return (
-    <div className="container max-w-md mx-auto py-8">
-      <div className="mb-4">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-gradient-to-b from-slate-50 to-white">
+      <div className="mb-6 w-full max-w-md">
         <Link href="/">
-          <Button variant="ghost" className="text-gray-600 hover:text-gray-800">
+          <Button variant="ghost" className="text-slate-500 hover:text-slate-700">
             <ArrowLeft className="mr-2 h-4 w-4" />
             이전으로
           </Button>
         </Link>
       </div>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-green-700">나눔터 로그인</CardTitle>
-          <CardDescription>
+      <Card className="w-full max-w-md rounded-2xl premium-shadow-lg border-0">
+        <CardHeader className="text-center pb-2 pt-8">
+          <CardTitle className="text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 to-teal-600">나눔터 로그인</CardTitle>
+          <CardDescription className="text-slate-500 mt-2">
             건설 폐자재 나눔 플랫폼에 로그인하세요
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-8 pb-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
@@ -98,7 +98,7 @@ export default function Login() {
 
               <Button 
                 type="submit" 
-                className="w-full" 
+                className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl h-11 font-semibold shadow-sm" 
                 disabled={loginMutation.isPending}
               >
                 {loginMutation.isPending ? (
@@ -114,19 +114,19 @@ export default function Login() {
           </Form>
 
           <div className="mt-4 flex justify-center gap-4 text-sm">
-            <Link href="/find-email" className="text-gray-600 hover:text-green-600 hover:underline">
+            <Link href="/find-email" className="text-slate-500 hover:text-emerald-600 transition-colors hover:underline">
               이메일 찾기
             </Link>
-            <span className="text-gray-400">|</span>
-            <Link href="/reset-password" className="text-gray-600 hover:text-green-600 hover:underline">
+            <span className="text-slate-300">|</span>
+            <Link href="/reset-password" className="text-slate-500 hover:text-emerald-600 transition-colors hover:underline">
               비밀번호 재설정
             </Link>
           </div>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-slate-500">
               계정이 없으신가요?{" "}
-              <Link href="/register" className="text-green-600 hover:underline">
+              <Link href="/register" className="text-emerald-600 font-semibold hover:underline">
                 회원가입
               </Link>
             </p>

@@ -2,54 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap');
+
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(20, 14.3%, 4.1%);
-  --muted: hsl(60, 4.8%, 95.9%);
-  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --background: hsl(210, 20%, 98%);
+  --foreground: hsl(220, 25%, 10%);
+  --muted: hsl(220, 14%, 96%);
+  --muted-foreground: hsl(220, 10%, 46%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --popover-foreground: hsl(220, 25%, 10%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(20, 14.3%, 4.1%);
-  --border: hsl(20, 5.9%, 90%);
-  --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(142, 76%, 36%);
-  --primary-foreground: hsl(138, 62%, 47%);
-  --secondary: hsl(158, 64%, 52%);
-  --secondary-foreground: hsl(160, 84%, 39%);
-  --accent: hsl(152, 76%, 36%);
-  --accent-foreground: hsl(24, 9.8%, 10%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
-  --radius: 0.5rem;
-  --eco-light: hsl(138, 76%, 92%);
-  --eco-dark: hsl(155, 100%, 6%);
+  --card-foreground: hsl(220, 25%, 10%);
+  --border: hsl(220, 13%, 91%);
+  --input: hsl(220, 13%, 91%);
+  --primary: hsl(152, 68%, 32%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(160, 50%, 45%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(220, 14%, 96%);
+  --accent-foreground: hsl(220, 25%, 10%);
+  --destructive: hsl(0, 72%, 51%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --ring: hsl(152, 68%, 32%);
+  --radius: 0.75rem;
+  --eco-light: hsl(152, 60%, 95%);
+  --eco-dark: hsl(152, 80%, 12%);
 }
 
 .dark {
-  --background: hsl(240, 10%, 3.9%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 3.9%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(142, 76%, 36%);
-  --primary-foreground: hsl(138, 62%, 47%);
-  --secondary: hsl(158, 64%, 52%);
-  --secondary-foreground: hsl(160, 84%, 39%);
-  --accent: hsl(152, 76%, 36%);
-  --accent-foreground: hsl(0, 0%, 98%);
+  --background: hsl(224, 25%, 8%);
+  --foreground: hsl(210, 20%, 98%);
+  --muted: hsl(224, 15%, 15%);
+  --muted-foreground: hsl(220, 10%, 55%);
+  --popover: hsl(224, 25%, 10%);
+  --popover-foreground: hsl(210, 20%, 98%);
+  --card: hsl(224, 25%, 10%);
+  --card-foreground: hsl(210, 20%, 98%);
+  --border: hsl(224, 15%, 18%);
+  --input: hsl(224, 15%, 18%);
+  --primary: hsl(152, 68%, 38%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(160, 50%, 40%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(224, 15%, 15%);
+  --accent-foreground: hsl(210, 20%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
-  --radius: 0.5rem;
-  --eco-light: hsl(138, 76%, 92%);
-  --eco-dark: hsl(155, 100%, 6%);
+  --ring: hsl(152, 68%, 38%);
+  --radius: 0.75rem;
+  --eco-light: hsl(152, 60%, 95%);
+  --eco-dark: hsl(152, 80%, 12%);
 }
 
 @layer base {
@@ -58,21 +60,57 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply antialiased bg-background text-foreground;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight;
+    font-weight: 700;
   }
 }
 
 @layer utilities {
   .eco-gradient {
-    background: linear-gradient(135deg, hsl(142, 76%, 36%) 0%, hsl(158, 64%, 52%) 100%);
+    background: linear-gradient(135deg, hsl(152, 68%, 28%) 0%, hsl(168, 55%, 38%) 50%, hsl(152, 68%, 32%) 100%);
+  }
+  
+  .eco-gradient-subtle {
+    background: linear-gradient(135deg, hsl(152, 60%, 95%) 0%, hsl(168, 50%, 96%) 100%);
   }
   
   .eco-light-bg {
-    background-color: hsl(138, 76%, 92%);
+    background-color: hsl(152, 60%, 95%);
   }
   
   .eco-dark-text {
-    color: hsl(155, 100%, 6%);
+    color: hsl(152, 80%, 12%);
+  }
+  
+  .glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  
+  .premium-shadow {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+  }
+  
+  .premium-shadow-lg {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 10px 40px rgba(0,0,0,0.08);
+  }
+  
+  .premium-shadow-xl {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.06);
   }
 }
 
@@ -118,8 +156,8 @@
 /* Enhanced popup animations */
 .animated-material-popup .leaflet-popup-content-wrapper {
   animation: popupSlideIn 0.4s ease-out;
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 
 @keyframes popupSlideIn {
@@ -133,44 +171,26 @@
   }
 }
 
-/* 모든 버튼 텍스트 가독성 개선 */
 @layer components {
-  .btn {
-    @apply font-bold;
-  }
-  
-  button, 
-  [role="button"],
-  .button {
-    @apply font-bold;
-  }
-  
-  /* Shadcn 버튼 컴포넌트 스타일 강제 적용 */
-  .button-base {
-    font-weight: 700 !important;
-  }
-  
-  /* 지도 팝업 스타일 개선 */
   .material-popup .leaflet-popup-content-wrapper {
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
   }
   
   .material-popup .leaflet-popup-tip {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   }
   
-  /* Animated Map Popup Styles */
   .animated-material-popup {
     animation: popupFadeIn 0.4s ease-out;
   }
 
   .animated-material-popup .leaflet-popup-content-wrapper {
-    border-radius: 12px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(8px);
-    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.96);
     overflow: hidden;
   }
 
@@ -180,8 +200,8 @@
   }
 
   .animated-material-popup .leaflet-popup-tip {
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-top: none;
     border-left: none;
   }
@@ -197,10 +217,9 @@
     }
   }
 
-  /* Enhanced marker animations */
   .custom-material-marker {
     animation: markerBounce 0.6s ease-out;
-    transition: all 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .custom-material-marker:hover {
@@ -223,7 +242,6 @@
     }
   }
 
-  /* Leaflet popup z-index fixes */
   .leaflet-popup {
     z-index: 1000 !important;
   }
@@ -240,12 +258,10 @@
     z-index: 1002 !important;
   }
 
-  /* Material request modal z-index - ensure it's above everything */
   .material-request-modal {
     z-index: 9999 !important;
   }
 
-  /* Dialog overlay and content z-index fixes */
   [data-radix-portal] {
     z-index: 9998 !important;
   }
@@ -258,7 +274,6 @@
     z-index: 9999 !important;
   }
 
-  /* Shadcn Dialog component z-index overrides */
   [data-state="open"][data-radix-dialog-overlay] {
     z-index: 9998 !important;
   }
@@ -267,111 +282,48 @@
     z-index: 9999 !important;
   }
 
-  /* Floating 3D Icons Animations */
   @keyframes float-1 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    25% {
-      transform: translateY(-15px) translateX(10px) rotate(5deg);
-    }
-    50% {
-      transform: translateY(-8px) translateX(-5px) rotate(-3deg);
-    }
-    75% {
-      transform: translateY(-12px) translateX(8px) rotate(2deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    25% { transform: translateY(-15px) translateX(10px) rotate(5deg); }
+    50% { transform: translateY(-8px) translateX(-5px) rotate(-3deg); }
+    75% { transform: translateY(-12px) translateX(8px) rotate(2deg); }
   }
 
   @keyframes float-2 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    33% {
-      transform: translateY(-20px) translateX(-12px) rotate(-4deg);
-    }
-    66% {
-      transform: translateY(-5px) translateX(15px) rotate(6deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    33% { transform: translateY(-20px) translateX(-12px) rotate(-4deg); }
+    66% { transform: translateY(-5px) translateX(15px) rotate(6deg); }
   }
 
   @keyframes float-3 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    20% {
-      transform: translateY(-10px) translateX(8px) rotate(3deg);
-    }
-    40% {
-      transform: translateY(-18px) translateX(-6px) rotate(-2deg);
-    }
-    60% {
-      transform: translateY(-6px) translateX(12px) rotate(4deg);
-    }
-    80% {
-      transform: translateY(-14px) translateX(-4px) rotate(-1deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    20% { transform: translateY(-10px) translateX(8px) rotate(3deg); }
+    40% { transform: translateY(-18px) translateX(-6px) rotate(-2deg); }
+    60% { transform: translateY(-6px) translateX(12px) rotate(4deg); }
+    80% { transform: translateY(-14px) translateX(-4px) rotate(-1deg); }
   }
 
   @keyframes float-4 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    40% {
-      transform: translateY(-16px) translateX(14px) rotate(7deg);
-    }
-    80% {
-      transform: translateY(-8px) translateX(-10px) rotate(-5deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    40% { transform: translateY(-16px) translateX(14px) rotate(7deg); }
+    80% { transform: translateY(-8px) translateX(-10px) rotate(-5deg); }
   }
 
   @keyframes float-5 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    30% {
-      transform: translateY(-12px) translateX(-8px) rotate(-3deg);
-    }
-    70% {
-      transform: translateY(-22px) translateX(6px) rotate(5deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    30% { transform: translateY(-12px) translateX(-8px) rotate(-3deg); }
+    70% { transform: translateY(-22px) translateX(6px) rotate(5deg); }
   }
 
   @keyframes float-6 {
-    0%, 100% {
-      transform: translateY(0px) translateX(0px) rotate(0deg);
-    }
-    50% {
-      transform: translateY(-14px) translateX(11px) rotate(4deg);
-    }
+    0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+    50% { transform: translateY(-14px) translateX(11px) rotate(4deg); }
   }
 
-  .animate-float-1 {
-    animation: float-1 6s ease-in-out infinite;
-  }
-
-  .animate-float-2 {
-    animation: float-2 8s ease-in-out infinite;
-    animation-delay: -1s;
-  }
-
-  .animate-float-3 {
-    animation: float-3 7s ease-in-out infinite;
-    animation-delay: -2s;
-  }
-
-  .animate-float-4 {
-    animation: float-4 9s ease-in-out infinite;
-    animation-delay: -3s;
-  }
-
-  .animate-float-5 {
-    animation: float-5 5s ease-in-out infinite;
-    animation-delay: -1.5s;
-  }
-
-  .animate-float-6 {
-    animation: float-6 6.5s ease-in-out infinite;
-    animation-delay: -2.5s;
-  }
+  .animate-float-1 { animation: float-1 6s ease-in-out infinite; }
+  .animate-float-2 { animation: float-2 8s ease-in-out infinite; animation-delay: -1s; }
+  .animate-float-3 { animation: float-3 7s ease-in-out infinite; animation-delay: -2s; }
+  .animate-float-4 { animation: float-4 9s ease-in-out infinite; animation-delay: -3s; }
+  .animate-float-5 { animation: float-5 5s ease-in-out infinite; animation-delay: -1.5s; }
+  .animate-float-6 { animation: float-6 6.5s ease-in-out infinite; animation-delay: -2.5s; }
 }

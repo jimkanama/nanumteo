@@ -144,16 +144,16 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+    <header className="glass border-b border-white/20 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-sm">
                 <Recycle className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-slate-800">나눔터</span>
+              <span className="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 to-teal-600">나눔터</span>
             </Link>
           </div>
 
@@ -167,7 +167,7 @@ export default function Header() {
                     {item.requiresAuth && !user ? (
                       <Button
                         variant={isActive(item.href) ? "default" : "ghost"}
-                        className="flex items-center space-x-2"
+                        className={isActive(item.href) ? "flex items-center space-x-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "flex items-center space-x-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50"}
                         onClick={() => handleNavigation(item)}
                       >
                         <Icon className="w-4 h-4" />
@@ -177,7 +177,7 @@ export default function Header() {
                       <Link href={item.href}>
                         <Button
                           variant={isActive(item.href) ? "default" : "ghost"}
-                          className="flex items-center space-x-2"
+                          className={isActive(item.href) ? "flex items-center space-x-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "flex items-center space-x-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/50"}
                         >
                           <Icon className="w-4 h-4" />
                           <span>{item.name}</span>
@@ -193,8 +193,8 @@ export default function Header() {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-2 hover:bg-slate-100">
-                    <Avatar className="w-8 h-8">
+                  <Button variant="ghost" className="flex items-center space-x-2 hover:bg-slate-50 rounded-xl px-3 py-2 transition-colors">
+                    <Avatar className="w-8 h-8 ring-2 ring-emerald-100">
                       <AvatarFallback>{user.name?.charAt(0) || user.nickname?.charAt(0) || "U"}</AvatarFallback>
                     </Avatar>
                     <div className="text-left">
@@ -205,7 +205,7 @@ export default function Header() {
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-lg border border-slate-100">
                   <DropdownMenuItem asChild>
                     <Link href="/my-page" className="flex items-center space-x-2 w-full">
                       <User className="w-4 h-4" />
@@ -245,7 +245,7 @@ export default function Header() {
                   <Button variant="ghost">로그인</Button>
                 </Link>
                 <Link href="/register">
-                  <Button>회원가입</Button>
+                  <Button className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl">회원가입</Button>
                 </Link>
               </div>
             )}
@@ -269,7 +269,7 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t bg-white">
+          <div className="md:hidden border-t glass">
             <div className="px-2 pt-2 pb-3 space-y-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -304,7 +304,7 @@ export default function Header() {
               })}
               
               {user ? (
-                <div className="mt-4 pt-4 border-t">
+                <div className="mt-4 pt-4 border-t border-slate-100/80">
                   {/* User Info */}
                   <div className="flex items-center space-x-3 px-3 py-2 mb-2">
                     <Avatar className="w-8 h-8">
@@ -381,7 +381,7 @@ export default function Header() {
                     </Button>
                   </Link>
                   <Link href="/register">
-                    <Button className="w-full" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl" onClick={() => setIsMobileMenuOpen(false)}>
                       회원가입
                     </Button>
                   </Link>
