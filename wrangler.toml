@@ -1,0 +1,9 @@
+name = "nanumteo"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist/public"
+
+[build]
+command = "npm run build:frontend"
+
+[env.production]
+name = "nanumteo"

@@ -55,10 +55,18 @@ The platform facilitates material registration, map-based discovery, automatic d
 
 ### Cloudflare Pages (Frontend)
 - **URL**: https://nanumteo.pages.dev
+- **Config**: `wrangler.toml` (project settings, build config)
 - **Build Output**: `dist/public/`
-- **SPA Routing**: `_redirects` file for client-side routing
-- **Security Headers**: `_headers` file with security configurations
-- **Note**: Frontend-only deployment. Backend API runs on Replit. For full-stack deployment, the backend needs separate hosting or conversion to Cloudflare Workers.
+- **SPA Routing**: `client/public/_redirects` for client-side routing
+- **Security Headers**: `client/public/_headers` with security/cache configurations
+
+### Architecture Note (Frontend/Backend Split)
+- **Frontend**: Deployed to Cloudflare Pages as static files. No server-side rendering.
+- **Backend**: Runs on Replit (Express.js + PostgreSQL). Not deployed to Cloudflare.
+- **API Connection**: The frontend expects API endpoints at the same origin (`/api/*`). When using Cloudflare Pages independently, the frontend cannot reach the Replit backend API.
+- **Full-Stack Production**: For a fully independent production deployment, either:
+  1. Host the backend separately (e.g., Railway, Fly.io) and configure CORS + API base URL, or
+  2. Convert Express routes to Cloudflare Workers (requires significant refactoring of sessions, filesystem, bcrypt dependencies).
 
 ### Manual Cloudflare Deployment
 ```bash
