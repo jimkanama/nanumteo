@@ -47,6 +47,25 @@ The platform facilitates material registration, map-based discovery, automatic d
 - **Carbon Credit System**: Calculates carbon savings, awards points, and tracks user levels based on environmental contributions.
 - **PWA Support**: Progressive Web App with manifest.json, service worker, and install prompt for Android app-like experience.
 
+## Deployment
+
+### GitHub Repository
+- **URL**: https://github.com/jimkanama/nanumteo
+- **Branch**: main
+
+### Cloudflare Pages (Frontend)
+- **URL**: https://nanumteo.pages.dev
+- **Build Output**: `dist/public/`
+- **SPA Routing**: `_redirects` file for client-side routing
+- **Security Headers**: `_headers` file with security configurations
+- **Note**: Frontend-only deployment. Backend API runs on Replit. For full-stack deployment, the backend needs separate hosting or conversion to Cloudflare Workers.
+
+### Manual Cloudflare Deployment
+```bash
+npx vite build
+CLOUDFLARE_ACCOUNT_ID=<id> CLOUDFLARE_API_TOKEN=<token> npx wrangler pages deploy dist/public --project-name nanumteo --branch main
+```
+
 ## External Dependencies
 
 ### Payment Processing
